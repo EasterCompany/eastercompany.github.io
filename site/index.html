@@ -41,10 +41,28 @@
 <link rel="stylesheet" href="page-theme.css">
 <link rel="stylesheet" href="account-host-tokens.css"><script src="eserver-downloads.js" defer></script><script src="download-menu.js" defer></script><script src="site.js" defer></script><script type="module" src="account-corporate.mjs"></script></head>
 <body><a class="skip-link" href="#main">Skip to content</a>
+<template id="android-download-options">
+ <section class="download-android" aria-label="Android downloads">
+  <h3>Android</h3>
+  <a class="platform-option platform-apk" href="https://github.com/oceaster/e-app-android/releases/latest/download/Easter-e-app-Android.apk">
+   <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg>
+   <span><strong>Download APK</strong><small>Android 9+</small></span>
+  </a>
+  <div class="platform-option platform-store" role="group" aria-disabled="true">
+   <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5 21 12 5 20.5zM5 3.5l11 11M5 20.5l11-11"/></svg>
+   <span><strong>Google Play Store</strong><small>Coming soon</small></span>
+  </div>
+  <div class="platform-option platform-store" role="group" aria-disabled="true">
+   <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7zm4 3V6a3 3 0 0 1 6 0v4"/></svg>
+   <span><strong>Samsung Galaxy Store</strong><small>Coming soon</small></span>
+  </div>
+ </section>
+</template>
+
 <header class="site-header shell" id="top"><div class="site-header-top"><a class="wordmark" href="#top" aria-label="Easter Company home"><img class="wordmark-mark" src="assets/ec-logo.svg" alt="" width="32" height="32">Easter Company</a><nav class="site-header-tools" aria-label="Account and download"><div id="nav-download" data-eserver-download data-label="Download" data-compact></div></nav></div><nav class="section-nav" aria-label="Sections"><a href="#productivity">Engineering</a><a href="#games">Entertainment</a><a href="#education">Education</a><a href="#partners">Enterprise</a><a href="#signup">Contact</a><a href="#company">About Us</a></nav></header>
 <main id="main">
 <section class="hero" id="hero" aria-labelledby="hero-title"><iframe class="hero-loop" src="assets/hero-loop.html" aria-hidden="true" tabindex="-1" scrolling="no" loading="eager"></iframe><span class="hero-veil" aria-hidden="true"></span>
-<div class="shell hero-inner"><div class="intro"><h1 id="hero-title">Your own private &amp; encrypted cloud server for everything</h1><p class="lead">Private AI agents, home security, media sharing, and more.</p><div class="intro-actions"><div id="hero-download" data-eserver-download data-label="Download &amp; Start Free"></div><noscript><a class="button" href="https://github.com/oceaster/e-app/releases/latest">Download &amp; Start Free</a></noscript><a class="text-link" href="#plans">Compare plans</a></div></div>
+<div class="shell hero-inner"><div class="intro"><h1 id="hero-title">Your own private &amp; encrypted cloud server for everything</h1><p class="lead">Private AI agents, home security, media sharing, and more.</p><div class="intro-actions"><div id="hero-download" data-eserver-download data-label="Download &amp; Start Free"></div><noscript><a class="button" href="https://github.com/oceaster/e-app/releases/latest">Download for desktop</a> <a class="button" href="https://github.com/oceaster/e-app-android/releases/latest/download/Easter-e-app-Android.apk">Download APK</a></noscript><a class="text-link" href="#plans">Compare plans</a></div></div>
 <ul class="uses"><li><h2>AI agents</h2><p>Your e-server hosts personalized AI agents, models you won't find anywhere else, fully self-tuning.</p></li><li><h2>Home security</h2><p>Connect your home security devices and start owning the private data that should stay private data.</p></li><li><h2>Photos and media</h2><p>Share owned media, store your photos, and invite your family.</p></li><li><h2>Family messenger</h2><p>Stay connected with a private messenger app for just you &amp; the kids.</p></li></ul></div></section>
 
 <section class="connect" id="connect" aria-labelledby="connect-title"><div class="shell"><h2 id="connect-title">Already use ChatGPT or Claude? Bring them with you.</h2><p>Connect your existing account, if you like, and it can work alongside your e-server agents in your private cloud workspace.</p></div></section>
@@ -107,5 +125,17 @@
 <h3 class="history-title">How we got here</h3><ol class="history"><li><h4>2016</h4><p>Easter Company was founded on February 1st, 2016. Our first product was VI Mark 1 (MK I), our first AI model, and it was significantly more advanced than anything else of its time, far closer to the modern language models that would follow years later.</p></li><li><h4>MK II</h4><p>MK II is where the name stuck. We officially adopted &ldquo;Dexter&rdquo; for the AI because Owen had heard one too many jokes from family and friends about him building himself an AI girlfriend. True story.</p></li><li><h4>2017 to 2018</h4><p>Dexter MK IV, through 2017 and 2018, was a fully capable smart home and smart device orchestrator, able to control any Linux based system by voice command. It was free and available online, and it never saw much success for the simple reason that hardly anybody ever saw it. The people who did were never less than impressed, and Easter Company kept funding its AI research the way we still do: through general software design and development contracts.</p></li><li><h4>2018 to 2020</h4><p>Between 2018 and 2020 we developed the Overlord Framework, a web and native app development framework. By that point we had re-engineered every wheel there was, and this framework put all of the pieces together in a C, Python and TypeScript environment we controlled entirely. It let our Dexter AI model excel much faster, and to a far higher standard, than competing models, because the goal it was given was far simpler. Dexter was learning to use Python functions and call them inside a framework we owned end to end, and it was building entire contracted codebases, worth thousands of dollars, in minutes and for less than a penny.</p></li><li><h4>Copilot arrives</h4><p>GitHub Copilot, a multi-million dollar project, showed us how a worse developer would solve the problem we were about to solve. Dexter still never quite got seen online, but its abilities were put to very good use inside our own software development.</p></li><li><h4>Today</h4><p>Now we are going even harder, with three brand-new and fully capable agentic models, ten times cheaper than the competition and a hundred times smarter. We are here to solve AI for everyone.</p></li></ol>
 <blockquote class="mission"><p>&ldquo;We believe we&rsquo;re really good at AI, and everything we&rsquo;ve seen come from the big tech world is really disappointing to us, so we&rsquo;re going to step-up and sort it out now.&rdquo;</p></blockquote></div></section>
 </main>
-<footer class="shell site-footer"><p class="footer-legal">Engineering, Entertainment, Education, Enterprise<br>© <span id="year">2026</span> Easter LTD.</p><div class="footer-centre"><p class="footer-origin">Started in the UK <span aria-hidden="true">🇬🇧</span><br>Made in the USA <span aria-hidden="true">🇺🇸</span></p></div><p class="motto"><span lang="la">Numquam Succumbe</span><br>Never give up.</p></footer></body></html>
+<footer class="shell site-footer"><p class="footer-legal">Engineering, Entertainment, Education, Enterprise<br>© <span id="year">2026</span> Easter LTD.</p><div class="footer-centre"><p class="footer-origin">Started in the UK <span aria-hidden="true">🇬🇧</span><br>Made in the USA <span aria-hidden="true">🇺🇸</span></p></div><p class="motto"><span lang="la">Numquam Succumbe</span><br>Never give up.</p></footer><dialog class="eserver-install" id="android-install" aria-labelledby="android-install-title">
+ <form method="dialog">
+  <header><h2 id="android-install-title">Install e-app on Android</h2><button aria-label="Close installation instructions" value="close">×</button></header>
+  <ol>
+   <li>Open the downloaded APK on your Android device.</li>
+   <li>If Android asks for permission, allow installs from the browser or file manager you used to open the APK. You can turn that permission off once installation finishes.</li>
+   <li>Tap <strong>Install</strong>, then open e-app and sign in.</li>
+  </ol>
+  <p class="eserver-install-note">To update e-app, download and install the latest APK over your existing release.</p>
+  <footer><a class="android-redownload" href="https://github.com/oceaster/e-app-android/releases/latest/download/Easter-e-app-Android.apk">Download again</a><button value="close">Done</button></footer>
+ </form>
+</dialog>
+</body></html>
 

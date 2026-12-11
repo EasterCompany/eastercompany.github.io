@@ -22,18 +22,36 @@
 @media(max-width:440px){.site-header nav{width:100%;justify-content:space-between}.intro-actions .eserver-download{width:100%}.intro-actions .eserver-download-primary{flex:1}}
 
 /* The launcher site's platform selector, adapted to the corporate theme. */
-.eserver-download-menu[popover]{position:fixed;inset:auto;margin:0;width:min(310px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:20px 10px 10px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);box-shadow:0 25px 80px var(--download-shadow);font:14px/1.4 system-ui,sans-serif}
+.eserver-download-menu{width:min(508px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:18px 12px 10px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);box-shadow:0 25px 80px var(--download-shadow);font:14px/1.4 system-ui,sans-serif}
+.eserver-download-menu[popover]{position:fixed;inset:auto;margin:0}
 .eserver-download-menu[popover]::backdrop{background:var(--modal-scrim);backdrop-filter:blur(var(--modal-blur))}
-.eserver-download-menu .download-menu-title{font-size:8px;text-transform:uppercase;letter-spacing:.2em;color:var(--accent);margin:0 12px 8px}
-.eserver-download-menu h2{font:23px Georgia,serif;margin:0 12px 18px;color:var(--ink)}
-.eserver-download-menu[popover] a:not(.download-icon-credit){display:flex;align-items:center;gap:13px;width:100%;padding:15px 12px;border:1px solid transparent;border-radius:9px;color:var(--ink);text-decoration:none}
-.eserver-download-menu[popover] a:not(.download-icon-credit):hover{background:var(--download-hover);border-color:var(--line)}
-.eserver-download-menu .platform-icon{display:block;width:34px;height:34px;flex:none;filter:brightness(0) invert(1)}
-html[data-easter-theme="light"] .eserver-download-menu .platform-icon{filter:brightness(0)}
-.eserver-download-menu strong{display:block;font-size:12px;font-weight:500;color:var(--ink)}
-.eserver-download-menu small{display:block;font-size:9px;color:var(--muted);margin-top:6px}
-.eserver-download-menu .platform-arrow{margin-left:auto;color:var(--accent);font-size:19px}
-.eserver-download-menu[popover] .download-icon-credit{display:block;font-size:10px;color:var(--muted);margin:12px 6px 2px;text-align:right}
+.eserver-download-menu .download-menu-title{font-size:9px;text-transform:uppercase;letter-spacing:.2em;color:var(--accent-text);margin:0 4px 5px}
+.eserver-download-menu h2{font:23px Georgia,serif;margin:0 4px 16px;color:var(--ink)}
+.download-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.download-columns h3{font:600 12px/1.4 system-ui,sans-serif;color:var(--muted);margin:0 8px 8px}
+.download-android{border-left:1px solid var(--line);padding-left:12px}
+.download-columns.android-only{grid-template-columns:minmax(0,1fr)}
+.download-columns.android-only .download-android{border:0;padding:0}
+.eserver-download-menu .platform-option{box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px;border:1px solid transparent;border-radius:9px;color:var(--ink);text-decoration:none}
+.eserver-download-menu a.platform-option:hover{background:var(--download-hover);border-color:var(--line)}
+.eserver-download-menu .platform-icon{display:block;width:26px;height:26px;flex:none}
+.eserver-download-menu img.platform-icon{filter:brightness(0) invert(1)}
+html[data-easter-theme="light"] .eserver-download-menu img.platform-icon{filter:brightness(0)}
+.eserver-download-menu strong{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.eserver-download-menu small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.eserver-download-menu .platform-apk{background:var(--download-hover);border-color:var(--line);color:var(--accent-text)}
+.eserver-download-menu .platform-store,.eserver-download-menu .platform-store strong{color:var(--muted)}
+.eserver-download-menu .download-reveal{display:block;margin:12px 4px 0;padding:6px 4px;border:0;background:transparent;color:var(--accent-text);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+.eserver-download-menu .download-icon-credit{display:block;font-size:10px;color:var(--muted);margin:8px 4px 0;padding:4px;text-align:right}
+.eserver-download-menu :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:460px){
+ .download-columns{gap:7px}
+ .download-android{padding-left:7px}
+ .eserver-download-menu .platform-option{gap:6px;padding:7px 4px}
+ .eserver-download-menu .platform-icon{width:19px;height:19px}
+ .eserver-download-menu strong{font-size:12px}
+ .eserver-download-menu small{font-size:10px}
+}
 
 /* The navigation label and chevron form one focusable control. */
 .site-header #nav-download .eserver-download-primary{border-radius:8px;gap:8px}

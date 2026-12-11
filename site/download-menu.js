@@ -2,6 +2,9 @@
 (()=>{
  'use strict';
  const icons=['windows','ubuntu','arch','linux'];
+ const onAndroid=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent);
+ const androidTemplate=document.getElementById('android-download-options');
+ const androidInstall=document.getElementById('android-install');
  document.querySelectorAll('[data-eserver-download]').forEach((host,index)=>{
   const details=host.querySelector('.eserver-download-picker');
   const trigger=details.querySelector('summary');
@@ -16,24 +19,58 @@
    primary.replaceChildren(svg('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5','hero-download-icon'),label);
    trigger.replaceChildren(chevron());
   }
-  if(!HTMLElement.prototype.showPopover){primary.addEventListener('click',()=>{details.open=!details.open;});return;}
   const menu=details.querySelector('.eserver-download-menu');
   menu.id=`download-platforms-${index}`;
-  menu.popover='auto';
-  menu.setAttribute('role','dialog');
-  menu.setAttribute('aria-label','Choose your e-server platform');
-  menu.tabIndex=-1;
   const title=document.createElement('p');title.className='download-menu-title';title.textContent='Easter Company';
   const heading=document.createElement('h2');heading.textContent='Choose your platform';
-  menu.prepend(title,heading);
+  const columns=document.createElement('div');columns.className='download-columns';
+  const desktop=document.createElement('section');desktop.className='download-desktop';desktop.id=`download-desktop-${index}`;desktop.setAttribute('aria-label','Desktop downloads');
+  const desktopHeading=document.createElement('h3');desktopHeading.textContent='Desktop';desktop.append(desktopHeading);
+  const hideMenu=()=>{if(typeof menu.hidePopover==='function'&&menu.matches(':popover-open'))menu.hidePopover();else details.open=false;};
   menu.querySelectorAll('a').forEach((link,i)=>{
+   link.classList.add('platform-option');
    const icon=document.createElement('img');icon.className='platform-icon';icon.src=`assets/os/${icons[i]}.png`;icon.alt='';
    const label=document.createElement('span');label.append(...link.childNodes);
-   const arrow=document.createElement('span');arrow.className='platform-arrow';arrow.textContent='↓';arrow.setAttribute('aria-hidden','true');
-   link.append(icon,label,arrow);
-   link.addEventListener('click',()=>{if(menu.matches(':popover-open'))menu.hidePopover();});
+   link.append(icon,label);
+   link.addEventListener('click',()=>{
+    hideMenu();
+    const note=document.querySelector('.eserver-install:not(#android-install) .eserver-install-note');
+    if(note)note.textContent='The desktop app updates automatically. To install a newer Electron runtime, download a new installer.';
+   });
+   desktop.append(link);
   });
-  const credit=document.createElement('a');credit.className='download-icon-credit';credit.href='https://icons8.com/icons';credit.target='_blank';credit.rel='noopener';credit.textContent='OS icons by Icons8';menu.append(credit);
+  const android=androidTemplate.content.firstElementChild.cloneNode(true);
+  android.querySelector('.platform-apk').addEventListener('click',event=>{
+   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   setTimeout(()=>{
+    hideMenu();
+    androidInstall.showModal?.();
+   },0);
+  });
+  columns.append(desktop,android);
+  menu.append(title,heading,columns);
+  if(onAndroid){
+   const reveal=document.createElement('button');reveal.type='button';reveal.className='download-reveal';
+   reveal.setAttribute('aria-controls',desktop.id);
+   function setDesktopVisible(visible){
+    desktop.hidden=!visible;
+    columns.classList.toggle('android-only',!visible);
+    reveal.setAttribute('aria-expanded',String(visible));
+    reveal.textContent=visible?'Hide desktop options':'Show desktop options';
+   }
+   setDesktopVisible(false);
+   reveal.addEventListener('click',()=>{
+    setDesktopVisible(desktop.hidden);
+    if(menu.popover)position();
+   });
+   menu.append(reveal);
+  }
+  const credit=document.createElement('a');credit.className='download-icon-credit';credit.href='https://icons8.com/icons';credit.target='_blank';credit.rel='noopener';credit.textContent='Desktop icons by Icons8';menu.append(credit);
+  if(!HTMLElement.prototype.showPopover){primary.addEventListener('click',()=>{details.open=!details.open;});return;}
+  menu.popover='auto';
+  menu.setAttribute('role','dialog');
+  menu.setAttribute('aria-label','Choose your e-app platform');
+  menu.tabIndex=-1;
   document.body.append(menu);
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',menu.id);trigger.setAttribute('aria-expanded','false');
   let anchor=trigger;
