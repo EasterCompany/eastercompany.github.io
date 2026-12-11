@@ -2,8 +2,6 @@
    Order: base, header, shared pieces, then the page's sections from top to bottom.
    The account and 404 pages link this sheet too, for the base. */
 
-@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 :root{color-scheme:var(--ec-color-scheme);--bg:var(--ec-bg);--surface:var(--ec-panel);--ink:var(--ec-ink);--muted:var(--ec-muted);--line:var(--ec-line);--accent:var(--ec-accent);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);
@@ -41,20 +39,28 @@ img{display:block;max-width:100%;height:auto}
  :root{--header-h:157px;--gutter:18px}
  .site-header{width:calc(100% - 36px)}
  .site-header.shell{padding-block:10px;gap:8px}
- .site-header-top{gap:8px}
+ .site-header-top{gap:12px}
+ .wordmark{white-space:normal}
  .site-header nav{width:100%;justify-content:space-between;gap:2px}
  .site-header nav>a,.site-header nav>#nav-download .eserver-download-primary{font-size:12px;padding:11px 9px}
  .site-header .section-nav{gap:0 6px}
- .site-header .site-header-tools{width:auto}
 }
 
 /* ── Shared pieces ────────────────────────────────────────────────────────── */
-.button{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--button);color:var(--button-ink);border:1px solid var(--button);border-radius:9px;padding:13px 20px;font-size:15px;font-weight:600;text-decoration:none;line-height:1.4}
+/* The account dialogs and the account page inherit the bare rules here. The page's own
+   versions are scoped to #main, which those surfaces do not have. */
+.button{display:inline-flex;align-items:center;justify-content:center;gap:24px;background:var(--button);color:var(--button-ink);border:1px solid var(--button);border-radius:5px;padding:12px 18px;font-size:12px;font-weight:600;text-decoration:none;line-height:1.5}
+#main .button{gap:12px;border-radius:9px;padding:13px 20px;font-size:15px;line-height:1.4}
+input,textarea{display:block;width:100%;padding:10px 12px;margin-top:8px;border:1px solid var(--input-line);border-radius:4px;background:var(--input-bg);color:var(--input-ink);min-width:0;font-size:13px;line-height:1.6}
+textarea{resize:vertical}
+@media(max-width:650px){input,textarea{font-size:16px;padding:9px 11px}}
+dt{font-size:10px;color:var(--term)}
+dd{font-size:12px;color:var(--detail);line-height:1.7;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .button:hover{background:var(--button-hover);border-color:var(--button-hover)}
 .text-link{display:inline-block;font-size:15px;font-weight:550;color:var(--accent-text);text-decoration:underline;text-decoration-color:var(--accent-line);text-decoration-thickness:1px;text-underline-offset:5px;padding-block:4px}
 .text-link:hover{text-decoration-color:currentColor}
-main{font-size:16px;line-height:1.65}
-main p{margin:0;text-wrap:pretty}
+#main{font-size:16px;line-height:1.65}
+:where(#main) p{margin:0;text-wrap:pretty}
 .section{padding-block:var(--section-space)}
 .section h2{margin:0;font-size:var(--title);font-weight:600;letter-spacing:-.035em;line-height:1.08;text-wrap:balance}
 .section h3{margin:0;font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
@@ -101,9 +107,11 @@ main p{margin:0;text-wrap:pretty}
 
 /* ── Productivity & Engineering: glass cards over the owner's 3D harness ────── */
 .productivity{position:relative;isolation:isolate;overflow:hidden;background:var(--bg)}
-.productivity-frame{position:absolute;top:0;right:0;width:72%;height:100%;border:0;z-index:-1;pointer-events:none;mix-blend-mode:screen;filter:brightness(1.6);mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-composite:intersect}
-/* The frame is drawn for a dark page only; on paper it is shown as its negative. */
-html[data-easter-theme="light"] .productivity-frame{filter:invert(1) hue-rotate(180deg);mix-blend-mode:multiply}
+.productivity-frame{position:absolute;top:0;right:0;width:72%;height:100%;border:0;z-index:-1;pointer-events:none;mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-composite:intersect}
+/* The artwork is dark and is never recoloured: on paper it is shown as a dark screen. */
+html[data-easter-theme="light"] .productivity-frame{mix-blend-mode:normal;mask-image:none}
+@media(min-width:951px){html[data-easter-theme="light"] .productivity-frame{width:calc(50% - 12px);top:calc(50% - 280px);height:560px;border-radius:16px 0 0 16px}}
+@media(max-width:950px){html[data-easter-theme="light"] .productivity-frame{display:none}}
 .productivity-inner{display:grid;grid-template-columns:minmax(0,540px);gap:20px;align-content:center;min-height:620px}
 .productivity .section-head{grid-template-columns:1fr;margin-bottom:16px}
 .glass{padding:30px 32px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(135%);backdrop-filter:blur(16px) saturate(135%)}
@@ -144,15 +152,15 @@ html[data-easter-theme="light"] .productivity-frame{filter:invert(1) hue-rotate(
 .signup-layout .text-link{margin-top:18px}
 .request-card label{display:block;font-size:14px;color:var(--label);margin-bottom:20px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-input,textarea{display:block;width:100%;padding:12px 14px;margin-top:8px;border:1px solid var(--input-line);border-radius:9px;background:var(--input-bg);color:var(--input-ink);min-width:0;font-size:16px;line-height:1.5}
-textarea{resize:vertical;min-height:132px}
-main .form-note{font-size:14px;color:var(--form-note);margin-top:14px}
+#main :is(input,textarea){padding:12px 14px;border-radius:9px;font-size:16px;line-height:1.5}
+#main textarea{min-height:132px}
+#main .form-note{font-size:14px;color:var(--form-note);margin-top:14px}
 .review-actions{display:flex;flex-wrap:wrap;align-items:center;gap:20px}
 .review-actions button{color:var(--edit);font-size:15px;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
 #application-summary{margin:16px 0 24px}
 #application-summary>div{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:110px 1fr;gap:12px}
-dt{font-size:14px;color:var(--term)}
-dd{color:var(--detail);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#main dt{font-size:14px}
+#main dd{font-size:16px}
 
 /* ── Education ────────────────────────────────────────────────────────────── */
 .education .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:end}
@@ -234,5 +242,5 @@ dd{color:var(--detail);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
  .footer-legal{grid-column:1/-1}
  .footer-centre{text-align:left}
 }
-@media(max-width:380px){.wordmark{white-space:normal;line-height:1.1}.uses,.partner-grid{grid-template-columns:1fr}}
+@media(max-width:380px){.uses,.partner-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
