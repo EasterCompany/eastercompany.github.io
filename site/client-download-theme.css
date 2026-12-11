@@ -43,6 +43,7 @@ html[data-easter-theme="light"] .eserver-download-menu img.platform-icon{filter:
 .eserver-download-menu .platform-store,.eserver-download-menu .platform-store strong{color:var(--muted)}
 .eserver-download-menu .download-reveal{display:block;margin:12px 4px 0;padding:6px 4px;border:0;background:transparent;color:var(--accent-text);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
 .eserver-download-menu .download-icon-credit{display:block;font-size:10px;color:var(--muted);margin:8px 4px 0;padding:4px;text-align:right}
+.eserver-download-menu .android-only ~ .download-icon-credit{display:none}
 .eserver-download-menu :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @media(max-width:460px){
  .download-columns{gap:7px}
