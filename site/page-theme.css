@@ -74,11 +74,6 @@ html[data-easter-theme="light"]{
  --veil-72:color-mix(in srgb,var(--bg) 26%,transparent);
  --veil-80:color-mix(in srgb,var(--bg) 28%,transparent);
 }
-/* The offer column's rule, light only: --line is the household hairline and on paper it read as a
-   suggestion next to the card the mobile layout draws. Strengthen the existing rule rather than add
-   a card surface; the same colour serves the mobile card's border. */
-html[data-easter-theme="light"] .beta-summary{border-color:var(--ec-line-strong)}
-
 /* EVERY READING COLUMN CARRIES ITS OWN BACKING, so the frame's ghost text never sits behind a
    sentence while the rest of the hero shows the animation. The negative margins are exactly the
    padding, so no geometry moves: this paints behind words, it does not lay anything out. */
@@ -93,6 +88,8 @@ html[data-easter-theme="light"] .intro::before{
 @media(max-width:650px){
  html[data-easter-theme="light"] .intro::before{inset:-18px -14px}
 }
+/* From 951px the loop plays beside the words rather than behind them, so they need no backing. */
+@media(min-width:951px){html[data-easter-theme="light"] .intro::before{content:none}}
 
 /* THE FRAMED-ART CAPTIONS SIT ON THE ARTWORK'S OWN DARK GROUND, which the household theme does not
    own and does not recolour (theme.css: "Hero document/artwork palettes are not owned or recoloured

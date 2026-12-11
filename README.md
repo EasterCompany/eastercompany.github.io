@@ -4,8 +4,8 @@ Buildless product site, served from site/. No dependency installation required.
 Serve locally with `python3 -m http.server --directory site 8080`.
 
 The page introduces e-server,
-explains the four agents and uses accessible tabs for security, network privacy
-and event monitoring. The first screen is the supplied hero loop (site/assets/hero-loop.html)
+compares the plans and covers engineering, entertainment, partners, education and
+the company. The first screen is the supplied hero loop (site/assets/hero-loop.html)
 behind the hero; the owner photos are preserved.
 
 The hero loop is COPIED, not authored here: e-server owns the animation and its theme

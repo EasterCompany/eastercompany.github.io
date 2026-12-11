@@ -56,7 +56,7 @@ const ACCOUNT = {id: 34, username: 'owen', displayName: 'Owen Easter', minecraft
 // background is the same colour as rgb. Both are asserted, because one is the palette the
 // page declares and the other is what the browser actually paints.
 const LIGHT_BG = '#eef2f9', LIGHT_PAINTED = 'rgb(238, 242, 249)';   // page-theme.css
-const DARK_BG = '#111317', DARK_PAINTED = 'rgb(17, 19, 23)';        // styles.css
+const DARK_BG = '#0d2029', DARK_PAINTED = 'rgb(13, 32, 41)';       // theme.css
 
 const server = createServer((request, response) => {
   const path = new URL(request.url, 'http://127.0.0.1').pathname;
