@@ -21,6 +21,11 @@ published contact@easter.company address. The visitor must open their email app
 and send the request. There is no backend submission or automatic provisioning.
 A direct email link and no-JavaScript fallback are included.
 
+Plan cards, storage prices and agent rates are GENERATED from e-cloud's
+`contracts/billing.json` and `inference/catalog.json` into the `<!-- generated:… -->`
+blocks of `site/index.html` and `site/pricing/index.html`. Never type one by hand: run
+`python ops/site_pricing.py --write` in e-cloud. Its billing check fails when they differ.
+
 Validation: python3 scripts/validate.py; node --check site/site.js.
 Browser checks cover desktop, 320px/390px layouts, keyboard tab navigation,
 review/edit and correct encoding of ampersands and line breaks in the email draft.
@@ -34,7 +39,7 @@ green push alone.
 
 The production origin is **https://easter.company/**; `http://`, `www.` and
 `http://www.` all answer a single 301 to it. The homepage is indexable, carries
-`rel=canonical` and is the only URL in `site/sitemap.xml`. The account page and
+`rel=canonical`; `site/sitemap.xml` lists it and the agent rates page, `/pricing/`. The account page and
 the custom 404 page are deliberately `noindex,nofollow`, and `robots.txt` keeps
 crawlers out of `/account/` and `/login/`. The old Google Search Console
 "Excluded by noindex" and `/lander` 404 reports are the review-era state: the

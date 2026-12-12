@@ -76,3 +76,10 @@ assert 'http-equiv="refresh" content="0; url=/account/"' in login_text
 assert 'rel="canonical" href="https://easter.company/account/"' in login_text
 assert 'name="robots" content="noindex' in login_text
 print('Validated /login redirects to the noindex account page.')
+rates = Path('site/pricing/index.html').read_text()
+assert 'rel="canonical" href="https://easter.company/pricing/"' in rates, 'the rates page needs its canonical URL'
+assert '<loc>https://easter.company/pricing/</loc>' in sitemap.read_text()
+for text in (home, rates):
+    for block in __import__('re').findall(r'<!-- generated:([\w-]+) -->\s*<!-- /generated', text):
+        raise AssertionError(f'the generated block {block} is empty')
+print('Validated the rates page and the generated pricing blocks.')
