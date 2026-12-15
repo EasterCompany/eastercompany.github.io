@@ -29,7 +29,7 @@
   const hideMenu=()=>{if(typeof menu.hidePopover==='function'&&menu.matches(':popover-open'))menu.hidePopover();else details.open=false;};
   menu.querySelectorAll('a').forEach((link,i)=>{
    link.classList.add('platform-option');
-   const icon=document.createElement('img');icon.className='platform-icon';icon.src=`assets/os/${icons[i]}.png`;icon.alt='';
+   const icon=document.createElement('img');icon.className='platform-icon';icon.src=`/assets/os/${icons[i]}.png`;icon.alt='';
    const label=document.createElement('span');label.append(...link.childNodes);
    link.append(icon,label);
    link.addEventListener('click',()=>{
