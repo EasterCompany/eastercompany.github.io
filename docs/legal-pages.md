@@ -8,6 +8,11 @@ site, not the launcher or Minecraft site. Owner correction: 28 December 2026.
 - Sources: site/legal/privacy/index.html and site/legal/terms/index.html
 - Layout: site/legal/legal.css; uses the existing household theme and local fonts.
 
+Both pages use the same header markup, styles, account control and platform-download
+menu as `/pricing/`. Keep its Android template and install dialog in step too.
+`tests/test_legal_pages.py` guards that parity. Legal CSS must not override the shared
+header. The signed-in account theme is supplied by the same account-corporate module.
+
 Both pages are public without sign-in or JavaScript. The launcher site's former
 URLs retain noindex forwarding pages and visible fallback links; its footers point
 directly here. This is one policy pair, not two separately maintained copies.
