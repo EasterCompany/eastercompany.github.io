@@ -225,6 +225,7 @@ html[data-easter-theme="light"] .productivity-frame{mix-blend-mode:normal;mask-i
 /* ── Footer: one row of three ─────────────────────────────────────────────── */
 .site-footer{padding-block:32px 40px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:24px}
 .site-footer p{font-size:14px;line-height:1.65;color:var(--footer);margin:0}
+.site-footer>p:only-child{grid-column:1/-1}
 .footer-centre{text-align:center}
 .site-footer .motto{text-align:right}
 
@@ -272,4 +273,8 @@ html[data-easter-theme="light"] .productivity-frame{mix-blend-mode:normal;mask-i
  .footer-centre{text-align:left}
 }
 @media(max-width:380px){.uses,.partner-grid{grid-template-columns:1fr}}
+@media(max-width:350px){
+ .site-footer{grid-template-columns:1fr}
+ .site-footer .motto{text-align:left}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
