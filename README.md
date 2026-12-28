@@ -63,3 +63,12 @@ it. `tests/test_household_theme.py` gates the bytes (a sha256 pin plus a byte
 comparison against the launcher checkout when it is present), the link order, the
 absence of the retired `#c9b1ff` lilac family, and the accent's measured contrast
 in both moods (>= 4.5:1 for text, >= 3:1 for an edge).
+
+## Company-wide legal policies
+
+The shared Privacy Policy and Terms of Service live at `/legal/privacy/` and
+`/legal/terms/` on **https://easter.company**. They cover Company accounts and all
+products. Edit the sources in `site/legal/`; see `docs/legal-pages.md` for owner
+facts, notice requirements and validation. The launcher site forwards its old URLs
+here and links directly to the corporate documents. Do not create duplicate policy
+copies for individual products.
