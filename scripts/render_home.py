@@ -17,6 +17,17 @@ def paragraph(source, cls):
     return html.unescape(re.sub('<[^>]+>', '', match[1])) if match else ''
 
 
+
+def hero_background(source):
+    # Reuse the actual cinematic hero artwork and its existing stylesheet classes.
+    hero = re.search(r'<section class="story-opening"[^>]*>.*?(<div class="story-orbits"[^>]*>.*?</div>)', source, re.S)
+    if not hero:
+        return ''
+    classes = re.search(r'<body class="([^"]*)"', source)
+    classes = esc(classes[1]) if classes else ''
+    return f'<div class="discovery-story-backdrop {classes}" aria-hidden="true"><div class="story-opening">{hero[1]}</div></div>'
+
+
 def render():
     nav = json.loads((ROOT / 'templates/header.json').read_text())
     icons = json.loads((ROOT / 'templates/navigation-icons.json').read_text())
@@ -24,7 +35,7 @@ def render():
     for entry in nav['links']:
         source = (ROOT / 'site' / entry['href'].strip('/') / 'index.html').read_text()
         stories[entry['label']] = dict(entry, intro=paragraph(source, 'story-intro'),
-            tagline=paragraph(source, 'story-tagline'), role=paragraph(source, 'story-kicker'))
+            tagline=paragraph(source, 'story-tagline'), role=paragraph(source, 'story-kicker'), backdrop=hero_background(source))
     posts = sorted(json.loads((ROOT / 'site/posts/posts.json').read_text()),
                    key=lambda post: post['date'], reverse=True)
     posts.sort(key=lambda post: post.get('placement') == 'last')
@@ -49,7 +60,7 @@ def render():
             entry = stories[name]
             records.append(dict(category='Learn More · '+('AI' if entry['group']=='ai' else 'Software'),
                 title=name, subtitle=entry['tagline'], summary=entry['intro'], href=entry['href'],
-                action='Meet '+name if entry.get('image') else 'Explore '+name, visual=visual(entry)))
+                action='Meet '+name if entry.get('image') else 'Explore '+name, visual=visual(entry), backdrop=entry['backdrop']))
         if index < len(posts):
             post = posts[index]
             href = f'/posts/{post["slug"]}/'
@@ -57,11 +68,13 @@ def render():
             art = re.search(r'<svg.*?</svg>', card, re.S)[0]
             records.append(dict(category=post['category'], title=post['title'].removeprefix('Mission Statement: '),
                 subtitle='', summary=post['summary'], href=href, action='Read the post',
-                visual='<div class="discovery-illustration">'+art+'</div>'))
+                visual='<div class="discovery-illustration">'+art+'</div>',
+                backdrop=hero_background((ROOT/'site'/href.strip('/')/'index.html').read_text())))
     slides=[]
     for index, item in enumerate(records):
-        slides.append(f'<article class="discovery-slide" role="group" aria-roledescription="slide" aria-label="{index+1} of {len(records)}"'+(' hidden' if index else '')+'>'
-            f'<div class="discovery-copy"><p class="home-eyebrow">{esc(item["category"])}</p>'
+        background_type = 'hero' if item['backdrop'] else 'default'
+        slides.append(f'<article class="discovery-slide" data-background="{background_type}" role="group" aria-roledescription="slide" aria-label="{index+1} of {len(records)}"'+(' hidden' if index else '')+'>'
+            +item['backdrop']+f'<div class="discovery-copy"><p class="home-eyebrow">{esc(item["category"])}</p>'
             f'<h2>{esc(item["title"])}</h2>'
             +(f'<p class="discovery-subtitle">{esc(item["subtitle"])}</p>' if item['subtitle'] else '')
             +f'<p class="discovery-summary">{esc(item["summary"])}</p>'
@@ -71,7 +84,8 @@ def render():
         '<header class="discovery-heading"><div><p class="home-eyebrow">Around Easter Company</p>'
         '<h1 id="discovery-title">A little more to explore.</h1></div><p>Meet the team, explore the software, and read what we’re working towards.</p></header>'
         '<div class="discovery-carousel" role="region" aria-roledescription="carousel" aria-label="Learn More and Posts" tabindex="0">'
-        '<div class="discovery-stage">'+''.join(slides)+'</div>'
+        '<div class="discovery-stage"><div class="discovery-default-background" hidden aria-hidden="true">'
+        '<iframe class="discovery-default-loop" src="/assets/hero-loop.html#system-clean" loading="lazy" tabindex="-1" aria-hidden="true" title="Decorative workspace animation"></iframe></div>'+''.join(slides)+'</div>'
         '<footer class="discovery-controls"><p class="discovery-status" aria-live="polite" aria-atomic="true">1 / '+str(len(records))+'</p>'
         '<div><button type="button" data-carousel-prev aria-label="Previous feature">Previous</button>'
         '<button type="button" data-carousel-next aria-label="Next feature">Next</button></div></footer></div></section>')

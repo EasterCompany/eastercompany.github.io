@@ -196,3 +196,10 @@ from the existing public content. Site validation checks the generated blocks.
 `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs scripts/browser_gate.sh node scripts/home_browser.mjs`
 checks both audiences and themes, 1440/800/390/320px layouts, carousel controls,
 sign-out, cross-tab changes, session expiry, downloads, enquiry review and no-JS fallback.
+
+Carousel backgrounds reuse each destination’s `.story-opening` artwork and body
+classes from its Learn More page. Their orbits, motion and colour remain owned by
+`site/learn.css`. A destination without that hero (currently the Posts) uses one
+shared, lazy-loaded homepage-loop frame behind the slide with a reading scrim.
+The existing account-theme subscription updates both home-loop frames, including
+a fallback loaded only after navigating to a post. Dexter remains index zero.

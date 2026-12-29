@@ -98,15 +98,17 @@ const HERO_THEMES=new Set(['light','dark','system']);
 // tell `system` from a `dark` chosen on a dark OS, and the hero must keep following the OS under
 // `system`. A second `seam.settingsRead()` here was measured to be refused outright: the seam
 // serves one account request at a time ("Another account request is in progress.", 2026-10-30).
-const heroFrame=document.querySelector('iframe.hero-loop');
-if(heroFrame){
+const heroFrames=[...document.querySelectorAll('iframe.hero-loop, iframe.discovery-default-loop')];
+if(heroFrames.length){
   const media=window.matchMedia?.('(prefers-color-scheme: light)');
   const accountTheme=control?.theme||null;
   let choice='system';
   let sent=null;
   const paint=theme=>{
     sent=theme;
-    try{heroFrame.contentWindow.postMessage({type:'hero-theme',theme},location.origin);}catch{/* a frame between documents drops it; load sends again */}
+    for(const frame of heroFrames){
+      try{frame.contentWindow.postMessage({type:'hero-theme',theme},location.origin);}catch{/* a frame between documents drops it; load sends again */}
+    }
   };
   // ONE RULE, unchanged from the version that read the document itself: the account's choice
   // decides, except while the settings panel is previewing an unsaved choice that disagrees with
@@ -118,7 +120,7 @@ if(heroFrame){
     const theme=previewing?applied:choice;
     if(theme!==sent)paint(theme);
   };
-  heroFrame.addEventListener('load',()=>{ if(sent)paint(sent); follow(); });
+  for(const frame of heroFrames)frame.addEventListener('load',()=>{ if(sent)paint(sent); follow(); });
   new MutationObserver(follow).observe(document.documentElement,
     {attributes:true,attributeFilter:['data-easter-theme']});
   if(accountTheme){

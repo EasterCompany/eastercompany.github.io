@@ -70,10 +70,22 @@ try {
   const slides=member.locator('.discovery-slide');assert.equal(await slides.count(),JSON.parse(await readFile(join(site,'posts/posts.json'),'utf8')).length+JSON.parse(await readFile(new URL('../templates/header.json',import.meta.url),'utf8')).links.length);
   const titles=await member.locator('.discovery-slide h2').allTextContents();
   assert.equal(titles[0],'Dexter');
+  assert.equal(await member.locator('.discovery-slide:not([hidden])').getAttribute('data-background'),'hero');
+  assert.equal(await member.locator('.discovery-slide:not([hidden]) .discovery-story-backdrop.agent-dexter .story-orbits').count(),1);
+  assert.equal(await member.locator('.discovery-default-background').isVisible(),false);
   assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[0]);
   await member.locator('[data-carousel-next]').click();assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[1]);
+  assert.equal(await member.locator('.discovery-default-background').isVisible(),true);
+  const backgroundFrame=member.frameLocator('iframe.discovery-default-loop');
+  await backgroundFrame.locator('#stage').waitFor({state:'attached'});
+  await member.waitForFunction(theme=>document.querySelector('iframe.discovery-default-loop').contentDocument?.documentElement.dataset.theme===theme,theme);
+  await screenshot(member,`/tmp/home-post-background-${theme}.png`);
   await member.locator('.discovery-carousel').focus();await member.keyboard.press('ArrowRight');assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[2]);
+  assert.equal(await member.locator('.discovery-default-background').isVisible(),false);
+  assert.equal(await member.locator('.discovery-slide:not([hidden]) .discovery-story-backdrop').count(),1);
   await member.locator('[data-carousel-prev]').click();assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[1]);
+  const backgroundCount=await member.locator('.discovery-slide[data-background=hero] .story-orbits').count();
+  assert.equal(backgroundCount,JSON.parse(await readFile(new URL('../templates/header.json',import.meta.url),'utf8')).links.length);
   const links=new Set(await member.locator('.discovery-slide a').evaluateAll(links=>links.map(link=>new URL(link.href).pathname)));
   assert.ok(links.has('/learn/e-app/')&&links.has('/learn/dexter/')&&links.has('/posts/mission-statement-morals-and-ethics/'));
   for(const width of [1440,800,390,320]){
