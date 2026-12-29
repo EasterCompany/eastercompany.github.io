@@ -85,7 +85,7 @@ try {
  await screenshot(accountPage,'/tmp/portal-checkout.png');
  const order=accountPage.waitForRequest(req=>req.url().endsWith('/accounts/instances')&&req.method()==='POST');
  await accountPage.locator('#view .primary').click();
- assert.deepEqual((await order).postDataJSON(),{displayName:'Studio Two',domain:'studio-two.instance.easter.company',plan:'plus',source:'website'});
+ assert.deepEqual((await order).postDataJSON(),{displayName:'Studio Two',plan:'plus',source:'website'});
  await accountPage.waitForURL('https://checkout.stripe.com/**');
  await accountPage.goto(origin+'/account/servers/#checkout-return');
  await accountPage.locator('#view article').first().waitFor();
