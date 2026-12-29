@@ -72,3 +72,15 @@ products. Edit the sources in `site/legal/`; see `docs/legal-pages.md` for owner
 facts, notice requirements and validation. The launcher site forwards its old URLs
 here and links directly to the corporate documents. Do not create duplicate policy
 copies for individual products.
+
+## Agent stories
+
+The public header’s Learn More menu links to `/learn/dexter/`, `/learn/delta/`,
+`/learn/darwin/`, `/learn/diana/`, `/learn/dakota/` and `/learn/everyone/`.
+The first five are cinematic biographies grounded in the agents’ current profiles;
+Everyone is a standalone explanation of team roles, handoffs and access boundaries.
+The pages use the household theme, CSS artwork and reduced-motion support.
+`site/learn.css` and `site/learn.js` also provide the shared native-details menu,
+which remains usable without JavaScript. Keep its six links in the same order
+across the home, pricing, legal and biography pages. `scripts/validate.py` checks
+the biography links, assets, canonical URLs and sitemap entries.

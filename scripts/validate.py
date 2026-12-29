@@ -19,7 +19,7 @@ for link in p.links:
     assert link, 'Empty link'
     if link.startswith('#'):assert link[1:] in p.ids, f'Missing anchor: {link}'
 for asset in p.assets:
-    if not urlsplit(asset).scheme:assert (Path('site') / asset).is_file(), f'Missing asset: {asset}'
+    if not urlsplit(asset).scheme:assert (Path('site') / asset.lstrip('/')).is_file(), f'Missing asset: {asset}'
 assert {'beta-form','application-review','application-summary','signup','work-email'} <= p.ids
 # THE TAB RULE ONLY APPLIES WHEN THE PAGE HAS TABS, and this assertion used to say so by
 # assuming it always would: the What's in your e-server section was the page's only tab strip,
@@ -83,3 +83,22 @@ for text in (home, rates):
     for block in __import__('re').findall(r'<!-- generated:([\w-]+) -->\s*<!-- /generated', text):
         raise AssertionError(f'the generated block {block} is empty')
 print('Validated the rates page and the generated pricing blocks.')
+
+# Every biography must be discoverable, indexable and self-contained.
+for name in ('Dexter', 'Delta', 'Darwin', 'Diana', 'Dakota', 'Everyone'):
+    slug = name.lower()
+    route = f'/learn/{slug}/'
+    source = Path(f'site{route}index.html').read_text()
+    page = Page(); page.feed(source)
+    assert f'<h1 id="story-name">{name}</h1>' in source
+    assert f'rel="canonical" href="https://easter.company{route}"' in source
+    assert f'<loc>https://easter.company{route}</loc>' in sitemap.read_text()
+    assert 'name="robots" content="noindex' not in source
+    for destination in ('dexter', 'delta', 'darwin', 'diana', 'dakota', 'everyone'):
+        assert f'/learn/{destination}/' in page.links
+    for link in page.links:
+        if link.startswith('#'): assert link[1:] in page.ids, (route, link)
+    for asset in page.assets:
+        if not urlsplit(asset).scheme:
+            assert (Path('site') / asset.lstrip('/')).is_file(), (route, asset)
+print('Validated all six Learn More pages, navigation, canonicals and assets.')
