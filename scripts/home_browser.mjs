@@ -38,6 +38,15 @@ async function setup({signedIn=false,theme='dark',expiresSoon=false}={}){
   const path=new URL(request.url()).pathname;
   let body={};
   if(path==='/v2/accounts/me')body={account};
+  if(path==='/v2/accounts/instances'&&request.method()==='GET'){
+    const cards=[['studio','owner',false],['locked','owner',true],['unknown','owner'],['school','member',false],['invite','pending',false]];
+    body={instances:cards.map(([id,role,pinConfigured])=>({id,role,displayName:id,pinConfigured,ownerName:'Fixture',state:'active',plan:{name:'Personal'},billing:{status:'active'}}))};
+  }
+  if(path==='/v2/accounts/instance-plans')body={configured:true,mode:'test',plans:[
+    {name:'Personal',key:'personal',monthlyPence:1200,currency:'GBP',description:'For personal use'},
+    {name:'Plus',key:'plus',monthlyPence:2400,currency:'GBP',description:'For extra capacity'}]};
+  if(path==='/v2/accounts/instances'&&request.method()==='POST')body={checkout:{url:'https://checkout.stripe.com/c/pay/fixture'}};
+  if(path.endsWith('/cancel-unpinned'))return route.fulfill({status:409,headers,contentType:'application/json',body:JSON.stringify({error:'pin_unverified'})});
   if(path==='/v2/accounts/settings')body={settings:{theme},revision:1,updatedAt:null};
   if(path==='/v2/accounts/logout')return route.fulfill({status:204,headers});
   await route.fulfill({contentType:'application/json',headers,body:JSON.stringify(body)});
@@ -49,6 +58,50 @@ async function setup({signedIn=false,theme='dark',expiresSoon=false}={}){
  return context;
 }
 try {
+ const portal=await setup({signedIn:true});
+ await portal.route('https://checkout.stripe.com/**',route=>route.fulfill({contentType:'text/html',body:'Fixture checkout'}));
+ const accountPage=await portal.newPage();
+ accountPage.setDefaultTimeout(7000);
+ await accountPage.goto(origin+'/account/servers/');
+ await accountPage.locator('#view article').first().waitFor();
+ await screenshot(accountPage,'/tmp/portal-servers.png');
+ assert.deepEqual(await accountPage.locator('.ec-nav>a,.ec-nav>.ec-nav-trigger').allTextContents().then(a=>a.map(s=>s.trim())),['Account','Posts','Learn More']);
+ assert.deepEqual(await accountPage.locator('#view h4').allTextContents(),['studio','locked','unknown','school']);
+ assert.equal(await accountPage.locator('article button').count(),1);
+ await accountPage.locator('article button').click();
+ await accountPage.locator('#confirm-server [value=stay]').click();
+ await accountPage.locator('article button').click();
+ await accountPage.locator('#confirm-server [value=delete]').click();
+ await accountPage.getByText(/Server status changed/).waitFor();
+ await accountPage.locator('a[href="#buy"]').click();
+ await accountPage.locator('input[value=plus]').check();
+ await accountPage.locator('[name=displayName]').fill('Studio Two');
+ for(const width of [1440,770,390,320]){
+   await accountPage.setViewportSize({width,height:900});
+   assert.ok(await accountPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Account overflow at '+width);
+ }
+ await accountPage.evaluate(()=>scrollTo(0,0));
+ assert.ok(await accountPage.locator('fieldset span').first().evaluate(node=>node.clientWidth>=110),'Each plan must have room for its description at 320px');
+ await screenshot(accountPage,'/tmp/portal-checkout.png');
+ const order=accountPage.waitForRequest(req=>req.url().endsWith('/accounts/instances')&&req.method()==='POST');
+ await accountPage.locator('#view .primary').click();
+ assert.deepEqual((await order).postDataJSON(),{displayName:'Studio Two',domain:'studio-two.instance.easter.company',plan:'plus',source:'website'});
+ await accountPage.waitForURL('https://checkout.stripe.com/**');
+ await accountPage.goto(origin+'/account/servers/#checkout-return');
+ await accountPage.locator('#view article').first().waitFor();
+ await accountPage.evaluate(key=>localStorage.removeItem(key),key);
+ await accountPage.evaluate(key=>dispatchEvent(new StorageEvent('storage',{storageArea:localStorage,key,newValue:null})),key);
+ await accountPage.locator('#workspace').waitFor({state:'hidden'});
+ assert.equal(await accountPage.locator('#view article').count(),0);
+ await portal.close();
+ const anonymous=await setup();
+ const guest=await anonymous.newPage();
+ await guest.goto(origin+'/account/servers/');
+ await guest.locator('.web-account-nav').waitFor();
+ assert.equal(await guest.locator('[data-servers]').isVisible(),false);
+ assert.equal(await guest.locator('#workspace').isVisible(),false);
+ await anonymous.close();
+ console.log('PASS: signed-in account, invitations omitted, PIN and ownership, 409 refresh, mobile checkout and signed-out privacy.');
  for(const theme of ['dark','light']){
   const context=await setup({theme});const page=await context.newPage();await page.goto(origin+'/');
   await page.waitForFunction(()=>document.documentElement.dataset.homeAudience==='visitor',null,{timeout:6000});

@@ -203,3 +203,15 @@ classes from its Learn More page. Their orbits, motion and colour remain owned b
 shared, lazy-loaded homepage-loop frame behind the slide with a reading scrim.
 The existing account-theme subscription updates both home-loop frames, including
 a fallback loaded only after navigating to a post. Dexter remains index zero.
+
+## Account · /account/servers/
+
+The registered Microsoft callback stays at /account/. The shared account control signs
+the visitor in and out. The portal extends the authenticated account client in memory
+on the servers page. My e-servers reads owner and member cards only. An owner can
+confirm cancellation when the service explicitly reports pinConfigured=false. The
+cancel-unpinned route verifies this again before it touches billing. Buy now reads
+the current catalogue, submits a website order and sends the customer to Stripe.
+The return page reads subscription state from the service. The return fragment
+cannot authorise fulfilment. Run scripts/home_browser.mjs through the browser gate
+for the mocked account and checkout journeys.

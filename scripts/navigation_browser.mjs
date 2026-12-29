@@ -144,7 +144,7 @@ try {
    await page.setViewportSize({width,height:900});
    await page.goto(origin+'/posts/');
    assert.equal(await page.locator('h1').textContent(),'Posts');
-   await page.waitForFunction(()=>document.querySelector('.ec-nav-link')?.getAttribute('aria-current')==='page');
+   await page.waitForFunction(()=>document.querySelector('.ec-nav-link[href="/posts/"]')?.getAttribute('aria-current')==='page');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Posts gallery width');
    assert.equal(await page.locator('.post-card').count(),posts.length);
    const bottomPosts=posts.filter(post=>post.placement==='last');

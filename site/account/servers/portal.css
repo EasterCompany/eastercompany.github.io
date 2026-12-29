@@ -1,0 +1,40 @@
+#server-account{max-width:940px;margin:auto;padding:clamp(42px,7vw,88px) 0 100px;font:400 15px/1.6 var(--ec-font-body);color:var(--ec-ink);min-height:78vh;overflow-wrap:anywhere}
+#server-account [hidden]{display:none}
+#server-account :is(h1,h2,h3,h4,p){margin:0}
+#server-account h1{font:400 clamp(44px,6vw,64px)/1.15 var(--ec-font-display);letter-spacing:-.035em}
+#server-account p{color:var(--ec-muted);margin:.4em 0}
+#server-account nav{display:flex;gap:28px;margin:32px 0;border-bottom:1px solid var(--ec-line)}
+#server-account nav a{padding:12px 0;color:var(--ec-muted);text-decoration:none;border-bottom:2px solid transparent}
+#server-account nav [aria-current]{color:var(--ec-accent);border-color:currentColor}
+#server-account :is(button,input){font:inherit;color:inherit}
+#server-account button{background:transparent;border:1px solid var(--ec-line-strong);border-radius:9px;min-height:44px;padding:9px 16px;cursor:pointer;font-size:14px}
+#server-account button:hover{border-color:currentColor}
+#server-account button:disabled{opacity:.6;cursor:wait}
+#server-account .primary{color:var(--ec-panel-soft);background:var(--ec-accent-action);font-weight:600}
+#server-account .danger,#server-account [role=alert]{color:#ffaaa0}
+html[data-easter-theme=light] #server-account :is(.danger,[role=alert]){color:#a12524}
+#server-account :focus-visible{outline:2px solid var(--ec-accent);outline-offset:3px}
+#server-account :is(.section-bar,article,.summary,dialog form){display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#server-account :is(h2,legend){font:400 32px/1.25 var(--ec-font-display)}
+#server-account h3{margin:34px 0 10px;font-size:14px;color:var(--ec-accent)}
+#server-account article{padding:22px 0;border-top:1px solid var(--ec-line)}
+#server-account article div{min-width:0}
+#server-account h4{font-size:19px;font-weight:500}
+#server-account article p{font-size:14px;margin:3px 0}
+#server-account dialog{width:min(460px,calc(100% - 32px));padding:28px;background:var(--ec-panel);color:var(--ec-ink);border:1px solid var(--ec-line);border-radius:18px}
+#server-account dialog::backdrop{background:var(--ec-scrim);backdrop-filter:blur(6px)}
+#server-account dialog p{margin:18px 0 26px}
+#server-account fieldset,.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border:0;min-width:0;margin:0 0 28px;padding:0}
+#server-account legend{padding:0 0 22px}
+#server-account fieldset label{display:flex;gap:12px;align-items:baseline;cursor:pointer;padding:20px 16px;background:var(--ec-panel);border:1px solid var(--ec-line);border-radius:14px}
+#server-account fieldset span{flex:1}
+#server-account fieldset small{display:block;margin-top:6px;color:var(--ec-muted);line-height:1.45}
+#server-account fieldset label:has(:checked){border-color:var(--ec-accent);background:var(--ec-accent-wash)}
+#server-account input[type=radio]{flex:0 0 16px;width:16px;height:16px;margin:0;padding:0;accent-color:var(--ec-accent-action)}
+#server-account fieldset label>strong{white-space:nowrap;font-size:14px}
+#server-account fieldset label>span{min-width:0}
+#server-account .fields input{display:block;background:var(--ec-panel-soft);padding:12px;margin-top:8px;border-radius:9px;width:100%;border:1px solid var(--ec-line-strong)}
+#server-account .summary{border-top:1px solid var(--ec-line);padding-top:22px}
+#server-account .summary+p{font-size:13px}
+#server-account #notice:not(:empty){background:var(--ec-accent-wash);border-left:2px solid var(--ec-accent);padding:12px 18px;margin:0 0 26px;color:var(--ec-ink)}
+@media(max-width:740px){#server-account fieldset,#server-account .fields{grid-template-columns:1fr}#server-account fieldset label{gap:8px;padding:16px 12px}#server-account .primary{width:100%}}

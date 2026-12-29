@@ -38,7 +38,9 @@ document.documentElement.classList.add('web-mode');
 
 // The seam: the launcher's web account client with THIS page's Microsoft redirect. Everything else
 // about it - the session storage, the API origin, the sign-in window - is the launcher module's.
-const seam=createWebAccount({microsoftBrowser:createMicrosoftSignIn({redirectUri:REDIRECT_URI})});
+const portalRoot=document.getElementById('server-account');
+const portal=portalRoot ? (await import('/account/servers/portal.mjs')).createPortal(portalRoot) : null;
+const seam=createWebAccount({client:portal?.client,microsoftBrowser:createMicrosoftSignIn({redirectUri:REDIRECT_URI})});
 
 // Homepage presentation follows the same account state as the shared control.
 // No separate token, storage guess, account request or authorization decision.
@@ -57,6 +59,10 @@ if(publicHero&&memberHero){
 
 const nav=document.querySelector('.site-header nav');
 const control=nav?await mountAccountControl({nav,seam}):null;
+
+const accountLink=nav?.querySelector('[data-servers]');
+if(accountLink)seam.subscribe(({account})=>{accountLink.hidden=!account;});
+if(portal)portal.mount(seam);
 
 // ── THE HERO FOLLOWS THE ACCOUNT'S THEME ────────────────────────────────────────────────
 // The same contract e-server's billing page implements, documented in full at the top of

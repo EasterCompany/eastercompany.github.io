@@ -56,3 +56,16 @@ header.ec-header #nav-download{font:inherit}
 @media(max-width:520px){.ec-nav-categories{grid-template-columns:1fr;gap:16px}.ec-nav-group+.ec-nav-group{border-left:0;border-top:1px solid var(--ec-line);padding:22px 8px 8px}.ec-nav-group .ec-nav-heading{margin-bottom:12px}}
 
 html[data-easter-theme] header.ec-header .ec-nav-link[aria-current=page]{color:var(--ec-accent);background:var(--ec-accent-wash)}
+
+header.ec-header [data-servers][hidden]{display:none}
+html.web-mode header.ec-header nav:has([data-servers]:not([hidden])) .web-account-name{display:none}
+@media(max-width:740px){
+  header.ec-header:has([data-servers]:not([hidden])) .ec-wordmark{display:none}
+  header.ec-header:has([data-servers]:not([hidden])) nav.ec-nav{width:100%;justify-content:space-between;gap:2px}
+}
+@media(max-width:410px){
+  header.ec-header:has([data-servers]:not([hidden])){width:calc(100% - 14px)}
+  header.ec-header:has([data-servers]:not([hidden])) :is(.ec-nav-trigger,.ec-nav-link),
+  header.ec-header:has([data-servers]:not([hidden])) #nav-download .eserver-download-primary,
+  html.web-mode header.ec-header nav:has([data-servers]:not([hidden])) .web-account-nav{padding-inline:3px;gap:2px}
+}

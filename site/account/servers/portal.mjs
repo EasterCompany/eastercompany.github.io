@@ -1,0 +1,234 @@
+import {AccountClient} from 'https://launcher.easter.company/account-client.mjs';
+
+const instances='/v2/accounts/instances';
+function el(tag,content,style){
+  const node=document.createElement(tag);
+  if(content!=null)node.textContent=content;
+  if(style)node.className=style;
+  return node;
+}
+function button(label,action,style){
+  const node=el('button',label,style);
+  node.type='button';
+  node.addEventListener('click',action);
+  return node;
+}
+function date(value){
+  return new Date(value).toLocaleDateString(undefined,{dateStyle:'long'});
+}
+function price(plan){
+  return new Intl.NumberFormat('en-GB',{style:'currency',currency:plan.currency}).format(plan.monthlyPence/100);
+}
+
+// The launcher owns sign-in, session storage and expiry. Use the client it authenticates
+// for this document only. No additional session store or token in page state.
+class PortalClient extends AccountClient{
+  #session;
+  async me(token,signal){
+    const account=await super.me(token,signal);
+    this.#session={id:account.companyId,token};
+    return account;
+  }
+  signed(created){
+    const result=super.signed(created);
+    this.#session={id:result.account.companyId,token:result.session.token};
+    return result;
+  }
+  forget(){this.#session=null;}
+  matches(id){return this.#session?.id===id;}
+  portalRequest(path,signal,body){
+    if(!this.#session)throw Error('Sign in again.');
+    return this.call(path,{token:this.#session.token,signal,method:body?'POST':'GET',body,timeout:30000});
+  }
+}
+
+export function createPortal(root){
+  const client=new PortalClient({client:'website/1'});
+  const find=selector=>root.querySelector(selector);
+  const state=find('#account-state'),workspace=find('#workspace'),view=find('#view');
+  const notice=find('#notice'),dialog=find('dialog');
+  let identity=null,active=null,busy=false;
+  function reset(){
+    active?.abort();
+    dialog.close();
+    dialog.querySelector('p').textContent='';
+    dialog.onclose=null;
+    workspace.hidden=true;
+    notice.textContent='';
+    view.replaceChildren();
+    identity=null;
+    busy=false;
+  }
+  function mount(seam){
+    async function connect(){
+      await seam.ready;
+      seam.subscribe(({account})=>{
+        if(!account||account.passwordRequired){
+          reset();
+          if(!account)client.forget();
+          state.textContent=account?'Finish setting up your account in the profile menu.':'Sign in to see your e-servers and buy a plan.';
+          return;
+        }
+        if(account.id===identity)return;
+        reset();
+        if(!client.matches(account.id)){
+          state.textContent='Reload this page to verify your session.';
+          state.append(' ',button('Reload',()=>location.reload()));
+          return;
+        }
+        identity=account.id;
+        state.textContent=account.name;
+        workspace.hidden=false;
+        render();
+      });
+    }
+    connect();
+    window.addEventListener('hashchange',()=>{if(identity&&!busy)render();});
+    window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
+    window.addEventListener('pagehide',reset);
+  }
+
+  async function render(message=''){
+    active?.abort();
+    active=new AbortController();
+    const {signal}=active;
+    const buy=location.hash==='#buy';
+    for(const link of workspace.querySelectorAll('nav a')){
+      if(link.hash===(buy?'#buy':'#servers'))link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    notice.textContent=message||({'#checkout-return':'Checkout returned. Refresh to check for plan activation.',
+      '#checkout-cancelled':'Checkout was closed. Check your servers before starting another order.'}[location.hash]||'');
+    view.replaceChildren(el('p',buy?'Loading plans…':'Loading e-servers…'));
+    try{
+      const data=await client.portalRequest(buy?'/v2/accounts/instance-plans':instances,signal);
+      if(signal.aborted)return;
+      view.replaceChildren();
+      if(buy)checkout(data,signal);
+      else list(data.instances,signal);
+    }catch(error){
+      if(signal.aborted)return;
+      view.replaceChildren(el('p',error.status===401?'Your session expired. Sign in again.':'We couldn’t load this view.'),button('Try again',()=>render()));
+    }
+  }
+
+  function list(all,signal){
+    const servers=all.filter(server=>['owner','member'].includes(server.role));
+    const bar=el('div',null,'section-bar');
+    bar.append(el('h2','My e-servers'),button('Refresh',()=>render()));
+    view.append(bar);
+    if(!servers.length)view.append(el('p','You don’t own or belong to any e-servers yet.'));
+    for(const role of ['owner','member']){
+      const rows=servers.filter(server=>server.role===role);
+      if(!rows.length)continue;
+      view.append(el('h3',role==='owner'?'Owned':'Joined'));
+      for(const server of rows){
+        const item=el('article'),info=el('div');
+        info.append(el('h4',server.displayName));
+        if(server.domain)info.append(el('p',server.domain));
+        const billing=server.billing,scheduled=server.deletion?.scheduledFor;
+        const facts=[server.plan?.name,server.state];
+        if(billing?.status&&billing.status!==server.state)facts.push('Billing: '+billing.status);
+        if(role==='member')facts.push('Owned by '+server.ownerName);
+        if(scheduled)facts.push('Deletion scheduled for '+date(scheduled));
+        else if(billing?.currentPeriodEnd)facts.push('Period ends '+date(billing.currentPeriodEnd));
+        info.append(el('p',facts.filter(Boolean).join(' · ')));
+        item.append(info);
+        if(role==='owner'&&server.pinConfigured===false&&!scheduled&&!billing?.cancelAtPeriodEnd&&!server.development){
+          item.append(button('Cancel and delete',()=>confirmDelete(server,signal),'danger'));
+        }
+        view.append(item);
+      }
+    }
+  }
+
+  function confirmDelete(server,signal){
+    if(busy||signal.aborted)return;
+    dialog.returnValue='stay';
+    const term=server.billing?.currentPeriodEnd;
+    const timing=term?'Your subscription ends on '+date(term)+'. The server and its files are permanently deleted a day later.':
+      'Without a subscription, the server and its files are deleted immediately. With a subscription, deletion takes place a day after the paid period ends.';
+    dialog.querySelector('p').textContent='“'+server.displayName+'” has no PIN. '+timing;
+    dialog.onclose=async()=>{
+      if(dialog.returnValue!=='delete'||signal.aborted||busy)return;
+      busy=true;
+      view.inert=true;
+      notice.textContent='Checking the PIN and cancelling…';
+      try{
+        const answer=await client.portalRequest(instances+'/'+encodeURIComponent(server.id)+'/cancel-unpinned',signal,{});
+        if(!signal.aborted)await render(answer?'Cancellation scheduled. Check the deletion date below.':'Server deleted.');
+      }catch(error){
+        if(!signal.aborted)await render(error.status===409?'Server status changed. Check the refreshed list.':'We couldn’t confirm cancellation. Check the refreshed list.');
+      }finally{
+        view.inert=false;
+        busy=false;
+      }
+    };
+    dialog.showModal();
+  }
+
+  function checkout(data,signal){
+    if(!data.configured||!data.plans?.length){
+      view.append(el('p','Plans are currently unavailable.'),button('Try again',()=>render()));
+      return;
+    }
+    const form=el('form'),choices=el('fieldset'),fields=el('div',null,'fields');
+    choices.append(el('legend','Choose your e-server plan'));
+    const total=el('strong');
+    const submit=el('button','Continue to checkout','primary');
+    submit.type='submit';
+    for(const plan of data.plans){
+      const option=el('label'),radio=el('input'),details=el('span');
+      radio.type='radio';radio.name='plan';radio.value=plan.key;radio.required=true;
+      const select=()=>{total.textContent=price(plan)+' per month before tax and extra usage';};
+      radio.onchange=select;
+      if(!choices.querySelector('input')){radio.checked=true;select();}
+      details.append(el('strong',plan.name),el('small',plan.description));
+      if(plan.includedTokensBillions!=null)details.append(el('small',plan.includedTokensBillions+' billion tokens included'));
+      option.append(radio,details,el('strong',price(plan)+'/mo'));
+      choices.append(option);
+    }
+    function field(title,name,placeholder,maxLength){
+      const label=el('label',title),input=el('input');
+      input.name=name;input.required=true;input.placeholder=placeholder;input.maxLength=maxLength;
+      input.autocomplete='off';
+      label.append(input);fields.append(label);
+      return input;
+    }
+    const name=field('Server name','displayName','My studio',80);
+    const domain=field('Server domain','domain','my-studio.instance.easter.company',253);
+    domain.pattern='[a-zA-Z0-9.\\-]+';
+    domain.autocapitalize='none';
+    name.oninput=()=>{
+      const slug=name.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48).replace(/^-|-$/g,'');
+      if(!domain.dataset.edited)domain.value=slug?slug+'.instance.easter.company':'';
+    };
+    domain.oninput=()=>{domain.dataset.edited='yes';};
+    const summary=el('div',null,'summary');
+    summary.append(total,submit);
+    const error=el('p');error.role='alert';
+    form.append(choices,fields,summary,el('p','Review taxes and confirm your subscription on Stripe. Extra usage is billed separately. '),error);
+    if(data.mode==='test')form.prepend(el('p','Test checkout · No live payment'));
+    view.append(form);
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(busy||signal.aborted)return;
+      const order=Object.fromEntries(new FormData(form));
+      busy=true;submit.disabled=true;submit.textContent='Opening checkout…';error.textContent='';
+      try{
+        const result=await client.portalRequest(instances,signal,{...order,source:'website'});
+        if(signal.aborted)return;
+        const target=new URL(result.checkout.url);
+        if(target.origin!=='https://checkout.stripe.com'||target.username||target.password)throw Error();
+        location.assign(target.href);
+      }catch(failure){
+        if(signal.aborted)return;
+        busy=false;
+        error.textContent=failure.status===422||failure.status===409?failure.message:
+          'Checkout could not be confirmed. Check My e-servers before trying again.';
+        submit.disabled=false;submit.textContent='Continue to checkout';
+      }
+    };
+  }
+  return {client,mount};
+}
