@@ -22,7 +22,7 @@ html[data-easter-theme=light] #server-account :is(.danger,[role=alert]){color:#a
 #server-account h4{font-size:19px;font-weight:500}
 #server-account article p{font-size:14px;margin:3px 0}
 #server-account dialog{width:min(460px,calc(100% - 32px));padding:28px;background:var(--ec-panel);color:var(--ec-ink);border:1px solid var(--ec-line);border-radius:18px}
-#server-account dialog::backdrop{background:var(--ec-scrim);backdrop-filter:blur(6px)}
+#server-account dialog::backdrop{background:var(--modal-scrim);backdrop-filter:blur(var(--modal-blur))}
 #server-account dialog p{margin:18px 0 26px}
 #server-account fieldset,.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border:0;min-width:0;margin:0 0 28px;padding:0}
 #server-account legend{padding:0 0 22px}
