@@ -4,11 +4,48 @@
   "logo": "/assets/ec-logo.svg",
   "menu_label": "Learn More",
   "links": [
-    {"label": "Dexter", "href": "/learn/dexter/"},
-    {"label": "Delta", "href": "/learn/delta/"},
-    {"label": "Darwin", "href": "/learn/darwin/"},
-    {"label": "Diana", "href": "/learn/diana/"},
-    {"label": "Dakota", "href": "/learn/dakota/"},
-    {"label": "Everyone", "href": "/learn/everyone/", "divider": true}
+    {
+      "label": "Dexter",
+      "href": "/learn/dexter/"
+    },
+    {
+      "label": "Delta",
+      "href": "/learn/delta/"
+    },
+    {
+      "label": "Darwin",
+      "href": "/learn/darwin/"
+    },
+    {
+      "label": "Diana",
+      "href": "/learn/diana/"
+    },
+    {
+      "label": "Dakota",
+      "href": "/learn/dakota/"
+    },
+    {
+      "label": "Everyone",
+      "href": "/learn/everyone/",
+      "divider": true
+    },
+    {
+      "label": "e-app",
+      "href": "/learn/e-app/",
+      "divider": true
+    },
+    {
+      "label": "e-server",
+      "href": "/learn/e-server/"
+    },
+    {
+      "label": "e-cloud",
+      "href": "/learn/e-cloud/"
+    },
+    {
+      "label": "Everything",
+      "href": "/learn/everything/",
+      "divider": true
+    }
   ]
 }

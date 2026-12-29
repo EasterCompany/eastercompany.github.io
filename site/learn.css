@@ -29,3 +29,23 @@
 @keyframes story-drift{to{transform:translateY(-50%) rotate(360deg)}}
 @media(max-width:760px){.story-opening{min-height:650px;min-height:75svh}.story-title{padding-block:80px}.story-orbits{width:140%;right:-70%;opacity:.35}.story-body{padding-block:60px}.story-intro{margin-bottom:65px}.story-chapter{grid-template-columns:1fr;gap:18px;padding-block:32px}.story-closing{padding-block:40px 25px}.agent-everyone .story-title h1{font-size:clamp(3rem,13vw,6rem)}}
 @media(prefers-reduced-motion:reduce){.story-orbits{animation:none}html{scroll-behavior:auto}}
+/* Product stories share the biographies' reading rhythm, with their own artwork. */
+.product-e-app .story-orbits i{border-radius:12%;transform:rotate(-12deg);inset:12% 23%}
+.product-e-app .story-orbits i:nth-child(even){inset:27% 7% 7% 48%;transform:rotate(12deg)}
+.product-e-server .story-orbits i{border-radius:5%;transform:rotate(-20deg) skewY(10deg);inset:20% 10%}
+.product-e-server .story-orbits i:nth-child(2){inset:30% 10% 10%}
+.product-e-server .story-orbits i:nth-child(3){inset:40% 10% 0}
+.product-e-cloud .story-orbits i{border-radius:50%;transform:rotateX(55deg);inset:15%}
+.product-e-cloud .story-orbits i:nth-child(even){transform:rotateY(55deg)}
+.product-everything .story-orbits i{border-radius:20%;transform:rotate(30deg);inset:15% 30%}
+.product-everything .story-orbits i:nth-child(even){transform:rotate(-30deg);inset:30% 15%}
+.story-system{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0 0 75px}
+.story-system a{display:block;border:1px solid var(--line);border-radius:12px;padding:28px 22px;text-decoration:none;background:color-mix(in srgb,var(--eyebrow) 4%,transparent)}
+.story-system a:hover{border-color:var(--eyebrow)}
+.story-system strong{display:block;font-size:1.5rem;font-weight:500;letter-spacing:-.03em;margin-bottom:20px}
+.story-system span{display:block;font-size:1rem;color:var(--eyebrow);line-height:1.5}
+.story-system p{font-size:.875rem;color:var(--muted);line-height:1.6;margin:10px 0 0}
+.story-related{display:flex;flex-wrap:wrap;gap:12px 26px;padding-bottom:30px;font-size:1rem}
+.story-related a{text-underline-offset:6px}
+.story-related a[aria-current=page]{color:var(--eyebrow)}
+@media(max-width:760px){.product-everything .story-title h1{font-size:clamp(2.75rem,12vw,6rem)}.story-system{grid-template-columns:1fr;gap:14px;margin-bottom:50px}.story-system a{padding:22px}.story-system strong{margin-bottom:12px}}

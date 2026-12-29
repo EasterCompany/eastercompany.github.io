@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d2029" media="(prefers-color-scheme:dark)"><meta name="theme-color" content="#eef2f9" media="(prefers-color-scheme:light)">
+<script>/* The first paint follows the system; account-corporate.mjs applies a signed-in preference. */
+(function(){var r=document.documentElement,m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)'),t=m&&m.matches?'light':'dark';r.dataset.easterTheme=t;r.style.colorScheme=t;})();</script>
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://easter.company/learn/e-cloud/">
+<meta name="description" content="Meet e-cloud: Easter Company’s shared backend for accounts, instance access, billing, hosted model requests and cloud assets.">
+<title>e-cloud | Easter Company</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/components.css">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/account-control.css">
+<link rel="stylesheet" href="/eserver-downloads.css">
+<link rel="stylesheet" href="/client-download-theme.css">
+<link rel="stylesheet" href="/page-theme.css">
+<link rel="stylesheet" href="/account-host-tokens.css">
+<script src="/eserver-downloads.js" defer></script>
+<script src="/ui/navigation.js" defer></script><script src="/download-menu.js" defer></script>
+<script type="module" src="/account-corporate.mjs"></script>
+<link rel="stylesheet" href="/learn.css"><meta property="og:title" content="e-cloud | Easter Company"><meta property="og:description" content="Meet e-cloud: Easter Company’s shared backend for accounts, instance access, billing, hosted model requests and cloud assets."><meta property="og:url" content="https://easter.company/learn/e-cloud/"><meta property="og:type" content="article"><link rel="stylesheet" href="/ui/navigation.css"></head><body class="agent-story product-story product-e-cloud"><a class="skip-link" href="#main">Skip to content</a><template id="android-download-options">
+ <section class="download-android" aria-label="Android downloads">
+  <h3>Android</h3>
+  <a class="platform-option platform-apk" href="https://github.com/oceaster/e-app-android/releases/latest/download/Easter-e-app-Android.apk">
+   <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg>
+   <span><strong>Download APK</strong><small>Android 9+</small></span>
+  </a>
+  <div class="platform-option platform-store" role="group" aria-disabled="true">
+   <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5 21 12 5 20.5zM5 3.5l11 11M5 20.5l11-11"/></svg>
+   <span><strong>Google Play Store</strong><small>Coming soon</small></span>
+  </div>
+  <div class="platform-option platform-store" role="group" aria-disabled="true">
+   <svg class="platform-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7zm4 3V6a3 3 0 0 1 6 0v4"/></svg>
+   <span><strong>Samsung Galaxy Store</strong><small>Coming soon</small></span>
+  </div>
+ </section>
+</template><header class="site-header ec-header" id="top">
+  <a class="ec-wordmark" href="/" aria-label="Easter Company home"><img class="wordmark-mark" src="/assets/ec-logo.svg" alt="" width="26" height="26">Easter Company</a>
+  <nav class="ec-nav" aria-label="Main navigation">
+    <button class="ec-nav-trigger" type="button" popovertarget="learn-navigation">Learn More <svg class="ec-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="nav-download" data-eserver-download data-label="Download" data-compact></div>
+  </nav>
+  <div class="ec-nav-menu ec-nav-links" id="learn-navigation" popover="auto" aria-label="Learn More">
+    <a href="/learn/dexter/">Dexter</a>
+    <a href="/learn/delta/">Delta</a>
+    <a href="/learn/darwin/">Darwin</a>
+    <a href="/learn/diana/">Diana</a>
+    <a href="/learn/dakota/">Dakota</a>
+    <a class="ec-nav-divider" href="/learn/everyone/">Everyone</a>
+    <a class="ec-nav-divider" href="/learn/e-app/">e-app</a>
+    <a href="/learn/e-server/">e-server</a>
+    <a href="/learn/e-cloud/">e-cloud</a>
+    <a class="ec-nav-divider" href="/learn/everything/">Everything</a>
+  </div>
+</header>
+<main id="main"><section class="story-opening" aria-labelledby="story-name"><div class="story-orbits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="shell story-title"><p class="story-kicker">The shared service layer</p><h1 id="story-name">e-cloud</h1><p class="story-tagline">What keeps the pieces connected.</p><a class="story-read" href="#story">Explore e-cloud</a></div></section><article class="shell story-body" id="story" aria-label="e-cloud: product story"><p class="story-intro">A familiar name appears on a second device. The right server appears in the list. A permission means the same thing when someone connects again. Quietly, another layer is keeping the records straight.</p><section class="story-chapter"><h2>One Company account</h2><div><p>e-cloud provides the shared account services behind Easter Company products. Sign-in, linked identities and account settings can be reused by the apps and websites, so a product does not need to invent a separate identity for the same person.</p></div></section><section class="story-chapter"><h2>Know which server belongs to whom</h2><div><p>The service keeps instance ownership, membership and access records. e-app uses those records to build the instance list, and e-server uses the account service to establish who is connecting and what authority their account carries. A local project document cannot replace that authority.</p></div></section><section class="story-chapter"><h2>Connect work to hosted services</h2><div><p>Hosted model requests from an instance pass through the Company inference service. That layer manages provider access and records billable usage, while the instance remains the place where the agent’s conversation and tools run. Dexter’s shared-computer route and an owner-connected ChatGPT account follow their own paths.</p></div></section><section class="story-chapter"><h2>Keep the account of what was used</h2><div><p>Plans, usage records, spending controls and billing belong to this shared service layer. The current rates are published separately, rather than embedded in each product’s story. Cloud assets and media delivery also have their own access and usage rules.</p></div></section><section class="story-chapter"><h2>Infrastructure you use through the products</h2><div><p>e-cloud is a backend, not another client to install. You encounter it when an app signs you in, lists your instances, checks access or shows the account’s billing information. Its job is to support the product in front of you while preserving the boundaries between accounts and instances.</p></div></section><p class="story-closing">The connection should feel ordinary.</p><nav class="story-related" aria-label="Explore the products"><a href="/learn/e-app/">e-app</a><a href="/learn/e-server/">e-server</a><a href="/learn/e-cloud/" aria-current="page">e-cloud</a><a href="/learn/everything/">Everything</a></nav><nav class="story-next" aria-label="Continue learning"><a href="/">Easter Company</a><a href="/learn/everything/">Explore Everything</a></nav></article></main>
+<footer class="shell site-footer"><p>© Easter LTD · <a href="/legal/privacy/">Privacy</a> · <a href="/legal/terms/">Terms</a></p></footer><dialog class="eserver-install" id="android-install" aria-labelledby="android-install-title">
+ <form method="dialog">
+  <header><h2 id="android-install-title">Install e-app on Android</h2><button aria-label="Close installation instructions" value="close">×</button></header>
+  <ol>
+   <li>Open the downloaded APK on your Android device.</li>
+   <li>If Android asks for permission, allow installs from the browser or file manager you used to open the APK. You can turn that permission off once installation finishes.</li>
+   <li>Tap <strong>Install</strong>, then open e-app and sign in.</li>
+  </ol>
+  <p class="eserver-install-note">To update e-app, download and install the latest APK over your existing release.</p>
+  <footer><a class="android-redownload" href="https://github.com/oceaster/e-app-android/releases/latest/download/Easter-e-app-Android.apk">Download again</a><button value="close">Done</button></footer>
+ </form>
+</dialog></body></html>

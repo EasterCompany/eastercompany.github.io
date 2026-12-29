@@ -84,9 +84,11 @@ for text in (home, rates):
         raise AssertionError(f'the generated block {block} is empty')
 print('Validated the rates page and the generated pricing blocks.')
 
-# Every biography must be discoverable, indexable and self-contained.
-for name in ('Dexter', 'Delta', 'Darwin', 'Diana', 'Dakota', 'Everyone'):
-    slug = name.lower()
+# The menu configuration is the inventory of every public Learn More page.
+learn_links = json.loads(Path('templates/header.json').read_text())['links']
+for entry in learn_links:
+    name = entry['label']
+    slug = entry['href'].strip('/').split('/')[-1]
     route = f'/learn/{slug}/'
     source = Path(f'site{route}index.html').read_text()
     page = Page(); page.feed(source)
@@ -94,14 +96,14 @@ for name in ('Dexter', 'Delta', 'Darwin', 'Diana', 'Dakota', 'Everyone'):
     assert f'rel="canonical" href="https://easter.company{route}"' in source
     assert f'<loc>https://easter.company{route}</loc>' in sitemap.read_text()
     assert 'name="robots" content="noindex' not in source
-    for destination in ('dexter', 'delta', 'darwin', 'diana', 'dakota', 'everyone'):
-        assert f'/learn/{destination}/' in page.links
+    for destination in learn_links:
+        assert destination['href'] in page.links
     for link in page.links:
         if link.startswith('#'): assert link[1:] in page.ids, (route, link)
     for asset in page.assets:
         if not urlsplit(asset).scheme:
             assert (Path('site') / asset.lstrip('/')).is_file(), (route, asset)
-print('Validated all six Learn More pages, navigation, canonicals and assets.')
+print(f'Validated all {len(learn_links)} Learn More pages, navigation, canonicals and assets.')
 
 # Use the same renderer for writing and checking; CI must not silently rewrite pages.
 import subprocess, sys

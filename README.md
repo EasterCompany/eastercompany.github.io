@@ -81,13 +81,13 @@ The first five are cinematic biographies grounded in the agents’ current profi
 Everyone is a standalone explanation of team roles, handoffs and access boundaries.
 The pages use the household theme, CSS artwork and reduced-motion support.
 `site/learn.css` provides the biography artwork and reading layouts. The shared
-header template supplies the six links across home, pricing, legal and biography pages. `scripts/validate.py` checks
+header template supplies the Learn More links across home, pricing, legal and biography pages. `scripts/validate.py` checks
 the biography links, assets, canonical URLs and sitemap entries.
 
 ## Reusable public navigation
 
 `templates/header.html` and `templates/header.json` own the public header. Edit the
-content in JSON, then run `python3 scripts/render_headers.py` to update all ten pages.
+content in JSON, then run `python3 scripts/render_headers.py` to update all public pages.
 `python3 scripts/render_headers.py --check` detects drift and runs in site validation.
 HTML is rendered ahead of time so the links remain available without JavaScript.
 
@@ -109,3 +109,9 @@ Browser verification: `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs
  scripts/browser_gate.sh node scripts/navigation_browser.mjs`. The suite compares
 header typography and geometry to the launcher source, then exercises both themes,
 mobile sizing, keyboard navigation, dismissal and the installer flow.
+
+The product stories at `/learn/e-app/`, `/learn/e-server/`, `/learn/e-cloud/` and
+`/learn/everything/` cover desktop and Android clients, the instance workspace,
+the shared service layer and their relationship. Everything explains the products;
+Everyone explains the agent team. Both validation and menu browser checks take
+the page inventory from `templates/header.json`.

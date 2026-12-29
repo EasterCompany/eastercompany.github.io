@@ -28,6 +28,7 @@ await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const origin=`http://127.0.0.1:${server.address().port}`;
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const errors=[];
+const learnLinks=JSON.parse(await readFile(new URL('../templates/header.json',import.meta.url),'utf8')).links;
 try {
  const context=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark',reducedMotion:'reduce'});
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -51,7 +52,7 @@ try {
    await trigger.focus();await page.keyboard.press('ArrowDown');
    assert.equal(await trigger.getAttribute('aria-expanded'),'true');
    assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Dexter');
-   await page.keyboard.press('End');assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Everyone');
+   await page.keyboard.press('End');assert.equal(await page.evaluate(()=>document.activeElement.textContent),learnLinks.at(-1).label);
    await page.keyboard.press('Escape');
    assert.equal(await page.locator('#learn-navigation').evaluate(el=>el.matches(':popover-open')),false);
    assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
@@ -66,6 +67,32 @@ try {
    await page.keyboard.press('Escape');
   }
  }
+ // Product stories keep the shared header and remain readable on a narrow phone.
+ for(const entry of learnLinks.filter(link=>['e-app','e-server','e-cloud','Everything'].includes(link.label))){
+  for(const theme of ['dark','light']){
+   await page.emulateMedia({colorScheme:theme});
+   for(const width of [1440,320]){
+    await page.setViewportSize({width,height:900});
+    await page.goto(origin+entry.href);
+    assert.equal(await page.locator('h1').textContent(),entry.label);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${entry.label} overflow`);
+   }
+  }
+ }
+ await page.setViewportSize({width:390,height:440});
+ await page.locator('.ec-nav-trigger').focus();await page.keyboard.press('ArrowDown');
+ await page.keyboard.press('End');
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent),learnLinks.at(-1).label);
+ const endLink=await page.locator('#learn-navigation a').last().boundingBox();
+ assert.ok(endLink.y>=0&&endLink.y+endLink.height<=440,'Last product remains reachable in short viewport');
+ await page.keyboard.press('Escape');
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto(origin+'/learn/everything/');
+ assert.equal(await page.locator('.story-system a').count(),3);
+ await page.screenshot({path:'/tmp/everything-light.png'});
+ await page.emulateMedia({colorScheme:'dark'});
+ await page.goto(origin+'/learn/e-app/');
+ await page.screenshot({path:'/tmp/e-app-dark.png'});
  await page.setViewportSize({width:1440,height:1000});
  await page.locator('.ec-nav-trigger').click();
  await page.locator('#nav-download .eserver-download-primary').click();
@@ -98,7 +125,7 @@ try {
  const noJS=await browser.newContext({javaScriptEnabled:false});
  const staticPage=await noJS.newPage();await staticPage.goto(origin+'/learn/everyone/');
  await staticPage.locator('.ec-nav-trigger').click();
- assert.equal(await staticPage.locator('#learn-navigation a:visible').count(),6);
+ assert.equal(await staticPage.locator('#learn-navigation a:visible').count(),learnLinks.length);
  assert.deepEqual(errors,[]);
- console.log('PASS: launcher typography parity; both themes at five widths; keyboard, dismissal, links, installer, account geometry, and no-JS navigation.');
+ console.log('PASS: launcher typography parity; both themes at five widths; keyboard, dismissal, links, installer, account geometry, no-JS navigation, product stories, and short-viewport scrolling.');
 } finally {await browser.close();await new Promise(done=>server.close(done));}
