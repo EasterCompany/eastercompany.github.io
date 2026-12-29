@@ -5,8 +5,9 @@ Serve locally with `python3 -m http.server --directory site 8080`.
 
 The page introduces e-server,
 compares the plans and covers engineering, entertainment, partners, education and
-the company. The first screen is the supplied hero loop (site/assets/hero-loop.html)
-behind the hero; the owner photos are preserved.
+the company. The signed-out introduction contains the supplied hero loop
+(site/assets/hero-loop.html) in a framed preview; the owner photos are preserved.
+Signed-in visitors see a Learn More and Posts discovery carousel instead.
 
 The hero loop is COPIED, not authored here: e-server owns the animation and its theme
 contract (e-server/infra/web-app/hero-loop.html, whose header documents it), and this
@@ -172,3 +173,26 @@ changed content does not reuse the previous image URL. Commit the generated PNGs
 and manifest alongside the HTML. CI checks metadata consistency, image existence,
 PNG dimensions, size and Article data. Platforms may retain previews they already
 cached; their final layout and refresh timing remain platform-controlled.
+
+## Homepage discovery and layout
+
+`site/home.css` scopes the calmer homepage layout without changing the shared
+navigation or other pages. The product and agent overview precedes pricing;
+collaborations and company history are expandable. Billing-generated blocks
+remain byte-for-byte copies of e-cloud’s output. The vendored hero artwork is
+unchanged and is shown in a contained preview for signed-out visitors.
+
+`site/account-corporate.mjs` subscribes to the same account seam used by the
+launcher’s account control. Its account state switches between the visitor hero
+and member discovery carousel, including sign-out, expiry and cross-tab updates.
+This is presentation only; it adds no account request or authorization decision.
+`site/home-carousel.js` supplies explicit Previous/Next, arrow-key navigation and
+touch swipes, with no autoplay. Download links use the visible header control
+when the visitor hero is hidden.
+
+Run `python3 scripts/render_home.py` after editing Learn More or Posts (render
+Posts first). It generates the carousel, product/agent overview and journal links
+from the existing public content. Site validation checks the generated blocks.
+`PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs scripts/browser_gate.sh node scripts/home_browser.mjs`
+checks both audiences and themes, 1440/800/390/320px layouts, carousel controls,
+sign-out, cross-tab changes, session expiry, downloads, enquiry review and no-JS fallback.

@@ -31,7 +31,8 @@ if (header) {
 // from it. Scroll is instant on purpose — the popover positions itself from the host's rect at
 // the moment it opens, so a smooth scroll would place the menu where the button used to be.
 for (const link of document.querySelectorAll('[data-open-download]')) {
-  const hero = document.getElementById('hero-download');
+  const hero = document.getElementById('hero')?.hidden
+    ? document.getElementById('nav-download') : document.getElementById('hero-download');
   if (!hero) continue;                       // no hero control: the link's own href still works
   link.addEventListener('click', event => {
     event.preventDefault();

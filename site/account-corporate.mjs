@@ -40,6 +40,21 @@ document.documentElement.classList.add('web-mode');
 // about it - the session storage, the API origin, the sign-in window - is the launcher module's.
 const seam=createWebAccount({microsoftBrowser:createMicrosoftSignIn({redirectUri:REDIRECT_URI})});
 
+// Homepage presentation follows the same account state as the shared control.
+// No separate token, storage guess, account request or authorization decision.
+const publicHero=document.getElementById('hero');
+const memberHero=document.getElementById('member-hero');
+if(publicHero&&memberHero){
+  const showAudience=state=>{
+    const signedIn=Boolean(state.account);
+    publicHero.hidden=signedIn;
+    memberHero.hidden=!signedIn;
+    document.documentElement.dataset.homeAudience=signedIn?'member':'visitor';
+  };
+  seam.subscribe(showAudience);
+  showAudience(seam.getState());
+}
+
 const nav=document.querySelector('.site-header nav');
 const control=nav?await mountAccountControl({nav,seam}):null;
 

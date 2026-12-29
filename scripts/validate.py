@@ -157,3 +157,8 @@ for preview in previews:
         assert schema['headline'] == preview['title'] and schema['image'] == [expected['og:image']]
         assert schema['datePublished'] == posts[preview['path']]['date']
 print('Validated article-specific Open Graph, large-image cards, PNGs and Article structured data.')
+
+subprocess.run([sys.executable, str(Path(__file__).with_name('render_home.py')), '--check'], check=True)
+assert 'id="member-hero"' in home and 'id="hero"' in home
+assert home.count('class="discovery-slide"') == len(learn_links) + len(posts)
+print('Validated member discovery inventory and homepage content generation.')

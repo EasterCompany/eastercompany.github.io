@@ -175,8 +175,8 @@ const heroState = async () => {
             reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
             href: location.href};
   });
-  // The pill is decoration inside an aria-hidden, pointer-events:none frame: a person can see
-  // it and cannot press it. If a host ever lets events through, that becomes a live control.
+  // The clean embed hides the artwork's own theme pill. Account settings own the theme,
+  // and the decorative frame never receives pointer events.
   state.framePointerEvents = await page.evaluate(() =>
     getComputedStyle(document.querySelector('iframe.hero-loop')).pointerEvents);
   return state;
@@ -201,7 +201,7 @@ try {
   assert.equal(state.body, 'rgb(238, 242, 249)', 'the painted body background');
   // 3 unique nodes: #tg, and the two buttons that match [aria-pressed], [data-t] and button.
   assert.equal(state.controls, 3, "Owen's v2.1 pill is in the frame (#tg + its two buttons)");
-  assert.equal(state.pill, 'flex', 'and it is painted, not hidden');
+  assert.equal(state.pill, 'none', 'the clean embedded preview must hide its duplicate theme control');
   assert.equal(state.framePointerEvents, 'none', 'the host frame cannot receive a click');
   assert.ok(state.scene > 100, `the scene draws real nodes (${state.scene})`);
   assert.ok(state.text > 100, `and carries real text (${state.text} characters)`);
