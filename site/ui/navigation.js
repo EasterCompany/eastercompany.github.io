@@ -39,6 +39,9 @@
     });
     return update;
   }
+  for (const link of document.querySelectorAll('.ec-nav-link[href]')) {
+    if (location.pathname.startsWith(link.pathname)) link.setAttribute('aria-current', 'page');
+  }
   window.EasterNavigation = Object.freeze({connect});
   for (const button of document.querySelectorAll('.ec-nav-trigger[popovertarget]')) {
     const menu = document.getElementById(button.getAttribute('popovertarget'));

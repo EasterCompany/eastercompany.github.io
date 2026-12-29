@@ -123,3 +123,19 @@ The team, device, server, cloud and connected-system SVG shapes live in
 `templates/navigation-icons.json` and are rendered inline with the household accent.
 Artwork is decorative: the text label remains each link’s accessible name. Desktop
 uses two columns; phones use a stacked, scrollable menu with both summary links.
+
+## Posts
+
+The top navigation links to `/posts/`. The gallery and individual articles are static
+HTML, readable without JavaScript. Content lives in `site/posts/posts.json` (title,
+category, publication date, summary, introduction, sections and estimated target).
+Run `python3 scripts/render_posts.py` after editing content or the shared header.
+It uses `templates/posts/page.html`, `scripts/render_headers.py` and the household
+theme; `site/posts/posts.css` supplies the editorial layouts. Add new article URLs
+to `site/sitemap.xml`. Validation runs both renderers in `--check` mode and checks
+post assets, links and canonical URLs. The browser suite covers the gallery,
+article and back links at desktop and phone sizes in both themes and without JS.
+
+The first post is the Company’s mission statement on datacenters and their
+political impact. The capacity, building size and 2035 date describe an ambition,
+not a measured deployment or a published engineering capacity study.

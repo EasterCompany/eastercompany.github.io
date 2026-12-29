@@ -108,3 +108,19 @@ print(f'Validated all {len(learn_links)} Learn More pages, navigation, canonical
 # Use the same renderer for writing and checking; CI must not silently rewrite pages.
 import subprocess, sys
 subprocess.run([sys.executable, str(Path(__file__).with_name('render_headers.py')), '--check'], check=True)
+
+subprocess.run([sys.executable, str(Path(__file__).with_name('render_posts.py')), '--check'], check=True)
+for post_path in [Path('site/posts/index.html'), *Path('site/posts').glob('*/index.html')]:
+    source = post_path.read_text()
+    document = Page(); document.feed(source)
+    route = '/' + str(post_path.parent.relative_to('site')) + '/'
+    assert f'rel="canonical" href="https://easter.company{route}"' in source
+    assert f'<loc>https://easter.company{route}</loc>' in sitemap.read_text()
+    for asset in document.assets:
+        if not urlsplit(asset).scheme: assert (Path('site') / asset.lstrip('/')).is_file(), asset
+    for link in document.links:
+        if link.startswith('#'): assert link[1:] in document.ids, link
+        elif link.startswith('/'):
+            target = Path('site') / urlsplit(link).path.lstrip('/')
+            assert target.exists(), link
+print('Validated Posts gallery and articles, assets, links and sitemap.')

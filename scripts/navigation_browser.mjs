@@ -136,10 +136,35 @@ try {
   await page.setViewportSize({width,height:900});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
+ // Posts is a real gallery and article, reachable from every shared header.
+ for(const theme of ['dark','light']){
+  await page.emulateMedia({colorScheme:theme});
+  for(const width of [1440,390,320]){
+   await page.setViewportSize({width,height:900});
+   await page.goto(origin+'/posts/');
+   assert.equal(await page.locator('h1').textContent(),'Posts');
+   await page.waitForFunction(()=>document.querySelector('.ec-nav-link')?.getAttribute('aria-current')==='page');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Posts gallery width');
+   await page.locator('.post-card').click();
+   await page.waitForURL('**/posts/mission-statement-datacenters-and-their-political-issues/');
+   assert.equal(await page.locator('h1').textContent(),'Mission Statement: Datacenters & their political issues');
+   assert.equal(await page.locator('.post-target strong').textContent(),'2035');
+   assert.ok(await page.locator('.post-opening').textContent().then(text=>text.includes('100,000')));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Post article width');
+   await page.locator('.post-back').click();await page.waitForURL('**/posts/');
+  }
+ }
+ await page.setViewportSize({width:1440,height:1000});
+ await page.goto(origin+'/posts/');
+ await page.screenshot({path:'/tmp/posts-gallery-light.png'});
  const noJS=await browser.newContext({javaScriptEnabled:false});
  const staticPage=await noJS.newPage();await staticPage.goto(origin+'/learn/everyone/');
  await staticPage.locator('.ec-nav-trigger').click();
  assert.equal(await staticPage.locator('#learn-navigation a:visible').count(),learnLinks.length);
+ await staticPage.goto(origin+'/posts/');
+ await staticPage.locator('.post-card').click();
+ await staticPage.waitForURL('**/posts/mission-statement-datacenters-and-their-political-issues/');
+ assert.equal(await staticPage.locator('.post-target strong').textContent(),'2035');
  assert.deepEqual(errors,[]);
- console.log('PASS: launcher typography parity; both themes at five widths; keyboard, dismissal, links, installer, account geometry, no-JS navigation, product stories, category icons and layout, and short-viewport scrolling.');
+ console.log('PASS: launcher typography parity; both themes at five widths; keyboard, dismissal, links, installer, account geometry, no-JS navigation, product stories, category icons and layout, short-viewport scrolling, and Posts reading flow.');
 } finally {await browser.close();await new Promise(done=>server.close(done));}

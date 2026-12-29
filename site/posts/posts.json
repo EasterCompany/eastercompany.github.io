@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "mission-statement-datacenters-and-their-political-issues",
+    "title": "Mission Statement: Datacenters & their political issues",
+    "category": "Mission Statement",
+    "date": "2026-12-29",
+    "summary": "AI for everyone and software for everything, with a much smaller physical footprint. Our vision for 2035.",
+    "introduction": "Our mission is to eliminate the need for large datacenter projects serving everyday personal AI and software, by providing 100,000 users with everything they need from their devices in an economical structure the size of a three-bedroom country house, designed to fit into its environment.",
+    "sections": [
+      {
+        "heading": "Private infrastructure. Personal ownership.",
+        "paragraphs": [
+          "The structure would be private. Its job would be simple: to house personalised, encrypted, high-speed, sandboxed AI and software environments, each individually and privately owned. We call each one an e-server."
+        ]
+      },
+      {
+        "heading": "Leave room for research, and for the towns around it.",
+        "paragraphs": [
+          "Large datacenter projects for AI training and research into superintelligent models will still have a place. But those projects should not have to spread into every small town, imposing a footprint on communities they do not meaningfully serve.",
+          "We want everyday computing to fit into the places people live, rather than requiring those places to be remade around it."
+        ]
+      }
+    ],
+    "estimated_target": "2035"
+  }
+]
