@@ -39,8 +39,11 @@ def render_pages():
         target = ''
         if post.get('estimated_target'):
             year = escape(post['estimated_target'])
-            target = ('<aside class="post-target" aria-label="Estimated target"><span>Estimated to achieve by</span>'
-                      f'<strong>{year}</strong></aside>')
+            label = escape(post.get('target_label', 'Estimated to achieve by'))
+            aside_label = escape(post.get('target_label', 'Estimated target'))
+            symbol = ' class="post-target-infinite" aria-label="Infinity"' if post['estimated_target'] == '∞' else ''
+            target = (f'<aside class="post-target" aria-label="{aside_label}"><span>{label}</span>'
+                      f'<strong{symbol}>{year}</strong></aside>')
         art = post['artwork']
         illustrations = {
             'cross': ('<path d="M166 35h28v45h45v28h-45v58h-28v-58h-45V80h45Z"/>'

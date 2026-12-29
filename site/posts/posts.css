@@ -34,3 +34,5 @@
 .post-bottom{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:60px}
 .posts-page .site-footer{margin-top:0}
 @media(max-width:650px){.posts-gallery{padding-block:48px 70px}.posts-intro{margin-bottom:32px}.post-card article{grid-template-columns:1fr}.post-card-copy{padding:26px}.post-art{padding:26px;border-left:0;border-top:1px solid var(--ec-line)}.post-art svg{max-height:140px}.post-back{margin-bottom:36px}.post-document{padding-top:28px}.post-heading{padding-bottom:32px;margin-bottom:32px}.post-prose p.post-opening{font-size:1.2rem}.post-heading h1{font-size:2.4rem}}
+
+.post-target strong.post-target-infinite{font-size:4.5rem;line-height:.85;font-weight:400}

@@ -145,5 +145,6 @@ not a measured deployment or a published engineering capacity study.
 lines and caption. Posts sort by date, retaining their source order on the same day.
 
 “Morals & Ethics” stays at the bottom of the gallery through `placement: "last"`,
-after the date-sorted posts. It has no estimated target: the statement describes
-ongoing principles. Only posts with an explicit `estimated_target` render that block.
+after the date-sorted posts. Its target block displays ∞ with “An ongoing commitment”, reflecting ongoing
+principles. Numeric targets keep the “Estimated to achieve by” label. Only posts
+with an explicit `estimated_target` render that block.
