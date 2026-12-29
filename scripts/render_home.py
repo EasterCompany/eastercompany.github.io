@@ -41,7 +41,7 @@ def render():
         return '<div class="discovery-symbol">'+symbol(entry['icon'])+'</div>'
 
     records = []
-    order = ['Everything', 'Everyone', 'e-app', 'e-server', 'e-cloud', 'Dexter', 'Delta', 'Darwin', 'Diana', 'Dakota']
+    order = ['Dexter', 'Everything', 'Everyone', 'e-app', 'e-server', 'e-cloud', 'Delta', 'Darwin', 'Diana', 'Dakota']
     order += [name for name in stories if name not in order]
     for index in range(max(len(order), len(posts))):
         if index < len(order):
