@@ -43,6 +43,13 @@ try {
  assert.deepEqual(await measure('.ec-nav-trigger'),expected,'Nav button must match launcher source');
  assert.deepEqual(await measure('.ec-wordmark'),expectedMark,'Wordmark must match launcher source');
  assert.deepEqual(await measure('#nav-download .eserver-download-primary'),expected,'Download must match launcher source');
+ assert.deepEqual(await page.locator('.ec-nav-heading>span').allTextContents(),['AI','Software']);
+ assert.deepEqual(await page.locator('.ec-nav-group').first().locator('a').allTextContents(),learnLinks.filter(link=>link.group==='ai').map(link=>link.label));
+ assert.deepEqual(await page.locator('.ec-nav-group').last().locator('a').allTextContents(),learnLinks.filter(link=>link.group==='software').map(link=>link.label));
+ assert.equal(await page.locator('#learn-navigation .ec-nav-image').count(),5);
+ assert.equal(await page.locator('#learn-navigation .ec-nav-symbol svg').count(),5);
+ assert.ok(await page.locator('#learn-navigation img').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth>0)),'Agent portraits must load');
+
  for(const theme of ['dark','light']) {
   for(const width of [1440,800,650,390,320]) {
    await page.setViewportSize({width,height:900});
@@ -57,6 +64,11 @@ try {
    assert.equal(await page.locator('#learn-navigation').evaluate(el=>el.matches(':popover-open')),false);
    assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);
    await trigger.click();
+
+   const ai=await page.locator('.ec-nav-group').first().boundingBox();
+   const software=await page.locator('.ec-nav-group').last().boundingBox();
+   if(width>520) assert.ok(software.x>ai.x&&Math.abs(software.y-ai.y)<1,'Desktop category columns');
+   else assert.ok(software.y>ai.y,'Mobile category stack');
    const rect=await page.locator('#learn-navigation').boundingBox();
    assert.ok(rect.x>=0&&rect.x+rect.width<=width,`${width}: menu bounds`);
    await page.keyboard.press('Escape');
@@ -101,7 +113,9 @@ try {
  await page.locator('h1').click();
  assert.equal(await page.locator('.ec-nav-menu:popover-open').count(),0);
  await page.evaluate(()=>document.documentElement.dataset.easterTheme='dark');
- await page.screenshot({path:'/tmp/corporate-navigation-dark.png'});
+ await page.locator('.ec-nav-trigger').click();
+ await page.screenshot({path:'/tmp/corporate-navigation-categories.png'});
+ await page.keyboard.press('Escape');
  await page.locator('.ec-nav-trigger').click();
  await page.locator('#learn-navigation a').filter({hasText:'Everyone'}).click();
  await page.waitForURL('**/learn/everyone/');
@@ -127,5 +141,5 @@ try {
  await staticPage.locator('.ec-nav-trigger').click();
  assert.equal(await staticPage.locator('#learn-navigation a:visible').count(),learnLinks.length);
  assert.deepEqual(errors,[]);
- console.log('PASS: launcher typography parity; both themes at five widths; keyboard, dismissal, links, installer, account geometry, no-JS navigation, product stories, and short-viewport scrolling.');
+ console.log('PASS: launcher typography parity; both themes at five widths; keyboard, dismissal, links, installer, account geometry, no-JS navigation, product stories, category icons and layout, and short-viewport scrolling.');
 } finally {await browser.close();await new Promise(done=>server.close(done));}

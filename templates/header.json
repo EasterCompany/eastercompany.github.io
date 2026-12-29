@@ -6,46 +6,77 @@
   "links": [
     {
       "label": "Dexter",
-      "href": "/learn/dexter/"
+      "href": "/learn/dexter/",
+      "group": "ai",
+      "image": "/assets/agents/dexter.webp"
     },
     {
       "label": "Delta",
-      "href": "/learn/delta/"
+      "href": "/learn/delta/",
+      "group": "ai",
+      "image": "/assets/agents/delta.webp"
     },
     {
       "label": "Darwin",
-      "href": "/learn/darwin/"
+      "href": "/learn/darwin/",
+      "group": "ai",
+      "image": "/assets/agents/darwin.webp"
     },
     {
       "label": "Diana",
-      "href": "/learn/diana/"
+      "href": "/learn/diana/",
+      "group": "ai",
+      "image": "/assets/agents/diana.webp"
     },
     {
       "label": "Dakota",
-      "href": "/learn/dakota/"
+      "href": "/learn/dakota/",
+      "group": "ai",
+      "image": "/assets/agents/dakota.webp"
     },
     {
       "label": "Everyone",
       "href": "/learn/everyone/",
-      "divider": true
+      "group": "ai",
+      "icon": "team",
+      "featured": true
     },
     {
       "label": "e-app",
       "href": "/learn/e-app/",
-      "divider": true
+      "group": "software",
+      "icon": "devices"
     },
     {
       "label": "e-server",
-      "href": "/learn/e-server/"
+      "href": "/learn/e-server/",
+      "group": "software",
+      "icon": "server"
     },
     {
       "label": "e-cloud",
-      "href": "/learn/e-cloud/"
+      "href": "/learn/e-cloud/",
+      "group": "software",
+      "icon": "cloud"
     },
     {
       "label": "Everything",
       "href": "/learn/everything/",
-      "divider": true
+      "group": "software",
+      "icon": "network",
+      "featured": true
+    }
+  ],
+  "groups": [
+    {
+      "id": "ai",
+      "label": "AI",
+      "purpose": "for Everyone"
+    },
+    {
+      "id": "software",
+      "label": "Software",
+      "purpose": "for Everything"
     }
   ]
 }

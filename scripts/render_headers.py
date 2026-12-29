@@ -9,12 +9,39 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def render(source, config):
-    values = {k: html.escape(v, quote=True) for k, v in config.items() if k != 'links'}
-    values['links'] = '\n'.join(
-        '    <a' + (' class="ec-nav-divider"' if link.get('divider') else '')
-        + f' href="{html.escape(link["href"], quote=True)}">'
-        + html.escape(link['label']) + '</a>' for link in config['links'])
+def render(source, config, icons):
+    values = {k: html.escape(v, quote=True) for k, v in config.items()
+              if isinstance(v, str)}
+
+    def entry(link):
+        label = html.escape(link['label'])
+        href = html.escape(link['href'], quote=True)
+        if link.get('image'):
+            image = html.escape(link['image'], quote=True)
+            icon = f'<img class="ec-nav-image" src="{image}" alt="" width="32" height="32">'
+        else:
+            # Shapes are trusted repository assets, never supplied by a visitor.
+            shape = icons[link['icon']]
+            icon = ('<span class="ec-nav-symbol"><svg viewBox="0 0 24 24" '
+                    'fill="none" stroke="currentColor" stroke-width="1.65" '
+                    'stroke-linecap="round" stroke-linejoin="round" '
+                    'aria-hidden="true" focusable="false">' + shape + '</svg></span>')
+        featured = ' class="ec-nav-featured"' if link.get('featured') else ''
+        return f'<a{featured} href="{href}">{icon}<span>{label}</span></a>'
+
+    groups = []
+    for group in config['groups']:
+        group_id = 'learn-' + html.escape(group['id'], quote=True)
+        label = html.escape(group['label'])
+        purpose = html.escape(group['purpose'])
+        links = [link for link in config['links'] if link['group'] == group['id']]
+        items = ''.join(entry(link) for link in links if not link.get('featured'))
+        featured = ''.join(entry(link) for link in links if link.get('featured'))
+        groups.append(f'<section class="ec-nav-group" aria-labelledby="{group_id}">'
+                      f'<h2 class="ec-nav-heading" id="{group_id}"><span>{label}</span>'
+                      f' <small>{purpose}</small></h2><div class="ec-nav-items">{items}</div>'
+                      f'{featured}</section>')
+    values['groups'] = '<div class="ec-nav-categories">' + ''.join(groups) + '</div>'
     return Template(source).substitute(values).strip()
 
 
@@ -23,7 +50,8 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     header = render((ROOT / 'templates/header.html').read_text(),
-                    json.loads((ROOT / 'templates/header.json').read_text()))
+                    json.loads((ROOT / 'templates/header.json').read_text()),
+                    json.loads((ROOT / 'templates/navigation-icons.json').read_text()))
     changed = []
     for path in (ROOT / 'site').rglob('*.html'):
         text = path.read_text()

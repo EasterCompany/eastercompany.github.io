@@ -17,7 +17,6 @@ html.web-mode header.ec-header nav .web-account-nav.web-account-with-face{paddin
 .ec-nav-links{width:min(240px,calc(100vw - 24px));padding:10px}
 .ec-nav-links a{display:flex;align-items:center;min-height:44px;padding:12px;border:1px solid transparent;border-radius:9px;color:var(--ec-ink);font-size:14px;font-weight:500;text-decoration:none;line-height:1.4}
 .ec-nav-links a:hover,.ec-nav-links a[aria-current=page]{background:var(--ec-accent-wash);border-color:color-mix(in srgb,var(--ec-accent) 20%,transparent);color:var(--ec-accent)}
-.ec-nav-links a.ec-nav-divider{border-top:1px solid var(--ec-line);border-top-left-radius:0;border-top-right-radius:0;margin-top:6px}
 .ec-nav-menu :focus-visible,header.ec-header :focus-visible{outline:2px solid var(--ec-accent);outline-offset:3px}
 .eserver-download-menu.ec-nav-menu{width:min(508px,calc(100vw - 24px))}
 .ec-nav-menu .download-menu-title{font-size:8px;text-transform:uppercase;letter-spacing:.2em;color:var(--ec-accent);margin:0 12px 8px}
@@ -40,3 +39,18 @@ html[data-easter-theme=light] header.ec-header .ec-nav-trigger:hover,html[data-e
 /* The installer widget has its own body font; navigation inherits the header instead. */
 header.ec-header #nav-download{font:inherit}
 @media(max-width:360px){html.web-mode header.ec-header nav .web-account-nav.web-account-with-face .web-account-name{display:none}}
+/* Learn More is a grouped menu; the shared platform picker keeps its own layout. */
+.ec-nav-links{width:min(560px,calc(100vw - 24px));padding:12px}
+.ec-nav-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ec-nav-group{display:flex;flex-direction:column;min-width:0;padding:8px}
+.ec-nav-group+.ec-nav-group{border-left:1px solid var(--ec-line);padding-left:20px}
+.ec-nav-group .ec-nav-heading{display:flex;flex-direction:column;gap:6px;margin:4px 10px 18px;font:23px/1.15 var(--ec-font-display,Georgia,serif);color:var(--ec-ink)}
+.ec-nav-group .ec-nav-heading small{font:400 12px/1.5 var(--ec-font-body,Inter,system-ui,sans-serif);color:var(--ec-accent);letter-spacing:.02em}
+.ec-nav-items{flex:1}
+.ec-nav-links a{gap:12px;min-height:52px;padding:9px 10px}
+.ec-nav-image,.ec-nav-symbol{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:8px;overflow:hidden}
+.ec-nav-image{object-fit:cover;border:1px solid var(--ec-line)}
+.ec-nav-symbol{background:var(--ec-accent-wash);color:var(--ec-accent);border:1px solid color-mix(in srgb,var(--ec-accent) 20%,transparent)}
+.ec-nav-symbol svg{width:21px;height:21px;flex:none}
+.ec-nav-links a.ec-nav-featured{border-top:1px solid var(--ec-line);border-top-left-radius:0;border-top-right-radius:0;margin-top:12px;padding-top:14px;color:var(--ec-accent)}
+@media(max-width:520px){.ec-nav-categories{grid-template-columns:1fr;gap:16px}.ec-nav-group+.ec-nav-group{border-left:0;border-top:1px solid var(--ec-line);padding:22px 8px 8px}.ec-nav-group .ec-nav-heading{margin-bottom:12px}}

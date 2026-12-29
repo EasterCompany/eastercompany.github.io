@@ -115,3 +115,11 @@ The product stories at `/learn/e-app/`, `/learn/e-server/`, `/learn/e-cloud/` an
 the shared service layer and their relationship. Everything explains the products;
 Everyone explains the agent team. Both validation and menu browser checks take
 the page inventory from `templates/header.json`.
+
+Learn More has two categories: **AI for Everyone** and **Software for Everything**.
+The groups and entry artwork are configured in `templates/header.json`; agent
+portraits live in `site/assets/agents/`, including Dakota’s existing e-server portrait.
+The team, device, server, cloud and connected-system SVG shapes live in
+`templates/navigation-icons.json` and are rendered inline with the household accent.
+Artwork is decorative: the text label remains each link’s accessible name. Desktop
+uses two columns; phones use a stacked, scrollable menu with both summary links.
