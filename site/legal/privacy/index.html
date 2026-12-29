@@ -41,9 +41,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://easter.company/legal/privacy/#page","url":"https://easter.company/legal/privacy/","name":"Privacy Policy — Easter Company","headline":"Privacy Policy — Easter Company","description":"How Easter LTD handles personal data across Easter Company accounts, e-server, e-app for desktop and Android, the launcher, websites and games.","inLanguage":"en","publisher":{"@type":"Organization","name":"Easter LTD","url":"https://easter.company/"},"isPartOf":{"@id":"https://easter.company/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Easter Company","item":"https://easter.company/"},{"@type":"ListItem","position":2,"name":"Privacy Policy — Easter Company","item":"https://easter.company/legal/privacy/"}]}]}</script>
 <!-- SEO:END -->
 <script src="/eserver-downloads.js" defer></script>
-<script src="/download-menu.js" defer></script>
+<script src="/ui/navigation.js" defer></script><script src="/download-menu.js" defer></script>
 <script type="module" src="/account-corporate.mjs"></script>
-<link rel="stylesheet" href="/learn.css"><script src="/learn.js" defer></script></head>
+<link rel="stylesheet" href="/learn.css"><link rel="stylesheet" href="/ui/navigation.css"></head>
 <body class="legal">
 <a class="legal-skip" href="#legal-content">Skip to the policy</a>
 <template id="android-download-options">
@@ -63,7 +63,21 @@
   </div>
  </section>
 </template>
-<header class="site-header shell"><div class="site-header-top"><a class="wordmark" href="/" aria-label="Easter Company home"><img class="wordmark-mark" src="/assets/ec-logo.svg" alt="" width="32" height="32">Easter Company</a><nav class="site-header-tools" aria-label="Main navigation"><details class="learn-menu"><summary>Learn More</summary><div class="learn-links"><a href="/learn/dexter/">Dexter</a><a href="/learn/delta/">Delta</a><a href="/learn/darwin/">Darwin</a><a href="/learn/diana/">Diana</a><a href="/learn/dakota/">Dakota</a><a href="/learn/everyone/">Everyone</a></div></details><div id="nav-download" data-eserver-download data-label="Download" data-compact></div></nav></div></header>
+<header class="site-header ec-header" id="top">
+  <a class="ec-wordmark" href="/" aria-label="Easter Company home"><img class="wordmark-mark" src="/assets/ec-logo.svg" alt="" width="26" height="26">Easter Company</a>
+  <nav class="ec-nav" aria-label="Main navigation">
+    <button class="ec-nav-trigger" type="button" popovertarget="learn-navigation">Learn More <svg class="ec-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="nav-download" data-eserver-download data-label="Download" data-compact></div>
+  </nav>
+  <div class="ec-nav-menu ec-nav-links" id="learn-navigation" popover="auto" aria-label="Learn More">
+    <a href="/learn/dexter/">Dexter</a>
+    <a href="/learn/delta/">Delta</a>
+    <a href="/learn/darwin/">Darwin</a>
+    <a href="/learn/diana/">Diana</a>
+    <a href="/learn/dakota/">Dakota</a>
+    <a class="ec-nav-divider" href="/learn/everyone/">Everyone</a>
+  </div>
+</header>
 <main class="legal-page" id="legal-content" tabindex="-1">
   <p class="eyebrow">Legal · Easter Company</p>
   <h1>Privacy Policy</h1>

@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="/page-theme.css">
 <link rel="stylesheet" href="/account-host-tokens.css">
 <script src="/eserver-downloads.js" defer></script>
-<script src="/download-menu.js" defer></script>
+<script src="/ui/navigation.js" defer></script><script src="/download-menu.js" defer></script>
 <script type="module" src="/account-corporate.mjs"></script>
-<link rel="stylesheet" href="/learn.css"><script src="/learn.js" defer></script><meta property="og:title" content="Diana | Easter Company"><meta property="og:description" content="Diana: A screen can contain every feature and still leave someone lost. Diana starts with the person on the other side of it: what they see, what they understand, and what happens when they reach for it."><meta property="og:url" content="https://easter.company/learn/diana/"><meta property="og:type" content="article"></head><body class="agent-story agent-diana"><a class="skip-link" href="#main">Skip to content</a><template id="android-download-options">
+<link rel="stylesheet" href="/learn.css"><meta property="og:title" content="Diana | Easter Company"><meta property="og:description" content="Diana: A screen can contain every feature and still leave someone lost. Diana starts with the person on the other side of it: what they see, what they understand, and what happens when they reach for it."><meta property="og:url" content="https://easter.company/learn/diana/"><meta property="og:type" content="article"><link rel="stylesheet" href="/ui/navigation.css"></head><body class="agent-story agent-diana"><a class="skip-link" href="#main">Skip to content</a><template id="android-download-options">
  <section class="download-android" aria-label="Android downloads">
   <h3>Android</h3>
   <a class="platform-option platform-apk" href="https://github.com/oceaster/e-app-android/releases/latest/download/Easter-e-app-Android.apk">
@@ -36,7 +36,21 @@
    <span><strong>Samsung Galaxy Store</strong><small>Coming soon</small></span>
   </div>
  </section>
-</template><header class="site-header shell"><div class="site-header-top"><a class="wordmark" href="/" aria-label="Easter Company home"><img class="wordmark-mark" src="/assets/ec-logo.svg" alt="" width="32" height="32">Easter Company</a><nav class="site-header-tools" aria-label="Main navigation"><details class="learn-menu"><summary>Learn More</summary><div class="learn-links"><a href="/learn/dexter/">Dexter</a><a href="/learn/delta/">Delta</a><a href="/learn/darwin/">Darwin</a><a href="/learn/diana/">Diana</a><a href="/learn/dakota/">Dakota</a><a href="/learn/everyone/">Everyone</a></div></details><div id="nav-download" data-eserver-download data-label="Download" data-compact></div></nav></div></header>
+</template><header class="site-header ec-header" id="top">
+  <a class="ec-wordmark" href="/" aria-label="Easter Company home"><img class="wordmark-mark" src="/assets/ec-logo.svg" alt="" width="26" height="26">Easter Company</a>
+  <nav class="ec-nav" aria-label="Main navigation">
+    <button class="ec-nav-trigger" type="button" popovertarget="learn-navigation">Learn More <svg class="ec-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="nav-download" data-eserver-download data-label="Download" data-compact></div>
+  </nav>
+  <div class="ec-nav-menu ec-nav-links" id="learn-navigation" popover="auto" aria-label="Learn More">
+    <a href="/learn/dexter/">Dexter</a>
+    <a href="/learn/delta/">Delta</a>
+    <a href="/learn/darwin/">Darwin</a>
+    <a href="/learn/diana/">Diana</a>
+    <a href="/learn/dakota/">Dakota</a>
+    <a class="ec-nav-divider" href="/learn/everyone/">Everyone</a>
+  </div>
+</header>
 <main id="main"><section class="story-opening" aria-labelledby="story-name"><div class="story-orbits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="shell story-title"><p class="story-kicker">The artist and designer</p><h1 id="story-name">Diana</h1><p class="story-tagline">Make the idea something you can feel.</p><a class="story-read" href="#story">Meet Diana</a></div></section>
 <article class="shell story-body" id="story" aria-label="Diana biography"><p class="story-intro">A screen can contain every feature and still leave someone lost. Diana starts with the person on the other side of it: what they see, what they understand, and what happens when they reach for it.</p><section class="story-chapter"><h2>Intent, made visible</h2><div><p>Diana translates a person’s intent into something they can see or use. Pictures, interfaces, writing and working software can all be part of that conversation. Working directly with a person, Diana can take on the whole task.</p></div></section><section class="story-chapter"><h2>Taste lives in the details</h2><div><p>On a team job with Delta and Darwin, Diana owns design and front-end work: type, spacing, states, motion and the flow between them. That includes simplifying work that has become loud or cluttered until each choice has a purpose.</p></div></section><section class="story-chapter"><h2>Look at the real thing</h2><div><p>An interface has to survive use. Diana inspects the actual flow and checks the relevant states, distinguishing what was tried from what is recommended. The work should make sense when someone opens it, not only when someone explains it.</p></div></section><p class="story-closing">The experience is part of the work.</p><nav class="story-next" aria-label="Continue learning"><a href="/">Easter Company</a><a href="/learn/dakota/">Meet Dakota</a></nav></article></main>
 <footer class="shell site-footer"><p>© Easter LTD · <a href="/legal/privacy/">Privacy</a> · <a href="/legal/terms/">Terms</a></p></footer><dialog class="eserver-install" id="android-install" aria-labelledby="android-install-title">

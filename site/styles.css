@@ -7,7 +7,7 @@
 :root{color-scheme:var(--ec-color-scheme);--bg:var(--ec-bg);--surface:var(--ec-panel);--ink:var(--ec-ink);--muted:var(--ec-muted);--line:var(--ec-line);--accent:var(--ec-accent);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);
  --title:clamp(32px,4vw,48px);--gutter:48px;--section-space:clamp(72px,9vw,128px);
  /* site.js measures the real header; these are the no-script fallback. */
- --header-h:115px}
+ --header-h:72px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
 body{margin:0}
@@ -22,26 +22,8 @@ img{display:block;max-width:100%;height:auto}
 .skip-link{position:fixed;left:16px;top:12px;z-index:20;transform:translateY(-180%);background:var(--accent);color:var(--on-accent);padding:12px}
 .skip-link:focus{transform:none}
 
-/* ── Header: wordmark and tools above, section links below ────────────────────
-   The account control mounts into the FIRST `.site-header nav`, so the tools row stays first. */
-.site-header{width:min(1120px,calc(100% - 96px));margin-inline:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:10px;padding-block:12px;border-bottom:1px solid var(--line)}
-.site-header-top{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%}
-.wordmark{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:17px;font-weight:650;letter-spacing:-.035em;white-space:nowrap}
-.wordmark img{width:30px;height:30px;object-fit:contain}
-.site-header nav{display:flex;align-items:center;gap:6px;font-size:12px}
-.site-header nav>a,.site-header nav>a.button.small,.site-header nav>button.button.small,.site-header nav>#nav-download .eserver-download-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 17px;border-radius:8px;font-size:13px;line-height:1.2;white-space:nowrap;text-decoration:none;background:transparent;border:1px solid transparent;color:var(--muted)}
-.site-header nav>a:hover,.site-header nav>a.button.small:hover,.site-header nav>button.button.small:hover,.site-header nav>#nav-download .eserver-download-primary:hover{background:var(--line);color:var(--ink)}
-.site-header nav .eserver-download-picker summary{padding:11px 9px;border:0;background:transparent;color:var(--muted)}
-.site-header-tools{display:flex;align-items:center;gap:14px;justify-content:flex-end}
-@media(max-width:650px){
- :root{--header-h:157px;--gutter:18px}
- .site-header{width:calc(100% - 36px)}
- .site-header.shell{padding-block:10px;gap:8px}
- .site-header-top{gap:12px}
- .wordmark{white-space:normal}
- .site-header nav{width:100%;justify-content:space-between;gap:2px}
- .site-header nav>a,.site-header nav>#nav-download .eserver-download-primary{font-size:12px;padding:11px 9px}
-}
+/* Public header layout and controls live in ui/navigation.css. */
+@media(max-width:650px){:root{--gutter:18px}}
 
 /* ── Shared pieces ────────────────────────────────────────────────────────── */
 /* The account dialogs and the account page inherit the bare rules here. The page's own

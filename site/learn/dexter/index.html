@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="/page-theme.css">
 <link rel="stylesheet" href="/account-host-tokens.css">
 <script src="/eserver-downloads.js" defer></script>
-<script src="/download-menu.js" defer></script>
+<script src="/ui/navigation.js" defer></script><script src="/download-menu.js" defer></script>
 <script type="module" src="/account-corporate.mjs"></script>
-<link rel="stylesheet" href="/learn.css"><script src="/learn.js" defer></script><meta property="og:title" content="Dexter | Easter Company"><meta property="og:description" content="Dexter: An idea arrives before it has a name. A half-written thought. A question you would rather talk through than turn into a task. Dexter meets you there."><meta property="og:url" content="https://easter.company/learn/dexter/"><meta property="og:type" content="article"></head><body class="agent-story agent-dexter"><a class="skip-link" href="#main">Skip to content</a><template id="android-download-options">
+<link rel="stylesheet" href="/learn.css"><meta property="og:title" content="Dexter | Easter Company"><meta property="og:description" content="Dexter: An idea arrives before it has a name. A half-written thought. A question you would rather talk through than turn into a task. Dexter meets you there."><meta property="og:url" content="https://easter.company/learn/dexter/"><meta property="og:type" content="article"><link rel="stylesheet" href="/ui/navigation.css"></head><body class="agent-story agent-dexter"><a class="skip-link" href="#main">Skip to content</a><template id="android-download-options">
  <section class="download-android" aria-label="Android downloads">
   <h3>Android</h3>
   <a class="platform-option platform-apk" href="https://github.com/oceaster/e-app-android/releases/latest/download/Easter-e-app-Android.apk">
@@ -36,7 +36,21 @@
    <span><strong>Samsung Galaxy Store</strong><small>Coming soon</small></span>
   </div>
  </section>
-</template><header class="site-header shell"><div class="site-header-top"><a class="wordmark" href="/" aria-label="Easter Company home"><img class="wordmark-mark" src="/assets/ec-logo.svg" alt="" width="32" height="32">Easter Company</a><nav class="site-header-tools" aria-label="Main navigation"><details class="learn-menu"><summary>Learn More</summary><div class="learn-links"><a href="/learn/dexter/">Dexter</a><a href="/learn/delta/">Delta</a><a href="/learn/darwin/">Darwin</a><a href="/learn/diana/">Diana</a><a href="/learn/dakota/">Dakota</a><a href="/learn/everyone/">Everyone</a></div></details><div id="nav-download" data-eserver-download data-label="Download" data-compact></div></nav></div></header>
+</template><header class="site-header ec-header" id="top">
+  <a class="ec-wordmark" href="/" aria-label="Easter Company home"><img class="wordmark-mark" src="/assets/ec-logo.svg" alt="" width="26" height="26">Easter Company</a>
+  <nav class="ec-nav" aria-label="Main navigation">
+    <button class="ec-nav-trigger" type="button" popovertarget="learn-navigation">Learn More <svg class="ec-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="nav-download" data-eserver-download data-label="Download" data-compact></div>
+  </nav>
+  <div class="ec-nav-menu ec-nav-links" id="learn-navigation" popover="auto" aria-label="Learn More">
+    <a href="/learn/dexter/">Dexter</a>
+    <a href="/learn/delta/">Delta</a>
+    <a href="/learn/darwin/">Darwin</a>
+    <a href="/learn/diana/">Diana</a>
+    <a href="/learn/dakota/">Dakota</a>
+    <a class="ec-nav-divider" href="/learn/everyone/">Everyone</a>
+  </div>
+</header>
 <main id="main"><section class="story-opening" aria-labelledby="story-name"><div class="story-orbits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="shell story-title"><p class="story-kicker">A familiar voice. A different kind of power.</p><h1 id="story-name">Dexter</h1><p class="story-tagline">The conversation belongs here.</p><a class="story-read" href="#story">Meet Dexter</a></div></section>
 <article class="shell story-body" id="story" aria-label="Dexter biography"><p class="story-intro">An idea arrives before it has a name. A half-written thought. A question you would rather talk through than turn into a task. Dexter meets you there.</p><section class="story-chapter"><h2>A name with a history</h2><div><p>Dexter’s story runs through Easter Company’s earliest AI experiments and smart-home work. Today, that familiar name belongs to an agent with a shared conversation on your e-server: somewhere to think, explain, write and work with files.</p></div></section><section class="story-chapter"><h2>Powered by the people here</h2><div><p>Dexter’s model runs on a computer that a member of your server shares through DexNet. That computer can change between turns. The conversation stays with the server; contributing computing power does not give Dexter access to the contributor’s files, apps or screen.</p></div></section><section class="story-chapter"><h2>Part of the household</h2><div><p>Several people can join the same conversation. Dexter keeps track of who asked what, and everyone on the instance can read along. When no shared computer is online, the conversation remains available to read; writing resumes when computing is available.</p></div></section><p class="story-closing">The first step can be a conversation.</p><nav class="story-next" aria-label="Continue learning"><a href="/">Easter Company</a><a href="/learn/delta/">Meet Delta</a></nav></article></main>
 <footer class="shell site-footer"><p>© Easter LTD · <a href="/legal/privacy/">Privacy</a> · <a href="/legal/terms/">Terms</a></p></footer><dialog class="eserver-install" id="android-install" aria-labelledby="android-install-title">

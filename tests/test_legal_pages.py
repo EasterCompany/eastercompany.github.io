@@ -43,7 +43,7 @@ class CompanyLegalTests(unittest.TestCase):
 
     def test_legal_pages_use_the_shared_pricing_header_and_controls(self):
         pricing = (SITE / 'pricing/index.html').read_text()
-        header = re.search(r'<header class="site-header shell">.*?</header>', pricing, re.S)[0]
+        header = re.search(r'<header class="site-header ec-header"[^>]*>.*?</header>', pricing, re.S)[0]
         template = re.search(r'<template id="android-download-options">.*?</template>', pricing, re.S)[0]
         dialog = re.search(r'<dialog class="eserver-install".*?</dialog>', pricing, re.S)[0]
         shared_styles = re.findall(r'<link rel="stylesheet"[^>]*>', pricing)

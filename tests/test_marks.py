@@ -48,7 +48,7 @@ def test_the_header_carries_the_artwork_exactly_once():
     header = markup.split("<header", 1)[1].split("</header>", 1)[0]
     assert header.count(MARK) == 1, (
         f"the header carries {header.count(MARK)} marks from {MARK}, expected exactly one")
-    assert '<img class="wordmark-mark" src="assets/ec-logo.svg"' in header, (
+    assert '<img class="wordmark-mark" src="/assets/ec-logo.svg"' in header, (
         "the header mark is no longer the artwork, or lost its class")
     # One mark, not one per theme: no page swaps a mark asset by the theme attribute.
     for swap in SWAP_CLASSES:

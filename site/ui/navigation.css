@@ -1,0 +1,42 @@
+/* Reusable navigation: adopted from launcher site/styles.css and web.css.
+   Product content lives in templates/header.json. Only --ec-* theme tokens are required.
+   Keep the launcher source unchanged; it can adopt this component independently. */
+header.ec-header{--gold:var(--ec-accent);--gold-hover:var(--ec-accent-hover);--gold-wash:var(--ec-accent-wash);position:relative;z-index:5;flex:none;height:72px;min-height:72px;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:24px;width:min(1120px,calc(100% - 96px));margin:0 auto;padding:0;border-bottom:1px solid #e4dcc121;font:400 12px/1.2 var(--ec-font-body,Inter,system-ui,sans-serif)}
+.ec-wordmark{display:inline-flex;align-items:center;font:23px Georgia,serif;letter-spacing:-.04em;text-decoration:none;color:#e5d4b1;white-space:nowrap}
+.ec-wordmark .wordmark-mark{width:26px;height:26px;flex:0 0 auto;display:block;margin-right:9px}
+header.ec-header nav.ec-nav{display:flex;align-items:center;justify-content:flex-end;gap:6px;width:auto;flex:0 1 auto;max-width:100%;flex-wrap:nowrap;font:inherit}
+header.ec-header .ec-nav-trigger,header.ec-header #nav-download .eserver-download-primary,html.web-mode header.ec-header nav .web-account-nav{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 17px;border-radius:8px;font:inherit;text-decoration:none;color:#becbc5;line-height:1.2;white-space:nowrap;background:transparent;border:0;cursor:pointer}
+header.ec-header .ec-nav-trigger:hover,header.ec-header #nav-download .eserver-download-primary:hover,html.web-mode header.ec-header nav .web-account-nav:hover{background:#ffffff0a;color:#f1e2c1}
+header.ec-header .ec-nav-trigger[aria-expanded=true],header.ec-header #nav-download .eserver-download-primary[aria-expanded=true]{color:var(--ec-accent);background:var(--ec-accent-wash)}
+header.ec-header .ec-nav-chevron,header.ec-header .download-chevron-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.web-mode header.ec-header nav .web-account-nav{max-width:140px;overflow:hidden;border:1px solid color-mix(in srgb,var(--ec-accent-action) 31%,transparent);color:var(--ec-accent)}
+html.web-mode header.ec-header nav .web-account-nav.web-account-with-face{padding-block:3px;height:40px}
+/* Native top-layer panels: launcher geometry, typography and surface treatment. */
+.ec-nav-menu,.eserver-download-menu.ec-nav-menu{position:fixed;inset:auto;top:76px;right:12px;margin:0;width:min(310px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:20px 10px 10px;border:1px solid color-mix(in srgb,var(--ec-accent) 31%,transparent);border-radius:15px;background:linear-gradient(145deg,#19333cf7,#0c202afc);color:var(--ec-ink);box-shadow:0 25px 80px var(--ec-shadow-color),0 1px 0 color-mix(in srgb,var(--ec-ink) 7%,transparent) inset;backdrop-filter:blur(22px);font:400 14px/1.4 var(--ec-font-body,Inter,system-ui,sans-serif)}
+.ec-nav-menu::backdrop{background:var(--ec-scrim);backdrop-filter:blur(var(--ec-scrim-blur))}
+.ec-nav-links{width:min(240px,calc(100vw - 24px));padding:10px}
+.ec-nav-links a{display:flex;align-items:center;min-height:44px;padding:12px;border:1px solid transparent;border-radius:9px;color:var(--ec-ink);font-size:14px;font-weight:500;text-decoration:none;line-height:1.4}
+.ec-nav-links a:hover,.ec-nav-links a[aria-current=page]{background:var(--ec-accent-wash);border-color:color-mix(in srgb,var(--ec-accent) 20%,transparent);color:var(--ec-accent)}
+.ec-nav-links a.ec-nav-divider{border-top:1px solid var(--ec-line);border-top-left-radius:0;border-top-right-radius:0;margin-top:6px}
+.ec-nav-menu :focus-visible,header.ec-header :focus-visible{outline:2px solid var(--ec-accent);outline-offset:3px}
+.eserver-download-menu.ec-nav-menu{width:min(508px,calc(100vw - 24px))}
+.ec-nav-menu .download-menu-title{font-size:8px;text-transform:uppercase;letter-spacing:.2em;color:var(--ec-accent);margin:0 12px 8px}
+.ec-nav-menu h2{font:23px Georgia,serif;margin:0 12px 18px;color:var(--ec-ink)}
+.ec-nav-menu .download-columns h3{font:500 12px/1.4 var(--ec-font-body,Inter,system-ui,sans-serif);margin-inline:12px}
+.ec-nav-menu .platform-option{gap:13px;padding:15px 12px;border-radius:9px}
+.ec-nav-menu .platform-option strong{font-size:12px;font-weight:500}
+.ec-nav-menu .platform-option small{font-size:9px;margin-top:6px}
+.ec-nav-menu a.platform-option:hover{background:var(--ec-accent-wash);border-color:color-mix(in srgb,var(--ec-accent) 20%,transparent)}
+html[data-easter-theme=light] .ec-nav-menu{background:var(--ec-panel);border-color:var(--ec-line)}
+@media(max-width:900px){header.ec-header{width:calc(100% - 70px);gap:12px}header.ec-header nav.ec-nav{gap:2px}header.ec-header .ec-nav-trigger,header.ec-header #nav-download .eserver-download-primary,html.web-mode header.ec-header nav .web-account-nav{padding:11px 10px}}
+@media(max-width:600px){header.ec-header{width:calc(100% - 32px);height:60px;min-height:60px;justify-content:center;flex-wrap:nowrap}header.ec-header .ec-wordmark{display:none}header.ec-header nav.ec-nav{width:100%;justify-content:space-between;gap:8px;flex-wrap:nowrap}header.ec-header .ec-nav-trigger,header.ec-header #nav-download .eserver-download-primary,html.web-mode header.ec-header nav .web-account-nav{padding:11px 6px;font-size:10px;min-height:44px}html.web-mode header.ec-header nav .web-account-nav.web-account-with-face{padding-block:5px;height:44px}.ec-nav-menu .platform-option{gap:7px;padding:12px 7px}}
+@media(prefers-reduced-motion:no-preference){.ec-nav-menu:popover-open{animation:ec-menu-enter 120ms ease-out}@keyframes ec-menu-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}}
+
+/* The launcher’s frozen light adapter resolves these same surfaces through theme tokens. */
+html[data-easter-theme=light] header.ec-header{border-color:var(--ec-line)}
+html[data-easter-theme=light] .ec-wordmark{color:var(--ec-accent)}
+html[data-easter-theme=light] header.ec-header .ec-nav-trigger,html[data-easter-theme=light] header.ec-header #nav-download .eserver-download-primary{color:var(--ec-muted)}
+html[data-easter-theme=light] header.ec-header .ec-nav-trigger:hover,html[data-easter-theme=light] header.ec-header #nav-download .eserver-download-primary:hover,html[data-easter-theme=light].web-mode header.ec-header nav .web-account-nav:hover{background:var(--ec-accent-wash);color:var(--ec-accent-hover)}
+/* The installer widget has its own body font; navigation inherits the header instead. */
+header.ec-header #nav-download{font:inherit}
+@media(max-width:360px){html.web-mode header.ec-header nav .web-account-nav.web-account-with-face .web-account-name{display:none}}

@@ -20,6 +20,7 @@
    trigger.replaceChildren(chevron());
   }
   const menu=details.querySelector('.eserver-download-menu');
+  menu.classList.add('ec-nav-menu');
   menu.id=`download-platforms-${index}`;
   const title=document.createElement('p');title.className='download-menu-title';title.textContent='Easter Company';
   const heading=document.createElement('h2');heading.textContent='Choose your platform';
@@ -74,17 +75,10 @@
   document.body.append(menu);
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',menu.id);trigger.setAttribute('aria-expanded','false');
   let anchor=trigger;
-  function position(){
-   if(!menu.matches(':popover-open'))return;
-   const rect=host.getBoundingClientRect(),width=menu.offsetWidth,height=menu.offsetHeight;
-   menu.style.left=Math.max(12,Math.min(rect.left,innerWidth-width-12))+'px';
-   menu.style.top=(rect.bottom+10+height<=innerHeight-12?rect.bottom+10:Math.max(12,Math.min(rect.top-height-10,innerHeight-height-12)))+'px';
-  }
+  const position=window.EasterNavigation.connect(menu,[primary,trigger],host);
   function open(event){event.preventDefault();event.stopImmediatePropagation();anchor=event.currentTarget;menu.togglePopover({source:anchor});position();}
   trigger.addEventListener('click',open);
   primary.setAttribute('aria-haspopup','dialog');primary.setAttribute('aria-controls',menu.id);primary.setAttribute('aria-expanded','false');primary.addEventListener('click',open);
   menu.addEventListener('toggle',event=>{const open=event.newState==='open';trigger.setAttribute('aria-expanded',String(open&&anchor===trigger));if(primary)primary.setAttribute('aria-expanded',String(open&&anchor===primary));if(open){position();menu.focus({preventScroll:true});}});
-  window.addEventListener('resize',position,{passive:true});
-  window.addEventListener('scroll',position,{passive:true});
  });
 })();

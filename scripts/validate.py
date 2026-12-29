@@ -102,3 +102,7 @@ for name in ('Dexter', 'Delta', 'Darwin', 'Diana', 'Dakota', 'Everyone'):
         if not urlsplit(asset).scheme:
             assert (Path('site') / asset.lstrip('/')).is_file(), (route, asset)
 print('Validated all six Learn More pages, navigation, canonicals and assets.')
+
+# Use the same renderer for writing and checking; CI must not silently rewrite pages.
+import subprocess, sys
+subprocess.run([sys.executable, str(Path(__file__).with_name('render_headers.py')), '--check'], check=True)

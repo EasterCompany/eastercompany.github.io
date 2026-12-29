@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="/page-theme.css">
 <link rel="stylesheet" href="/account-host-tokens.css">
 <script src="/eserver-downloads.js" defer></script>
-<script src="/download-menu.js" defer></script>
+<script src="/ui/navigation.js" defer></script><script src="/download-menu.js" defer></script>
 <script type="module" src="/account-corporate.mjs"></script>
-<link rel="stylesheet" href="/learn.css"><script src="/learn.js" defer></script></head><body><a class="skip-link" href="#main">Skip to content</a>
+<link rel="stylesheet" href="/learn.css"><link rel="stylesheet" href="/ui/navigation.css"></head><body><a class="skip-link" href="#main">Skip to content</a>
 <template id="android-download-options">
  <section class="download-android" aria-label="Android downloads">
   <h3>Android</h3>
@@ -38,7 +38,21 @@
   </div>
  </section>
 </template>
-<header class="site-header shell"><div class="site-header-top"><a class="wordmark" href="/" aria-label="Easter Company home"><img class="wordmark-mark" src="/assets/ec-logo.svg" alt="" width="32" height="32">Easter Company</a><nav class="site-header-tools" aria-label="Main navigation"><details class="learn-menu"><summary>Learn More</summary><div class="learn-links"><a href="/learn/dexter/">Dexter</a><a href="/learn/delta/">Delta</a><a href="/learn/darwin/">Darwin</a><a href="/learn/diana/">Diana</a><a href="/learn/dakota/">Dakota</a><a href="/learn/everyone/">Everyone</a></div></details><div id="nav-download" data-eserver-download data-label="Download" data-compact></div></nav></div></header>
+<header class="site-header ec-header" id="top">
+  <a class="ec-wordmark" href="/" aria-label="Easter Company home"><img class="wordmark-mark" src="/assets/ec-logo.svg" alt="" width="26" height="26">Easter Company</a>
+  <nav class="ec-nav" aria-label="Main navigation">
+    <button class="ec-nav-trigger" type="button" popovertarget="learn-navigation">Learn More <svg class="ec-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="nav-download" data-eserver-download data-label="Download" data-compact></div>
+  </nav>
+  <div class="ec-nav-menu ec-nav-links" id="learn-navigation" popover="auto" aria-label="Learn More">
+    <a href="/learn/dexter/">Dexter</a>
+    <a href="/learn/delta/">Delta</a>
+    <a href="/learn/darwin/">Darwin</a>
+    <a href="/learn/diana/">Diana</a>
+    <a href="/learn/dakota/">Dakota</a>
+    <a class="ec-nav-divider" href="/learn/everyone/">Everyone</a>
+  </div>
+</header>
 <main id="main"><section class="section rates" aria-labelledby="rates-title"><div class="shell">
 <header class="section-head"><h1 id="rates-title">What each agent costs</h1><p>Every plan includes unlimited AI usage, with a free amount each month and no hourly, daily or weekly limits. Agents draw on it at these rates, and usage beyond it costs the same.</p></header>
 <table class="rate-table"><caption>US dollars per million tokens</caption><thead><tr><th scope="col">Agent</th><th scope="col">When</th><th scope="col">Cached input</th><th scope="col">Fresh input</th><th scope="col">Output</th><th scope="col">$1 buys</th></tr></thead>

@@ -102,7 +102,7 @@ html[data-easter-theme="light"] .game-art .art-topline span:last-child{color:#c3
 /* The installer is page chrome, not account chrome. Bridge only its existing API. */
 .eserver-download{--download-accent:var(--button)}
 .eserver-download .eserver-download-primary,.eserver-download .eserver-download-picker>summary{color:var(--button-ink)}
-.site-header #nav-download .eserver-download-primary,.site-header #nav-download summary{color:var(--accent-text);border-color:var(--accent-line)}
+
 .eserver-download-picker>summary{border-left-color:var(--link-line)}
 .eserver-download :focus-visible,.eserver-install :focus-visible{outline-color:var(--accent)}
 .eserver-download-menu{box-shadow:0 14px 40px var(--download-shadow)}

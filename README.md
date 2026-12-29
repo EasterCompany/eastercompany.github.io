@@ -80,7 +80,32 @@ The public header’s Learn More menu links to `/learn/dexter/`, `/learn/delta/`
 The first five are cinematic biographies grounded in the agents’ current profiles;
 Everyone is a standalone explanation of team roles, handoffs and access boundaries.
 The pages use the household theme, CSS artwork and reduced-motion support.
-`site/learn.css` and `site/learn.js` also provide the shared native-details menu,
-which remains usable without JavaScript. Keep its six links in the same order
-across the home, pricing, legal and biography pages. `scripts/validate.py` checks
+`site/learn.css` provides the biography artwork and reading layouts. The shared
+header template supplies the six links across home, pricing, legal and biography pages. `scripts/validate.py` checks
 the biography links, assets, canonical URLs and sitemap entries.
+
+## Reusable public navigation
+
+`templates/header.html` and `templates/header.json` own the public header. Edit the
+content in JSON, then run `python3 scripts/render_headers.py` to update all ten pages.
+`python3 scripts/render_headers.py --check` detects drift and runs in site validation.
+HTML is rendered ahead of time so the links remain available without JavaScript.
+
+`site/ui/navigation.css` adapts the launcher website’s header, wordmark, controls
+and platform menu styles into a reusable component. Its original geometry and
+font choices come from launcher `site/styles.css`, account geometry from
+`site/web.css`, and light treatment from `site/launcher-light.css`. The launcher
+checkout remains unchanged. The component uses the existing household theme and
+scopes its styles to `.ec-header` and `.ec-nav-menu`; a different product can
+supply different header content without changing these assets. The few dark
+artwork-surface colours are the launcher’s original values.
+
+`site/ui/navigation.js` handles positioning, expanded state and keyboard movement
+for native popovers. Both Learn More and the existing download adapter use it.
+Account authentication, menus and dialogs still come from the launcher’s shared
+`account-control.mjs`; no corporate account implementation is introduced.
+
+Browser verification: `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs
+ scripts/browser_gate.sh node scripts/navigation_browser.mjs`. The suite compares
+header typography and geometry to the launcher source, then exercises both themes,
+mobile sizing, keyboard navigation, dismissal and the installer flow.
