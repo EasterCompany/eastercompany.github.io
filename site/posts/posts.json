@@ -62,5 +62,43 @@
       "illustration": "house",
       "caption": "A vision for 2035"
     }
+  },
+  {
+    "slug": "mission-statement-morals-and-ethics",
+    "title": "Mission Statement: Morals & Ethics",
+    "category": "Mission Statement",
+    "date": "2026-12-29",
+    "placement": "last",
+    "summary": "The principles behind our name: Christian moral teaching, simplicity in matters of justice, and always trying our best.",
+    "introduction": "Easter Company takes its name from its founder, Owen Easter. The name\u2019s double meaning also reflects the morals and ethics that guide us.",
+    "sections": [
+      {
+        "heading": "The doctrine that guides us.",
+        "paragraphs": [
+          "We are not a \u201cChristian company\u201d in the American sense. When facing moral and ethical decisions, we follow a strictly modern, Eurocentric Christian doctrine, without subscribing to a specific denomination.",
+          "We behave as though Jesus Christ was God in human form and saved us all from sin, while striving to follow his teachings and show our gratitude for his sacrifice through our actions."
+        ]
+      },
+      {
+        "heading": "Keep things simple.",
+        "paragraphs": [
+          "The devil lies in the details. We do not complicate things. From our perspective, justice and all that is good are best served when things are kept simple."
+        ]
+      },
+      {
+        "heading": "Always trying.",
+        "paragraphs": [
+          "We are always trying our best."
+        ]
+      }
+    ],
+    "artwork": {
+      "heading": [
+        "Faith. Simplicity.",
+        "Always trying our best."
+      ],
+      "illustration": "cross",
+      "caption": "The principles that guide us"
+    }
   }
 ]

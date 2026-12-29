@@ -128,7 +128,7 @@ uses two columns; phones use a stacked, scrollable menu with both summary links.
 
 The top navigation links to `/posts/`. The gallery and individual articles are static
 HTML, readable without JavaScript. Content lives in `site/posts/posts.json` (title,
-category, publication date, summary, introduction, sections, artwork and estimated target).
+category, publication date, summary, introduction, sections, artwork and optional estimated target).
 Run `python3 scripts/render_posts.py` after editing content or the shared header.
 It uses `templates/posts/page.html`, `scripts/render_headers.py` and the household
 theme; `site/posts/posts.css` supplies the editorial layouts. Add new article URLs
@@ -143,3 +143,7 @@ not a measured deployment or a published engineering capacity study.
 “Families & Education” is the second mission statement, also with an estimated
 2035 target. Gallery artwork is configured per post: an illustration key, heading
 lines and caption. Posts sort by date, retaining their source order on the same day.
+
+“Morals & Ethics” stays at the bottom of the gallery through `placement: "last"`,
+after the date-sorted posts. It has no estimated target: the statement describes
+ongoing principles. Only posts with an explicit `estimated_target` render that block.

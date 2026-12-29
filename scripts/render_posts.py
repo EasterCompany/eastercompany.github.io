@@ -26,6 +26,7 @@ def render_pages():
                            json.loads((ROOT / 'templates/navigation-icons.json').read_text()))
     posts = sorted(json.loads((ROOT / 'site/posts/posts.json').read_text()),
                    key=lambda post: post['date'], reverse=True)
+    posts.sort(key=lambda post: post.get('placement') == 'last')
     cards = []
     pages = {}
     for post in posts:
@@ -35,9 +36,15 @@ def render_pages():
         title, summary, category = (escape(post[k]) for k in ('title', 'summary', 'category'))
         published = date.fromisoformat(post['date'])
         stamp = f'<time datetime="{published.isoformat()}">{published.strftime("%d %B %Y").lstrip("0")}</time>'
-        year = escape(post['estimated_target'])
+        target = ''
+        if post.get('estimated_target'):
+            year = escape(post['estimated_target'])
+            target = ('<aside class="post-target" aria-label="Estimated target"><span>Estimated to achieve by</span>'
+                      f'<strong>{year}</strong></aside>')
         art = post['artwork']
         illustrations = {
+            'cross': ('<path d="M166 35h28v45h45v28h-45v58h-28v-58h-45V80h45Z"/>'
+                      '<path d="M65 166h230M92 57l12 12m164-12-12 12M75 107h17m176 0h17"/>'),
             'house': ('<path d="M15 160h330M70 160V95l110-65 110 65v65M55 104l125-74 125 74M164 160v-45h32v45"/>'
                       '<path d="M95 110h35v25H95zm135 0h35v25h-35zM35 160v-30m-10 5 10-28 10 28zM325 160v-30m-10 5 10-28 10 28z"/>'),
             'education': ('<path d="M180 65c-34-22-75-25-120-13v95c45-12 86-9 120 13 34-22 75-25 120-13V52c-45-12-86-9-120 13Zm0 0v95"/>'
@@ -59,8 +66,7 @@ def render_pages():
                 f'<article><header class="post-heading"><p class="post-meta"><span>{category}</span>{stamp}</p>'
                 f'<h1>{title}</h1><p class="post-standfirst">{summary}</p><p class="post-byline">Easter Company</p></header>'
                 f'<div class="post-prose"><p class="post-opening">{escape(post["introduction"])}</p>{sections}'
-                f'<aside class="post-target" aria-label="Estimated target"><span>Estimated to achieve by</span>'
-                f'<strong>{year}</strong></aside></div></article>'
+                f'{target}</div></article>'
                 '<nav class="post-bottom" aria-label="Continue reading"><a href="/posts/">All posts</a>'
                 '<a href="/learn/everything/">Explore Everything</a></nav></main>')
         pages[ROOT / 'site' / path.strip('/') / 'index.html'] = page(

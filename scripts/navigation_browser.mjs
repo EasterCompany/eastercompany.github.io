@@ -147,11 +147,14 @@ try {
    await page.waitForFunction(()=>document.querySelector('.ec-nav-link')?.getAttribute('aria-current')==='page');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Posts gallery width');
    assert.equal(await page.locator('.post-card').count(),posts.length);
+   const bottomPosts=posts.filter(post=>post.placement==='last');
+   if(bottomPosts.length) assert.equal(await page.locator('.post-card').last().getAttribute('href'),`/posts/${bottomPosts.at(-1).slug}/`);
    for(const post of posts){
     await page.locator(`.post-card[href="/posts/${post.slug}/"]`).click();
     await page.waitForURL(`**/posts/${post.slug}/`);
     assert.equal(await page.locator('h1').textContent(),post.title);
-    assert.equal(await page.locator('.post-target strong').textContent(),post.estimated_target);
+    if(post.estimated_target) assert.equal(await page.locator('.post-target strong').textContent(),post.estimated_target);
+    else assert.equal(await page.locator('.post-target').count(),0);
     assert.equal(await page.locator('.post-opening').textContent(),post.introduction);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Post article width');
     await page.locator('.post-back').click();await page.waitForURL('**/posts/');
