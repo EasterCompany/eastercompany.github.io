@@ -148,3 +148,27 @@ lines and caption. Posts sort by date, retaining their source order on the same 
 after the date-sorted posts. Its target block displays ∞ with “An ongoing commitment”, reflecting ongoing
 principles. Numeric targets keep the “Estimated to achieve by” label. Only posts
 with an explicit `estimated_target` render that block.
+
+## Post link previews
+
+Direct post URLs carry article-specific Open Graph and large-image card metadata
+in their initial HTML, plus Article JSON-LD. `/posts/` has separate website metadata.
+Preview PNGs are public, 1200×630 and use the post title, summary and existing
+vector illustration rather than a screenshot of the site navigation. No sign-in
+or JavaScript is needed for a crawler to fetch them.
+
+After changing post content or the preview templates:
+
+```sh
+python3 scripts/render_posts.py
+PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs scripts/browser_gate.sh node scripts/render_post_previews.mjs
+python3 scripts/validate.py
+```
+
+`templates/posts/preview.html` and `preview.css` define the cards. Rendering uses
+the bundled Inter font and logo and writes PNGs under `site/posts/previews/`.
+The generated manifest ties each page to a distinct, fingerprinted image URL so
+changed content does not reuse the previous image URL. Commit the generated PNGs
+and manifest alongside the HTML. CI checks metadata consistency, image existence,
+PNG dimensions, size and Article data. Platforms may retain previews they already
+cached; their final layout and refresh timing remain platform-controlled.

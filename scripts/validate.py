@@ -3,12 +3,15 @@ from pathlib import Path
 from urllib.parse import urlsplit
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__(); self.ids=set(); self.links=[]; self.assets=[]; self.tabs=[]; self.panels=set()
+        super().__init__(); self.ids=set(); self.links=[]; self.assets=[]; self.tabs=[]; self.panels=set(); self.meta={}
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if 'id' in a:
             assert a['id'] not in self.ids, f'Duplicate ID: {a["id"]}'
             self.ids.add(a['id'])
+        if tag=='meta':
+            key=a.get('property') or a.get('name')
+            if key:self.meta.setdefault(key,[]).append(a.get('content',''))
         if tag=='a':self.links.append(a.get('href',''))
         if tag in ('img','script') and 'src' in a:self.assets.append(a['src'])
         if tag=='link' and a.get('rel') in ('stylesheet','icon'):self.assets.append(a['href'])
@@ -124,3 +127,33 @@ for post_path in [Path('site/posts/index.html'), *Path('site/posts').glob('*/ind
             target = Path('site') / urlsplit(link).path.lstrip('/')
             assert target.exists(), link
 print('Validated Posts gallery and articles, assets, links and sitemap.')
+
+# Preview crawlers read initial HTML without running the app or signing in.
+import struct
+previews = json.loads(Path('site/posts/previews/manifest.json').read_text())
+assert len({item['image'] for item in previews}) == len(previews), 'Each page needs its own preview'
+posts = {f"/posts/{post['slug']}/": post for post in json.loads(Path('site/posts/posts.json').read_text())}
+for preview in previews:
+    source = Path('site' + preview['path'] + 'index.html').read_text()
+    document = Page(); document.feed(source)
+    expected = {
+        'og:title':preview['title'], 'og:description':preview['description'],
+        'og:url':'https://easter.company'+preview['path'],
+        'og:type':'article' if preview['path'] in posts else 'website',
+        'og:site_name':'Easter Company',
+        'og:image':'https://easter.company'+preview['image'],
+        'og:image:type':'image/png', 'og:image:width':'1200', 'og:image:height':'630',
+        'og:image:alt':preview['image_alt'], 'twitter:card':'summary_large_image',
+        'twitter:title':preview['title'], 'twitter:description':preview['description'],
+        'twitter:image':'https://easter.company'+preview['image'], 'twitter:image:alt':preview['image_alt']}
+    for key, value in expected.items():
+        assert document.meta.get(key) == [value], (preview['path'], key, document.meta.get(key))
+    image = Path('site' + preview['image']).read_bytes()
+    assert image[:8] == b'\x89PNG\r\n\x1a\n'
+    assert struct.unpack('>II', image[16:24]) == (1200, 630), preview['image']
+    assert len(image) < 5_000_000, preview['image']
+    if preview['path'] in posts:
+        schema = json.loads(__import__('re').search(r'<script type="application/ld\+json">(.*?)</script>',source).group(1))
+        assert schema['headline'] == preview['title'] and schema['image'] == [expected['og:image']]
+        assert schema['datePublished'] == posts[preview['path']]['date']
+print('Validated article-specific Open Graph, large-image cards, PNGs and Article structured data.')

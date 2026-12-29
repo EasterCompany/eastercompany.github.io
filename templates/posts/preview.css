@@ -1,0 +1,11 @@
+@font-face{font-family:PreviewInter;src:url('{{font}}') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
+*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;background:#0d2029;color:#edf1e9;font-family:PreviewInter,Arial,sans-serif}
+.share-card{width:1200px;height:630px;padding:46px 56px;display:flex;flex-direction:column;border-top:5px solid #dbba79;background:radial-gradient(ellipse at 94% 54%,#dbba7912,transparent 48%),#0d2029}
+header{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:500;color:#edf1e9}header img{display:block;object-fit:contain}
+.share-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:42px;align-items:center;padding:30px 0}
+.category{font-size:14px;color:#dbba79;letter-spacing:.14em;text-transform:uppercase;margin:0 0 20px}
+h1{font-size:60px;font-weight:500;letter-spacing:-.045em;line-height:1.08;margin:0 0 24px;text-wrap:balance}
+.description{font-size:23px;line-height:1.5;color:#abb8b8;margin:0;max-width:680px}
+.share-art{color:#dbba79;display:grid;place-items:center;aspect-ratio:1;border:1px solid #dbba7938;border-radius:28px;background:#dbba7909}
+.share-art svg{display:block;width:250px;height:190px;stroke-width:2}
+footer{display:flex;align-items:center;justify-content:space-between;padding-top:20px;border-top:1px solid #ffffff24;font-size:16px;color:#abb8b8}footer span:last-child{color:#dbba79}

@@ -5,6 +5,7 @@ from datetime import date
 import argparse
 import html
 import json
+import hashlib
 from render_headers import render as render_header
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,9 +15,49 @@ def escape(value):
     return html.escape(str(value), quote=True)
 
 
-def page(template, header, title, description, path, main, kind="article"):
+def preview_record(title, description, path, category, fingerprint, footer, slug=None):
+    # A new image URL prevents a changed post reusing an old cached picture.
+    sources = b''.join((ROOT / name).read_bytes() for name in (
+        'templates/posts/preview.html', 'templates/posts/preview.css',
+        'site/assets/fonts/inter-latin.woff2', 'site/assets/ec-logo.svg'))
+    digest = hashlib.sha256(sources + fingerprint.encode()).hexdigest()[:12]
+    stem = slug or 'posts'
+    return dict(title=title, description=description, path=path, category=category,
+                footer=footer, image=f'/posts/previews/{stem}-{digest}.png',
+                image_alt=f'Easter Company: {title}. {description}')
+
+
+def page(template, header, title, description, path, main, preview, kind="article", published=None):
+    social = {
+        'og:title': title, 'og:description': description,
+        'og:url': 'https://easter.company' + path, 'og:type': kind,
+        'og:site_name': 'Easter Company', 'og:locale': 'en_GB',
+        'og:image': 'https://easter.company' + preview['image'],
+        'og:image:secure_url': 'https://easter.company' + preview['image'],
+        'og:image:type': 'image/png', 'og:image:width': '1200', 'og:image:height': '630',
+        'og:image:alt': preview['image_alt'],
+    }
+    if published:
+        social['article:published_time'] = published
+        social['article:author'] = 'https://easter.company/'
+        social['article:section'] = preview['category']
+    tags = [f'<meta property="{key}" content="{escape(value)}">' for key, value in social.items()]
+    twitter = {'twitter:card': 'summary_large_image', 'twitter:title': title,
+               'twitter:description': description, 'twitter:url': 'https://easter.company' + path,
+               'twitter:image': 'https://easter.company' + preview['image'],
+               'twitter:image:alt': preview['image_alt']}
+    tags.extend(f'<meta name="{key}" content="{escape(value)}">' for key, value in twitter.items())
+    if kind == 'article':
+        schema = {'@context':'https://schema.org', '@type':'Article', 'headline':title,
+                  'description':description, 'url':'https://easter.company'+path,
+                  'mainEntityOfPage':'https://easter.company'+path,
+                  'image':['https://easter.company'+preview['image']], 'datePublished':published,
+                  'author':{'@type':'Organization','name':'Easter Company','url':'https://easter.company/'},
+                  'publisher':{'@type':'Organization','name':'Easter Company','url':'https://easter.company/'}}
+        encoded = json.dumps(schema, ensure_ascii=False).replace('<', '\u003c')
+        tags.append('<script type="application/ld+json">'+encoded+'</script>')
     return Template(template).substitute(title=escape(title), description=escape(description),
-                                         path=escape(path), header=header, main=main, kind=kind)
+                                         path=escape(path), header=header, main=main, social='\n'.join(tags))
 
 
 def render_pages():
@@ -29,6 +70,7 @@ def render_pages():
     posts.sort(key=lambda post: post.get('placement') == 'last')
     cards = []
     pages = {}
+    previews = []
     for post in posts:
         slug = post['slug']
         assert slug and all(c in 'abcdefghijklmnopqrstuvwxyz0123456789-' for c in slug), slug
@@ -74,14 +116,26 @@ def render_pages():
                 f'{target}</div></article>'
                 '<nav class="post-bottom" aria-label="Continue reading"><a href="/posts/">All posts</a>'
                 '<a href="/learn/everything/">Explore Everything</a></nav></main>')
+        preview = preview_record(post['title'], post['summary'], path, post['category'],
+                                 json.dumps(post, sort_keys=True, ensure_ascii=False),
+                                 'An ongoing commitment · ∞' if post.get('estimated_target') == '∞'
+                                 else 'Estimated target · ' + post.get('estimated_target', ''), slug)
+        previews.append(preview)
         pages[ROOT / 'site' / path.strip('/') / 'index.html'] = page(
-            template, header, post['title'], post['summary'], path, main)
+            template, header, post['title'], post['summary'], path, main, preview,
+            published=post['date'])
     main = ('<main id="main" class="shell posts-gallery"><header class="posts-intro">'
             '<p class="posts-eyebrow">From Easter Company</p><h1>Posts</h1>'
             '<p>Ideas, intentions, and progress.</p></header><section class="posts-grid" aria-label="Posts">'
             + ''.join(cards) + '</section></main>')
+    preview = preview_record('Posts', 'Ideas, intentions, and progress from Easter Company.',
+                             '/posts/', 'From Easter Company',
+                             json.dumps(posts, sort_keys=True, ensure_ascii=False),
+                             'AI for Everyone · Software for Everything')
+    previews.append(preview)
     pages[ROOT / 'site/posts/index.html'] = page(template, header, 'Posts',
-        'Ideas, intentions, and progress from Easter Company.', '/posts/', main, kind='website')
+        preview['description'], '/posts/', main, preview, kind='website')
+    pages[ROOT / 'site/posts/previews/manifest.json'] = json.dumps(previews, indent=2) + '\n'
     return pages
 
 
