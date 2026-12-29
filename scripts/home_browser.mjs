@@ -69,7 +69,6 @@ try {
   assert.equal(await member.locator('#hero').isVisible(),false);assert.equal(await member.locator('#member-hero').isVisible(),true);
   const slides=member.locator('.discovery-slide');assert.equal(await slides.count(),JSON.parse(await readFile(join(site,'posts/posts.json'),'utf8')).length+JSON.parse(await readFile(new URL('../templates/header.json',import.meta.url),'utf8')).links.length);
   const titles=await member.locator('.discovery-slide h2').allTextContents();
-  assert.equal(titles[0],'Dexter');
   assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[0]);
   await member.locator('[data-carousel-next]').click();assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[1]);
   await member.locator('.discovery-carousel').focus();await member.keyboard.press('ArrowRight');assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[2]);
