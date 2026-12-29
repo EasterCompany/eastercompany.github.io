@@ -195,15 +195,8 @@ export function createPortal(root){
       label.append(input);fields.append(label);
       return input;
     }
-    const name=field('Server name','displayName','My studio',80);
-    const domain=field('Server domain','domain','my-studio.instance.easter.company',253);
-    domain.pattern='[a-zA-Z0-9.\\-]+';
-    domain.autocapitalize='none';
-    name.oninput=()=>{
-      const slug=name.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48).replace(/^-|-$/g,'');
-      if(!domain.dataset.edited)domain.value=slug?slug+'.instance.easter.company':'';
-    };
-    domain.oninput=()=>{domain.dataset.edited='yes';};
+    field('Server name','displayName','My studio',80);
+    fields.append(el('p','Your e-server gets its own web address, made for you.'));
     const summary=el('div',null,'summary');
     summary.append(total,submit);
     const error=el('p');error.role='alert';
