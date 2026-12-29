@@ -1,5 +1,37 @@
 [
   {
+    "slug": "mission-statement-families-and-education",
+    "title": "Mission Statement: Families & Education",
+    "category": "Mission Statement",
+    "date": "2026-12-29",
+    "summary": "Private family life. Personal education that is cost-effective and accessible through public education systems. Our vision for 2035.",
+    "introduction": "We want to keep your family life and your private life private. We want to make private, personal education cost-effective and accessible through all existing public education systems.",
+    "sections": [
+      {
+        "heading": "Education should serve the learner.",
+        "paragraphs": [
+          "Your taxes and education bills should pay for your education, not for the privilege of taking a company\u2019s AI through it.",
+          "If an education system uses a pupil\u2019s work to train an outside AI, the people paying for that education are funding a second learner they did not choose. We want private AI systems to make a different relationship possible."
+        ]
+      },
+      {
+        "heading": "Your education belongs to you.",
+        "paragraphs": [
+          "With a private AI ecosystem, you should be the one learning, not an outside company\u2019s model. Nobody should sell what they have no right to sell: your education."
+        ]
+      }
+    ],
+    "estimated_target": "2035",
+    "artwork": {
+      "heading": [
+        "Your family.",
+        "Your education."
+      ],
+      "illustration": "education",
+      "caption": "A vision for 2035"
+    }
+  },
+  {
     "slug": "mission-statement-datacenters-and-their-political-issues",
     "title": "Mission Statement: Datacenters & their political issues",
     "category": "Mission Statement",
@@ -21,6 +53,14 @@
         ]
       }
     ],
-    "estimated_target": "2035"
+    "estimated_target": "2035",
+    "artwork": {
+      "heading": [
+        "Smaller footprint.",
+        "Greater possibility."
+      ],
+      "illustration": "house",
+      "caption": "A vision for 2035"
+    }
   }
 ]

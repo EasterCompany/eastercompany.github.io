@@ -36,11 +36,18 @@ def render_pages():
         published = date.fromisoformat(post['date'])
         stamp = f'<time datetime="{published.isoformat()}">{published.strftime("%d %B %Y").lstrip("0")}</time>'
         year = escape(post['estimated_target'])
-        artwork = ('<div class="post-art" aria-hidden="true"><span>Smaller footprint.<br>Greater possibility.</span>'
+        art = post['artwork']
+        illustrations = {
+            'house': ('<path d="M15 160h330M70 160V95l110-65 110 65v65M55 104l125-74 125 74M164 160v-45h32v45"/>'
+                      '<path d="M95 110h35v25H95zm135 0h35v25h-35zM35 160v-30m-10 5 10-28 10 28zM325 160v-30m-10 5 10-28 10 28z"/>'),
+            'education': ('<path d="M180 65c-34-22-75-25-120-13v95c45-12 86-9 120 13 34-22 75-25 120-13V52c-45-12-86-9-120 13Zm0 0v95"/>'
+                          '<path d="M82 78c25-5 49-3 74 6M82 100c25-5 49-3 74 6M82 122c25-5 49-3 74 6m48-44c25-9 49-11 74-6m-74 28c25-9 49-11 74-6m-74 28c25-9 49-11 74-6"/>')
+        }
+        heading = '<br>'.join(escape(line) for line in art['heading'])
+        artwork = ('<div class="post-art" aria-hidden="true"><span>' + heading + '</span>'
                    '<svg viewBox="0 0 360 190" fill="none" stroke="currentColor" stroke-width="1.5">'
-                   '<path d="M15 160h330M70 160V95l110-65 110 65v65M55 104l125-74 125 74M164 160v-45h32v45"/>'
-                   '<path d="M95 110h35v25H95zm135 0h35v25h-35zM35 160v-30m-10 5 10-28 10 28zM325 160v-30m-10 5 10-28 10 28z"/>'
-                   '</svg><small>A vision for '+year+'</small></div>')
+                   + illustrations[art['illustration']] + '</svg><small>'
+                   + escape(art['caption']) + '</small></div>')
         cards.append(f'<a class="post-card" href="{path}"><article><div class="post-card-copy">'
                      f'<p class="post-meta"><span>{category}</span>{stamp}</p><h2>{title}</h2>'
                      f'<p class="post-summary">{summary}</p><span class="post-read">Read post</span>'

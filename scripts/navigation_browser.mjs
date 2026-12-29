@@ -29,6 +29,7 @@ const origin=`http://127.0.0.1:${server.address().port}`;
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const errors=[];
 const learnLinks=JSON.parse(await readFile(new URL('../templates/header.json',import.meta.url),'utf8')).links;
+const posts=JSON.parse(await readFile(new URL('../site/posts/posts.json',import.meta.url),'utf8'));
 try {
  const context=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark',reducedMotion:'reduce'});
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -145,13 +146,16 @@ try {
    assert.equal(await page.locator('h1').textContent(),'Posts');
    await page.waitForFunction(()=>document.querySelector('.ec-nav-link')?.getAttribute('aria-current')==='page');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Posts gallery width');
-   await page.locator('.post-card').click();
-   await page.waitForURL('**/posts/mission-statement-datacenters-and-their-political-issues/');
-   assert.equal(await page.locator('h1').textContent(),'Mission Statement: Datacenters & their political issues');
-   assert.equal(await page.locator('.post-target strong').textContent(),'2035');
-   assert.ok(await page.locator('.post-opening').textContent().then(text=>text.includes('100,000')));
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Post article width');
-   await page.locator('.post-back').click();await page.waitForURL('**/posts/');
+   assert.equal(await page.locator('.post-card').count(),posts.length);
+   for(const post of posts){
+    await page.locator(`.post-card[href="/posts/${post.slug}/"]`).click();
+    await page.waitForURL(`**/posts/${post.slug}/`);
+    assert.equal(await page.locator('h1').textContent(),post.title);
+    assert.equal(await page.locator('.post-target strong').textContent(),post.estimated_target);
+    assert.equal(await page.locator('.post-opening').textContent(),post.introduction);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Post article width');
+    await page.locator('.post-back').click();await page.waitForURL('**/posts/');
+   }
   }
  }
  await page.setViewportSize({width:1440,height:1000});
@@ -162,8 +166,9 @@ try {
  await staticPage.locator('.ec-nav-trigger').click();
  assert.equal(await staticPage.locator('#learn-navigation a:visible').count(),learnLinks.length);
  await staticPage.goto(origin+'/posts/');
- await staticPage.locator('.post-card').click();
- await staticPage.waitForURL('**/posts/mission-statement-datacenters-and-their-political-issues/');
+ await staticPage.locator('.post-card').first().click();
+ await staticPage.waitForURL(`**/posts/${posts[0].slug}/`);
+ assert.equal(await staticPage.locator('h1').textContent(),posts[0].title);
  assert.equal(await staticPage.locator('.post-target strong').textContent(),'2035');
  assert.deepEqual(errors,[]);
  console.log('PASS: launcher typography parity; both themes at five widths; keyboard, dismissal, links, installer, account geometry, no-JS navigation, product stories, category icons and layout, short-viewport scrolling, and Posts reading flow.');
