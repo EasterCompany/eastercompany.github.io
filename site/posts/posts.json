@@ -69,14 +69,26 @@
     "category": "Mission Statement",
     "date": "2026-12-29",
     "placement": "last",
-    "summary": "The principles behind our name: Christian moral teaching, simplicity in matters of justice, and always trying our best.",
-    "introduction": "Easter Company takes its name from its founder, Owen Easter. The name\u2019s double meaning also reflects the morals and ethics that guide us.",
+    "summary": "A public promise about our future moral and ethical decisions, with a welcome for people of every religion and no religion.",
+    "introduction": "Easter Company takes its name from its founder, Owen Easter. The name\u2019s double meaning also informs the ethical reference behind this promise: a commitment to our conduct, not a declaration of religious affiliation.",
     "sections": [
       {
-        "heading": "The doctrine that guides us.",
+        "heading": "A promise about our conduct.",
         "paragraphs": [
-          "We are not a \u201cChristian company\u201d in the American sense. When facing moral and ethical decisions, we follow a strictly modern, Eurocentric Christian doctrine, without subscribing to a specific denomination.",
-          "We behave as though Jesus Christ was God in human form and saved us all from sin, while striving to follow his teachings and show our gratitude for his sacrifice through our actions."
+          "This is a firm commitment to how Easter Company will make future moral and ethical decisions, not a religious stance or a test of anyone\u2019s beliefs. It is a standard we ask people to hold us to."
+        ]
+      },
+      {
+        "heading": "Everyone is welcome.",
+        "paragraphs": [
+          "We welcome and seek to understand people of all religions and of no religion. Easter Company is not exclusive to any religion or denomination. Nobody needs to adopt our ethical reference points, or profess any faith, to belong here."
+        ]
+      },
+      {
+        "heading": "The ethical reference behind the promise.",
+        "paragraphs": [
+          "The moral tradition we draw on is a modern, Eurocentric reading of Christian teaching, without allegiance to a particular denomination. We use it as a standard for our own conduct, not as a religious identity we expect others to adopt.",
+          "Within that ethical framework, we behave as though Jesus Christ was God in human form and saved us all from sin, striving to follow his teachings and show gratitude for his sacrifice through our actions. That is a responsibility we place on ourselves, not a belief we impose on anyone else."
         ]
       },
       {
@@ -94,11 +106,11 @@
     ],
     "artwork": {
       "heading": [
-        "Faith. Simplicity.",
+        "A promise to everyone.",
         "Always trying our best."
       ],
-      "illustration": "cross",
-      "caption": "The principles that guide us"
+      "illustration": "commitment",
+      "caption": "Our conduct. Our responsibility."
     },
     "estimated_target": "\u221e",
     "target_label": "An ongoing commitment"

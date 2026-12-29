@@ -46,6 +46,8 @@ def render_pages():
                       f'<strong{symbol}>{year}</strong></aside>')
         art = post['artwork']
         illustrations = {
+            'commitment': ('<path d="M180 113c-12-11-43-27-43-49a23 23 0 0 1 43-11 23 23 0 0 1 43 11c0 22-31 38-43 49Z"/>'
+                           '<path d="M62 133c24-13 44-15 64-4l30 17h48l30-17c20-11 40-9 64 4M94 122l-10 34 54 18h84l54-18-10-34"/>'),
             'cross': ('<path d="M166 35h28v45h45v28h-45v58h-28v-58h-45V80h45Z"/>'
                       '<path d="M65 166h230M92 57l12 12m164-12-12 12M75 107h17m176 0h17"/>'),
             'house': ('<path d="M15 160h330M70 160V95l110-65 110 65v65M55 104l125-74 125 74M164 160v-45h32v45"/>'
