@@ -123,8 +123,19 @@ try {
   const slides=member.locator('.discovery-slide');assert.equal(await slides.count(),JSON.parse(await readFile(join(site,'posts/posts.json'),'utf8')).length+JSON.parse(await readFile(new URL('../templates/header.json',import.meta.url),'utf8')).links.length);
   const titles=await member.locator('.discovery-slide h2').allTextContents();
   assert.equal(titles[0],'Dexter');
-  assert.equal(await member.locator('.discovery-slide:not([hidden])').getAttribute('data-background'),'hero');
-  assert.equal(await member.locator('.discovery-slide:not([hidden]) .discovery-story-backdrop.agent-dexter .story-orbits').count(),1);
+  const scene=member.locator('#member-hero > .discovery-backgrounds > [data-scene]:not([hidden])');
+  const checkScene=async()=>{
+    assert.equal(await scene.count(),1);
+    assert.equal(await scene.getAttribute('data-scene'),await member.locator('.discovery-slide:not([hidden])').getAttribute('data-background'));
+    const bounds=await scene.boundingBox(),hero=await member.locator('#member-hero').boundingBox();
+    assert.deepEqual(bounds,hero,'Artwork fills the hero, including heading and controls');
+    assert.equal(bounds.width,await member.evaluate(()=>document.documentElement.clientWidth));
+    const card=await member.locator('.discovery-carousel').boundingBox();
+    assert.ok(bounds.x<card.x&&bounds.y<card.y&&bounds.y+bounds.height>card.y+card.height);
+  };
+  assert.equal(await member.locator('.discovery-carousel :is(.story-orbits,iframe,[data-scene])').count(),0);
+  await checkScene();
+  assert.equal(await scene.locator('.discovery-story-backdrop.agent-dexter .story-orbits').count(),1);
   assert.equal(await member.locator('.discovery-default-background').isVisible(),false);
   assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[0]);
   await member.locator('[data-carousel-next]').click();assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[1]);
@@ -135,14 +146,16 @@ try {
   await screenshot(member,`/tmp/home-post-background-${theme}.png`);
   await member.locator('.discovery-carousel').focus();await member.keyboard.press('ArrowRight');assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[2]);
   assert.equal(await member.locator('.discovery-default-background').isVisible(),false);
-  assert.equal(await member.locator('.discovery-slide:not([hidden]) .discovery-story-backdrop').count(),1);
+  await checkScene();
+  assert.equal(await scene.locator('.discovery-story-backdrop').count(),1);
   await member.locator('[data-carousel-prev]').click();assert.equal(await member.locator('.discovery-slide:not([hidden]) h2').textContent(),titles[1]);
-  const backgroundCount=await member.locator('.discovery-slide[data-background=hero] .story-orbits').count();
+  const backgroundCount=await member.locator('.discovery-backgrounds .story-orbits').count();
   assert.equal(backgroundCount,JSON.parse(await readFile(new URL('../templates/header.json',import.meta.url),'utf8')).links.length);
   const links=new Set(await member.locator('.discovery-slide a').evaluateAll(links=>links.map(link=>new URL(link.href).pathname)));
   assert.ok(links.has('/learn/e-app/')&&links.has('/learn/dexter/')&&links.has('/posts/mission-statement-morals-and-ethics/'));
   for(const width of [1440,800,390,320]){
    await member.setViewportSize({width,height:1000});
+   await checkScene();
    assert.ok(await member.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Member overflow ${theme} ${width}`);
   }
   const stage=member.locator('.discovery-stage');

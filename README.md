@@ -200,7 +200,10 @@ sign-out, cross-tab changes, session expiry, downloads, enquiry review and no-JS
 Carousel backgrounds reuse each destination’s `.story-opening` artwork and body
 classes from its Learn More page. Their orbits, motion and colour remain owned by
 `site/learn.css`. A destination without that hero (currently the Posts) uses one
-shared, lazy-loaded homepage-loop frame behind the slide with a reading scrim.
+shared, lazy-loaded homepage-loop frame with the original hero positioning and veil.
+These scenes fill the entire member hero behind the heading, carousel and controls.
+Only the foreground uses the constrained content width. Each slide selects its scene
+through data-background and posts share the same fallback scene.
 The existing account-theme subscription updates both home-loop frames, including
 a fallback loaded only after navigating to a post. Dexter remains index zero.
 

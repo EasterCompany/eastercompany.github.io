@@ -5,9 +5,12 @@
   const carousel=section.querySelector('.discovery-carousel');
   const slides=[...section.querySelectorAll('.discovery-slide')];
   const status=section.querySelector('.discovery-status');
-  const background=section.querySelector('.discovery-default-background');
+  const scenes=section.querySelectorAll('.discovery-backgrounds > [data-scene]');
   let current=0,start=null;
-  const syncBackground=()=>{background.hidden=slides[current].dataset.background!=='default';};
+  function syncBackground(){
+    const key=slides[current].dataset.background;
+    for(const scene of scenes)scene.hidden=scene.dataset.scene!==key;
+  }
   syncBackground();
   function show(index){
     const focusedInSlide=slides[current].contains(document.activeElement);

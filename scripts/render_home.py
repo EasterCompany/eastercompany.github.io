@@ -71,24 +71,31 @@ def render():
                 visual='<div class="discovery-illustration">'+art+'</div>',
                 backdrop=hero_background((ROOT/'site'/href.strip('/')/'index.html').read_text())))
     slides=[]
+    backgrounds={}
     for index, item in enumerate(records):
-        background_type = 'hero' if item['backdrop'] else 'default'
-        slides.append(f'<article class="discovery-slide" data-background="{background_type}" role="group" aria-roledescription="slide" aria-label="{index+1} of {len(records)}"'+(' hidden' if index else '')+'>'
-            +item['backdrop']+f'<div class="discovery-copy"><p class="home-eyebrow">{esc(item["category"])}</p>'
+        key = f'story-{index}' if item['backdrop'] else 'default'
+        backgrounds[key] = item['backdrop'] or (
+            '<div class="discovery-default-background" aria-hidden="true">'
+            '<iframe class="hero-loop discovery-default-loop" src="/assets/hero-loop.html#system-clean" loading="lazy" tabindex="-1" aria-hidden="true" title="Decorative workspace animation"></iframe>'
+            '<div class="hero-veil"></div></div>')
+        slides.append(f'<article class="discovery-slide" data-background="{key}" role="group" aria-roledescription="slide" aria-label="{index+1} of {len(records)}"'+(' hidden' if index else '')+'>'
+            +f'<div class="discovery-copy"><p class="home-eyebrow">{esc(item["category"])}</p>'
             f'<h2>{esc(item["title"])}</h2>'
             +(f'<p class="discovery-subtitle">{esc(item["subtitle"])}</p>' if item['subtitle'] else '')
             +f'<p class="discovery-summary">{esc(item["summary"])}</p>'
             f'<a class="button home-primary" href="{item["href"]}">{esc(item["action"])}</a></div>'
             f'<div class="discovery-art" aria-hidden="true">{item["visual"]}</div></article>')
-    carousel = ('<section id="member-hero" class="home-discovery shell" hidden aria-labelledby="discovery-title">'
+    artwork = ''.join(f'<div data-scene="{key}" hidden>{content}</div>'
+                      for key, content in backgrounds.items())
+    carousel = ('<section id="member-hero" class="home-discovery" hidden aria-labelledby="discovery-title">'
+        '<div class="discovery-backgrounds" aria-hidden="true" inert>'+artwork+'</div><div class="shell">'
         '<header class="discovery-heading"><div><p class="home-eyebrow">Around Easter Company</p>'
         '<h1 id="discovery-title">A little more to explore.</h1></div><p>Meet the team, explore the software, and read what we’re working towards.</p></header>'
         '<div class="discovery-carousel" role="region" aria-roledescription="carousel" aria-label="Learn More and Posts" tabindex="0">'
-        '<div class="discovery-stage"><div class="discovery-default-background" hidden aria-hidden="true">'
-        '<iframe class="discovery-default-loop" src="/assets/hero-loop.html#system-clean" loading="lazy" tabindex="-1" aria-hidden="true" title="Decorative workspace animation"></iframe></div>'+''.join(slides)+'</div>'
+        '<div class="discovery-stage">'+''.join(slides)+'</div>'
         '<footer class="discovery-controls"><p class="discovery-status" aria-live="polite" aria-atomic="true">1 / '+str(len(records))+'</p>'
         '<div><button type="button" data-carousel-prev aria-label="Previous feature">Previous</button>'
-        '<button type="button" data-carousel-next aria-label="Next feature">Next</button></div></footer></div></section>')
+        '<button type="button" data-carousel-next aria-label="Next feature">Next</button></div></footer></div></div></section>')
     products = '<section class="section home-products" id="products" aria-labelledby="products-title"><div class="shell"><header class="section-head"><h2 id="products-title">Three parts.<br>One connected world.</h2><p>The app in your hands, the workspace behind it, and the Company services that connect them.</p></header><div class="home-product-grid">'
     copy={'e-app':'Your way in, from Windows, Linux or Android.', 'e-server':'The workspace for your agents, files, media and shared work.', 'e-cloud':'Shared accounts, access and services behind the experience.'}
     for name in ['e-app','e-server','e-cloud']:
