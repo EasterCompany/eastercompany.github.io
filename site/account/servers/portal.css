@@ -38,3 +38,8 @@ html[data-easter-theme=light] #server-account :is(.danger,[role=alert]){color:#a
 #server-account .summary+p{font-size:13px}
 #server-account #notice:not(:empty){background:var(--ec-accent-wash);border-left:2px solid var(--ec-accent);padding:12px 18px;margin:0 0 26px;color:var(--ec-ink)}
 @media(max-width:740px){#server-account fieldset,#server-account .fields{grid-template-columns:1fr}#server-account fieldset label{gap:8px;padding:16px 12px}#server-account .primary{width:100%}}
+#server-account article>:has(progress){flex:1 1 100%}
+#server-account progress{appearance:none;display:block;width:100%;height:6px;margin:8px 0;border:0;border-radius:3px;overflow:hidden;background:var(--ec-line-strong)}
+#server-account progress::-webkit-progress-bar{background:var(--ec-line-strong)}
+#server-account progress::-webkit-progress-value{background:var(--ec-accent-action);transition:width .6s}
+#server-account progress::-moz-progress-bar{background:var(--ec-accent-action)}
