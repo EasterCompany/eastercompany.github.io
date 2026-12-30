@@ -32,8 +32,8 @@ Browser checks cover desktop, 320px/390px layouts, keyboard tab navigation,
 review/edit and correct encoding of ampersands and line breaks in the email draft.
 No emails were sent during testing.
 
-Published to GitHub Pages from `Prd` by `.github/workflows/pages.yml`. Since
-commit 21ff17d a push to `Prd` publishes on its own; the workflow also keeps
+Published to GitHub Pages from `main` by `.github/workflows/pages.yml`. Since
+commit 21ff17d a push to `main` publishes on its own; the workflow also keeps
 `workflow_dispatch`. A "live" claim still needs the run's success and the
 production URL measured (the served HTML plus the asset status codes), not a
 green push alone.
