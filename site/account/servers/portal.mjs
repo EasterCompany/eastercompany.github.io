@@ -98,7 +98,7 @@ export function createPortal(root){
       else link.removeAttribute('aria-current');
     }
     notice.textContent=message||({'#checkout-return':'Checkout returned. Refresh to check for plan activation.',
-      '#checkout-cancelled':'Checkout was closed. Check your servers before starting another order.'}[location.hash]||'');
+      '#checkout-cancelled':'Checkout was closed and nothing was charged. You can pay for your server below.'}[location.hash]||'');
     view.replaceChildren(el('p',buy?'Loading plans…':'Loading e-servers…'));
     try{
       const data=await client.portalRequest(buy?'/v2/accounts/instance-plans':instances,signal);
@@ -134,11 +134,31 @@ export function createPortal(root){
         else if(billing?.currentPeriodEnd)facts.push('Period ends '+date(billing.currentPeriodEnd));
         info.append(el('p',facts.filter(Boolean).join(' · ')));
         item.append(info);
-        if(role==='owner'&&server.pinConfigured===false&&!scheduled&&!billing?.cancelAtPeriodEnd&&!server.development){
+        if(role==='owner'&&billing?.status==='pending'&&!server.development)item.append(button('Pay for this plan',()=>pay(server,signal),'primary'));
+        if(role==='owner'&&(server.pinConfigured===false||billing?.status==='pending')&&!scheduled&&!billing?.cancelAtPeriodEnd&&!server.development){
           item.append(button('Cancel and delete',()=>confirmDelete(server,signal),'danger'));
         }
         view.append(item);
       }
+    }
+  }
+
+  function openStripe(address){
+    const target=new URL(address);
+    if(target.origin!=='https://checkout.stripe.com'||target.username||target.password)throw Error();
+    location.assign(target.href);
+  }
+
+  async function pay(server,signal){
+    if(busy||signal.aborted)return;
+    busy=true;view.inert=true;notice.textContent='Opening checkout…';
+    try{
+      const answer=await client.portalRequest(instances+'/'+encodeURIComponent(server.id)+'/payment-method',signal,{source:'website'});
+      if(!signal.aborted)openStripe(answer.url);
+    }catch(error){
+      if(!signal.aborted)notice.textContent=error.status===409||error.status===503?error.message:'Checkout could not be opened. Try again.';
+    }finally{
+      view.inert=false;busy=false;
     }
   }
 
@@ -148,7 +168,8 @@ export function createPortal(root){
     const term=server.billing?.currentPeriodEnd;
     const timing=term?'Your subscription ends on '+date(term)+'. The server and its files are permanently deleted a day later.':
       'Without a subscription, the server and its files are deleted immediately. With a subscription, deletion takes place a day after the paid period ends.';
-    dialog.querySelector('p').textContent='“'+server.displayName+'” has no PIN. '+timing;
+    dialog.querySelector('p').textContent=server.billing?.status==='pending'?
+      '“'+server.displayName+'” was never paid for. It is deleted now and nothing is charged.':'“'+server.displayName+'” has no PIN. '+timing;
     dialog.onclose=async()=>{
       if(dialog.returnValue!=='delete'||signal.aborted||busy)return;
       busy=true;
@@ -211,9 +232,7 @@ export function createPortal(root){
       try{
         const result=await client.portalRequest(instances,signal,{...order,source:'website'});
         if(signal.aborted)return;
-        const target=new URL(result.checkout.url);
-        if(target.origin!=='https://checkout.stripe.com'||target.username||target.password)throw Error();
-        location.assign(target.href);
+        openStripe(result.checkout.url);
       }catch(failure){
         if(signal.aborted)return;
         busy=false;
