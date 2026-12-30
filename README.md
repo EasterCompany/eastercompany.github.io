@@ -6,7 +6,7 @@ Serve locally with `python3 -m http.server --directory site 8080`.
 The page introduces e-server,
 compares the plans and covers engineering, entertainment, partners, education and
 the company. The signed-out introduction contains the supplied hero loop
-(site/assets/hero-loop.html) in a framed preview; the owner photos are preserved.
+(site/assets/hero-loop.html) as its full-width background; the owner photos are preserved.
 Signed-in visitors see a Learn More and Posts discovery carousel instead.
 
 The hero loop is COPIED, not authored here: e-server owns the animation and its theme
