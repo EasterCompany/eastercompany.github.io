@@ -97,8 +97,8 @@ export function createPortal(root){
       if(link.hash===(buy?'#buy':'#servers'))link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
-    notice.textContent=message||({'#checkout-return':'Checkout returned. Refresh to check for plan activation.',
-      '#checkout-cancelled':'Checkout was closed and nothing was charged. You can pay for your server below.'}[location.hash]||'');
+    notice.textContent=message||({'#checkout-return':'Thank you. Your payment was made.',
+      '#checkout-cancelled':'Checkout was closed. Nothing was created or charged.'}[location.hash]||'');
     view.replaceChildren(el('p',buy?'Loading plans…':'Loading e-servers…'));
     try{
       const data=await client.portalRequest(buy?'/v2/accounts/instance-plans':instances,signal);
@@ -112,8 +112,20 @@ export function createPortal(root){
     }
   }
 
+  /** Read the list again without clearing the page, while something on it is still being set up. */
+  async function watch(){
+    const {signal}=active;
+    let data;
+    try{data=await client.portalRequest(instances,signal);}
+    catch{if(!signal.aborted&&!busy)setTimeout(()=>{if(!signal.aborted)watch();},8000);return;}
+    if(signal.aborted||busy)return;
+    view.replaceChildren();
+    list(data.instances,signal);
+  }
+
   function list(all,signal){
-    const servers=all.filter(server=>['owner','member'].includes(server.role));
+    const servers=withBought(all).filter(server=>['owner','member'].includes(server.role));
+    if(servers.some(server=>server.setup&&server.setup.stage!=='failed'))setTimeout(()=>{if(!signal.aborted&&!busy)watch();},4000);
     const bar=el('div',null,'section-bar');
     bar.append(el('h2','My e-servers'),button('Refresh',()=>render()));
     view.append(bar);
@@ -132,15 +144,38 @@ export function createPortal(root){
         if(role==='member')facts.push('Owned by '+server.ownerName);
         if(scheduled)facts.push('Deletion scheduled for '+date(scheduled));
         else if(billing?.currentPeriodEnd)facts.push('Period ends '+date(billing.currentPeriodEnd));
-        info.append(el('p',facts.filter(Boolean).join(' · ')));
+        if(server.setup)setupBar(info,server);
+        else info.append(el('p',facts.filter(Boolean).join(' · ')));
         item.append(info);
-        if(role==='owner'&&billing?.status==='pending'&&!server.development)item.append(button('Pay for this plan',()=>pay(server,signal),'primary'));
-        if(role==='owner'&&(server.pinConfigured===false||billing?.status==='pending')&&!scheduled&&!billing?.cancelAtPeriodEnd&&!server.development){
+        if(role==='owner'&&server.pinConfigured===false&&!server.setup&&!scheduled&&!billing?.cancelAtPeriodEnd&&!server.development){
           item.append(button('Cancel and delete',()=>confirmDelete(server,signal),'danger'));
         }
         view.append(item);
       }
     }
+  }
+
+  // A NEW SERVER'S FIRST START (Owen, 2026-12-29). Paying creates it, and the service says how far it is; this
+  // page only watches. The browser remembers what was bought until the list names it.
+  const BOUGHT='e-server-bought';
+  function bought(){
+    if(location.hash!=='#checkout-return')return null;
+    try{const held=JSON.parse(sessionStorage.getItem(BOUGHT));return held&&Date.now()-held.at<18e5?held:null;}catch{return null;}
+  }
+  function withBought(rows){
+    const held=bought();
+    if(!held||rows.some(row=>row.id===held.id)){if(held)sessionStorage.removeItem(BOUGHT);return rows;}
+    return [...rows,{id:held.id,displayName:held.name,role:'owner',setup:{stage:'payment',percent:4,step:1,steps:5,
+      hint:'Payment approved. Waiting for the bank’s confirmation to reach us.'}}];
+  }
+  function setupBar(info,server){
+    const {percent,step,steps,hint}=server.setup;
+    if(percent!=null){
+      const bar=el('progress');bar.max=100;bar.value=percent;bar.setAttribute('aria-label','Setting up '+server.displayName);
+      info.append(el('p','Step '+step+' of '+steps+' · '+percent+'%'),bar);
+    }
+    info.append(el('p',hint));
+    if(percent!=null)info.append(el('p','You can leave. It carries on without you.'));
   }
 
   function openStripe(address){
@@ -149,27 +184,13 @@ export function createPortal(root){
     location.assign(target.href);
   }
 
-  async function pay(server,signal){
-    if(busy||signal.aborted)return;
-    busy=true;view.inert=true;notice.textContent='Opening checkout…';
-    try{
-      const answer=await client.portalRequest(instances+'/'+encodeURIComponent(server.id)+'/payment-method',signal,{source:'website'});
-      if(!signal.aborted)openStripe(answer.url);
-    }catch(error){
-      if(!signal.aborted)notice.textContent=error.status===409||error.status===503?error.message:'Checkout could not be opened. Try again.';
-    }finally{
-      view.inert=false;busy=false;
-    }
-  }
-
   function confirmDelete(server,signal){
     if(busy||signal.aborted)return;
     dialog.returnValue='stay';
     const term=server.billing?.currentPeriodEnd;
     const timing=term?'Your subscription ends on '+date(term)+'. The server and its files are permanently deleted a day later.':
       'Without a subscription, the server and its files are deleted immediately. With a subscription, deletion takes place a day after the paid period ends.';
-    dialog.querySelector('p').textContent=server.billing?.status==='pending'?
-      '“'+server.displayName+'” was never paid for. It is deleted now and nothing is charged.':'“'+server.displayName+'” has no PIN. '+timing;
+    dialog.querySelector('p').textContent='“'+server.displayName+'” has no PIN. '+timing;
     dialog.onclose=async()=>{
       if(dialog.returnValue!=='delete'||signal.aborted||busy)return;
       busy=true;
@@ -232,6 +253,7 @@ export function createPortal(root){
       try{
         const result=await client.portalRequest(instances,signal,{...order,source:'website'});
         if(signal.aborted)return;
+        if(result.instance)sessionStorage.setItem(BOUGHT,JSON.stringify({id:result.instance.id,name:result.instance.displayName,at:Date.now()}));
         openStripe(result.checkout.url);
       }catch(failure){
         if(signal.aborted)return;
