@@ -33,19 +33,26 @@ async function setup({signedIn=false,theme='dark',expiresSoon=false}={}){
  await context.route('https://api.github.com/**',route=>route.fulfill({contentType:'application/json',body:'[]'}));
  await context.route('https://jyjshd22z3.execute-api.us-east-2.amazonaws.com/**',async route=>{
   const request=route.request();
-  const headers={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type,accept','access-control-allow-methods':'GET,PUT,POST,OPTIONS'};
+  const headers={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type,accept','access-control-allow-methods':'GET,PUT,POST,PATCH,OPTIONS'};
   if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
   const path=new URL(request.url()).pathname;
   let body={};
   if(path==='/v2/accounts/me')body={account};
   if(path==='/v2/accounts/instances'&&request.method()==='GET'){
     const cards=[['studio','owner',false],['locked','owner',true],['unknown','owner'],['school','member',false],['invite','pending',false]];
-    body={instances:cards.map(([id,role,pinConfigured])=>({id,role,displayName:id,pinConfigured,ownerName:'Fixture',state:'active',plan:{name:'Personal'},billing:{status:'active'}}))};
+    body={instances:cards.map(([id,role,pinConfigured])=>({id,role,displayName:id,pinConfigured,ownerName:'Fixture',state:'active',plan:{key:'personal',name:'Personal'},billing:{status:'active'},deletion:id==='locked'?{scheduledFor:'2027-01-20T00:00:00Z'}:null}))};
   }
   if(path==='/v2/accounts/instance-plans')body={configured:true,mode:'test',plans:[
+    {name:'Nano',key:'nano',monthlyPence:600,currency:'GBP',description:'To begin with'},
     {name:'Personal',key:'personal',monthlyPence:1200,currency:'GBP',description:'For personal use'},
     {name:'Plus',key:'plus',monthlyPence:2400,currency:'GBP',description:'For extra capacity'}]};
   if(path==='/v2/accounts/instances'&&request.method()==='POST')body={checkout:{url:'https://checkout.stripe.com/c/pay/fixture'}};
+  if(path.endsWith('/plan')&&request.method()==='PATCH'){
+    if(request.postDataJSON().plan==='plus')return route.fulfill({status:402,headers,contentType:'application/json',body:JSON.stringify({error:'payment_declined',message:'Your payment did not go through, so your plan has not changed.'})});
+    body={instance:{id:'studio',pendingPlan:{key:'nano',effectiveAt:'2027-01-20T00:00:00Z'}}};
+  }
+  if(path.endsWith('/payment-method'))body={url:'https://checkout.stripe.com/c/setup/fixture'};
+  if(path.endsWith('/undo'))body={url:null};
   if(path.endsWith('/cancel-unpinned'))return route.fulfill({status:409,headers,contentType:'application/json',body:JSON.stringify({error:'pin_unverified'})});
   if(path==='/v2/accounts/settings')body={settings:{theme},revision:1,updatedAt:null};
   if(path==='/v2/accounts/logout')return route.fulfill({status:204,headers});
@@ -67,10 +74,40 @@ try {
  await screenshot(accountPage,'/tmp/portal-servers.png');
  assert.deepEqual(await accountPage.locator('.ec-nav>a,.ec-nav>.ec-nav-trigger').allTextContents().then(a=>a.map(s=>s.trim())),['Account','Learn More']);
  assert.deepEqual(await accountPage.locator('#view h4').allTextContents(),['studio','locked','unknown','school']);
- assert.equal(await accountPage.locator('article button').count(),1);
- await accountPage.locator('article button').click();
+ const press=name=>accountPage.getByRole('button',{name,exact:true}).click();
+ // The owner's servers carry the plan, the card and the deletion; one only joined carries nothing.
+ assert.deepEqual(await accountPage.locator('article button').allTextContents(),
+  ['Change plan','Payment method','Cancel and delete','Undo deletion','Payment method','Change plan','Payment method']);
+ await press('Change plan for studio');
+ const change=accountPage.locator('#view .primary');
+ assert.equal(await accountPage.locator('input[value=personal]').isChecked(),true);
+ assert.equal(await change.isDisabled(),true);
+ for(const width of [1440,390,320]){
+   await accountPage.setViewportSize({width,height:900});
+   assert.ok(await accountPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Change plan overflow at '+width);
+   if(width!==320)await screenshot(accountPage,'/tmp/portal-plan-'+width+'.png');
+ }
+ await accountPage.setViewportSize({width:1440,height:900});
+ await accountPage.locator('input[value=plus]').check();
+ await accountPage.getByText(/your card is charged now/).waitFor();
+ await change.click();
+ await accountPage.locator('#notice').getByText(/your plan has not changed/).waitFor();
+ await press('Change plan for studio');
+ await accountPage.locator('input[value=nano]').check();
+ await accountPage.getByText(/starts when the period you have paid for ends/).waitFor();
+ const changed=accountPage.waitForRequest(req=>req.method()==='PATCH');
+ await change.click();
+ assert.deepEqual((await changed).postDataJSON(),{plan:'nano'});
+ await accountPage.getByText(/changes to Nano on/).waitFor();
+ await press('Undo deletion for locked');
+ await accountPage.getByText(/is staying. Nothing was charged/).waitFor();
+ await press('Payment method for studio');
+ await accountPage.waitForURL('https://checkout.stripe.com/c/setup/fixture');
+ await accountPage.goto(origin+'/account/servers/');
+ await accountPage.locator('#view article').first().waitFor();
+ await press('Cancel and delete for studio');
  await accountPage.locator('#confirm-server [value=stay]').click();
- await accountPage.locator('article button').click();
+ await press('Cancel and delete for studio');
  await accountPage.locator('#confirm-server [value=delete]').click();
  await accountPage.getByText(/Server status changed/).waitFor();
  await accountPage.locator('a[href="#buy"]').click();

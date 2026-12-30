@@ -40,32 +40,24 @@
    });
    desktop.append(link);
   });
-  const android=androidTemplate.content.firstElementChild.cloneNode(true);
-  android.querySelector('.platform-apk').addEventListener('click',event=>{
+  const mobile=androidTemplate.content.firstElementChild.cloneNode(true);
+  mobile.querySelector('.platform-apk').addEventListener('click',event=>{
    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
    setTimeout(()=>{
     hideMenu();
     androidInstall.showModal?.();
    },0);
   });
-  // One App Store entry: one listing can serve iPhone, iPad and Mac.
-  const apple=document.createElement('section');apple.className='download-apple';apple.id=`download-apple-${index}`;apple.setAttribute('aria-label','Apple downloads');
-  const appleHeading=document.createElement('h3');appleHeading.textContent='Apple';
-  const appStore=document.createElement('div');appStore.className='platform-option platform-store';appStore.setAttribute('role','group');appStore.setAttribute('aria-disabled','true');
-  const appStoreLabel=document.createElement('span'),appStoreName=document.createElement('strong'),appStoreNote=document.createElement('small');
-  appStoreName.textContent='App Store';appStoreNote.textContent='Coming soon';appStoreLabel.append(appStoreName,appStoreNote);
-  const appStoreIcon=svg('M12 3 5 15M12 3l7 12M3 15h18M6 19l1-1.5M18 19l-1-1.5','platform-icon');appStoreIcon.setAttribute('stroke-width','1.75');
-  appStore.append(appStoreIcon,appStoreLabel);apple.append(appleHeading,appStore);
-  columns.append(desktop,android,apple);
+  columns.append(desktop,mobile);
   menu.append(title,heading,columns);
   if(onAndroid){
    const reveal=document.createElement('button');reveal.type='button';reveal.className='download-reveal';
-   reveal.setAttribute('aria-controls',`${desktop.id} ${apple.id}`);
+   reveal.setAttribute('aria-controls',desktop.id);
    function setDesktopVisible(visible){
-    desktop.hidden=!visible;apple.hidden=!visible;
-    columns.classList.toggle('android-only',!visible);
+    desktop.hidden=!visible;
+    columns.classList.toggle('mobile-only',!visible);
     reveal.setAttribute('aria-expanded',String(visible));
-    reveal.textContent=visible?'Hide other platforms':'Show other platforms';
+    reveal.textContent=visible?'Hide desktop':'Show desktop';
    }
    setDesktopVisible(false);
    reveal.addEventListener('click',()=>{

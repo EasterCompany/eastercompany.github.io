@@ -36,9 +36,9 @@ class PortalClient extends AccountClient{
   }
   forget(){this.#session=null;}
   matches(id){return this.#session?.id===id;}
-  portalRequest(path,signal,body){
+  portalRequest(path,signal,body,method=body?'POST':'GET'){
     if(!this.#session)throw Error('Sign in again.');
-    return this.call(path,{token:this.#session.token,signal,method:body?'POST':'GET',body,timeout:30000});
+    return this.call(path,{token:this.#session.token,signal,method,body,timeout:30000});
   }
 }
 
@@ -140,6 +140,7 @@ export function createPortal(root){
         if(server.domain)info.append(el('p',server.domain));
         const billing=server.billing,scheduled=server.deletion?.scheduledFor;
         const facts=[server.plan?.name,server.state];
+        if(server.pendingPlan?.effectiveAt)facts.push('Changes to '+(server.pendingPlan.name||server.pendingPlan.key)+' on '+date(server.pendingPlan.effectiveAt));
         if(billing?.status&&billing.status!==server.state)facts.push('Billing: '+billing.status);
         if(role==='member')facts.push('Owned by '+server.ownerName);
         if(scheduled)facts.push('Deletion scheduled for '+date(scheduled));
@@ -147,8 +148,16 @@ export function createPortal(root){
         if(server.setup)setupBar(info,server);
         else info.append(el('p',facts.filter(Boolean).join(' · ')));
         item.append(info);
-        if(role==='owner'&&server.pinConfigured===false&&!server.setup&&!scheduled&&!billing?.cancelAtPeriodEnd&&!server.development){
-          item.append(button('Cancel and delete',()=>confirmDelete(server,signal),'danger'));
+        if(role==='owner'&&!server.setup&&!server.development){
+          const actions=el('div',null,'actions');
+          if(scheduled)actions.append(button('Undo deletion',()=>undo(server,signal)));
+          else actions.append(button('Change plan',()=>changePlan(server,signal)));
+          // Off because its plan ended: there is no subscription left for a card to pay.
+          if(!scheduled||billing?.status!=='none')actions.append(button('Payment method',()=>paymentMethod(server,signal)));
+          if(server.pinConfigured===false&&!scheduled&&!billing?.cancelAtPeriodEnd)
+            actions.append(button('Cancel and delete',()=>confirmDelete(server,signal),'danger'));
+          for(const one of actions.children)one.setAttribute('aria-label',one.textContent+' for '+server.displayName);
+          item.append(actions);
         }
         view.append(item);
       }
@@ -184,6 +193,88 @@ export function createPortal(root){
     location.assign(target.href);
   }
 
+  // THE ONE PLACE PLANS AND CARDS ARE MANAGED ON ANDROID (Owen, 2026-12-29): the app sends its owners here.
+  const address=(server,action)=>instances+'/'+encodeURIComponent(server.id)+'/'+action;
+  // By status, because the shared client keeps neither the code nor the sentence of an answer it does not know.
+  const REFUSALS={
+    402:'Your payment did not go through, so your plan has not changed. Check your card and try again.',
+    403:'Only this e-server’s owner can change its plan and payment.',
+    409:'This e-server has no paid plan that can be changed right now.',
+    422:'That plan is not for sale right now. Nothing was changed.',
+    429:'Too many tries. Wait a few minutes, then try again.',
+    503:'That could not be done right now. Nothing was changed. Try again.',
+  };
+  /** One change to a server: nothing else can be pressed meanwhile, and a refusal says why. */
+  async function change(server,signal,saying,work){
+    if(busy||signal.aborted)return;
+    busy=true;view.inert=true;notice.textContent=saying;
+    let message;
+    try{message=await work();}
+    catch(error){
+      message=REFUSALS[error.status]||'We couldn’t confirm that. Check the refreshed list before trying again.';
+    }finally{view.inert=false;busy=false;}
+    if(message!=null&&!signal.aborted)await render(message);
+  }
+  const paymentMethod=(server,signal)=>change(server,signal,'Opening the payment page…',async()=>{
+    openStripe((await client.portalRequest(address(server,'payment-method'),signal,{})).url);
+  });
+  const undo=(server,signal)=>change(server,signal,'Keeping “'+server.displayName+'”…',async()=>{
+    const {url}=await client.portalRequest(address(server,'undo'),signal,{});
+    if(!url)return '“'+server.displayName+'” is staying. Nothing was charged.';
+    openStripe(url);
+  });
+
+  async function changePlan(server,signal){
+    if(busy||signal.aborted)return;
+    view.replaceChildren(el('p','Loading plans…'));
+    let data;
+    try{data=await client.portalRequest('/v2/accounts/instance-plans',signal);}
+    catch{if(!signal.aborted)render('We couldn’t load the plans. Nothing was changed.');return;}
+    if(signal.aborted)return;
+    const held=data.plans?.find(plan=>plan.key===server.plan?.key);
+    if(!data.configured||!data.plans?.length){render('Plans are currently unavailable.');return;}
+    const form=el('form'),timing=el('p'),submit=el('button','Change plan','primary');
+    submit.type='submit';submit.disabled=true;
+    const choices=planChoices(data.plans,'Change plan for '+server.displayName,server.plan?.key,plan=>{
+      submit.disabled=plan.key===server.plan?.key;
+      timing.textContent=submit.disabled?'This is your plan now.':held&&plan.monthlyPence<held.monthlyPence?
+        price(plan)+' per month before tax and extra usage. It starts when the period you have paid for ends.':
+        price(plan)+' per month before tax and extra usage. It starts now, and your card is charged now for the rest of this period.';
+    });
+    const summary=el('div',null,'summary'),actions=el('div',null,'actions');
+    actions.append(button('Back',()=>render()),submit);summary.append(timing,actions);
+    form.append(choices,summary);
+    view.replaceChildren(form);
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const plan=data.plans.find(one=>one.key===new FormData(form).get('plan'));
+      if(!plan||submit.disabled)return;
+      change(server,signal,'Changing the plan…',async()=>{
+        const answer=await client.portalRequest(address(server,'plan'),signal,{plan:plan.key},'PATCH');
+        const later=answer.instance?.pendingPlan?.effectiveAt;
+        return '“'+server.displayName+'” '+(later?'changes to '+plan.name+' on '+date(later)+'.':'is now on '+plan.name+'.');
+      });
+    };
+    choices.querySelector('input').focus();
+  }
+
+  /** The plans as one choice. `chosen` is picked first, or the first plan when there is none. */
+  function planChoices(plans,title,chosen,pick){
+    const choices=el('fieldset');
+    choices.append(el('legend',title));
+    for(const plan of plans){
+      const option=el('label'),radio=el('input'),details=el('span');
+      radio.type='radio';radio.name='plan';radio.value=plan.key;radio.required=true;
+      radio.onchange=()=>pick(plan);
+      if(chosen?plan.key===chosen:plan===plans[0]){radio.checked=true;pick(plan);}
+      details.append(el('strong',plan.name),el('small',plan.description));
+      if(plan.includedTokensBillions!=null)details.append(el('small',plan.includedTokensBillions+' billion tokens included'));
+      option.append(radio,details,el('strong',price(plan)+'/mo'));
+      choices.append(option);
+    }
+    return choices;
+  }
+
   function confirmDelete(server,signal){
     if(busy||signal.aborted)return;
     dialog.returnValue='stay';
@@ -214,22 +305,12 @@ export function createPortal(root){
       view.append(el('p','Plans are currently unavailable.'),button('Try again',()=>render()));
       return;
     }
-    const form=el('form'),choices=el('fieldset'),fields=el('div',null,'fields');
-    choices.append(el('legend','Choose your e-server plan'));
+    const form=el('form'),fields=el('div',null,'fields');
     const total=el('strong');
     const submit=el('button','Continue to checkout','primary');
     submit.type='submit';
-    for(const plan of data.plans){
-      const option=el('label'),radio=el('input'),details=el('span');
-      radio.type='radio';radio.name='plan';radio.value=plan.key;radio.required=true;
-      const select=()=>{total.textContent=price(plan)+' per month before tax and extra usage';};
-      radio.onchange=select;
-      if(!choices.querySelector('input')){radio.checked=true;select();}
-      details.append(el('strong',plan.name),el('small',plan.description));
-      if(plan.includedTokensBillions!=null)details.append(el('small',plan.includedTokensBillions+' billion tokens included'));
-      option.append(radio,details,el('strong',price(plan)+'/mo'));
-      choices.append(option);
-    }
+    const choices=planChoices(data.plans,'Choose your e-server plan',null,
+      plan=>{total.textContent=price(plan)+' per month before tax and extra usage';});
     function field(title,name,placeholder,maxLength){
       const label=el('label',title),input=el('input');
       input.name=name;input.required=true;input.placeholder=placeholder;input.maxLength=maxLength;

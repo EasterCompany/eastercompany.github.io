@@ -43,3 +43,4 @@ html[data-easter-theme=light] #server-account :is(.danger,[role=alert]){color:#a
 #server-account progress::-webkit-progress-bar{background:var(--ec-line-strong)}
 #server-account progress::-webkit-progress-value{background:var(--ec-accent-action);transition:width .6s}
 #server-account progress::-moz-progress-bar{background:var(--ec-accent-action)}
+#server-account .actions{display:flex;flex-wrap:wrap;gap:10px}
