@@ -127,7 +127,8 @@ uses two columns; phones use a stacked, scrollable menu with both summary links.
 
 ## Posts
 
-The top navigation links to `/posts/`. The gallery and individual articles are static
+The gallery at `/posts/` and its articles are available by direct link and through
+homepage discovery. The shared navigation omits Posts. The pages are static
 HTML, readable without JavaScript. Content lives in `site/posts/posts.json` (title,
 category, publication date, summary, introduction, sections, artwork and optional estimated target).
 Run `python3 scripts/render_posts.py` after editing content or the shared header.

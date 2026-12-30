@@ -137,14 +137,14 @@ try {
   await page.setViewportSize({width,height:900});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
- // Posts is a real gallery and article, reachable from every shared header.
+ // Direct links and social previews still reach the gallery and articles.
  for(const theme of ['dark','light']){
   await page.emulateMedia({colorScheme:theme});
   for(const width of [1440,390,320]){
    await page.setViewportSize({width,height:900});
    await page.goto(origin+'/posts/');
    assert.equal(await page.locator('h1').textContent(),'Posts');
-   await page.waitForFunction(()=>document.querySelector('.ec-nav-link[href="/posts/"]')?.getAttribute('aria-current')==='page');
+   assert.equal(await page.locator('.site-header a[href^="/posts/"]').count(),0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Posts gallery width');
    assert.equal(await page.locator('.post-card').count(),posts.length);
    const bottomPosts=posts.filter(post=>post.placement==='last');

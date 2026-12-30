@@ -65,7 +65,7 @@ try {
  await accountPage.goto(origin+'/account/servers/');
  await accountPage.locator('#view article').first().waitFor();
  await screenshot(accountPage,'/tmp/portal-servers.png');
- assert.deepEqual(await accountPage.locator('.ec-nav>a,.ec-nav>.ec-nav-trigger').allTextContents().then(a=>a.map(s=>s.trim())),['Account','Posts','Learn More']);
+ assert.deepEqual(await accountPage.locator('.ec-nav>a,.ec-nav>.ec-nav-trigger').allTextContents().then(a=>a.map(s=>s.trim())),['Account','Learn More']);
  assert.deepEqual(await accountPage.locator('#view h4').allTextContents(),['studio','locked','unknown','school']);
  assert.equal(await accountPage.locator('article button').count(),1);
  await accountPage.locator('article button').click();
