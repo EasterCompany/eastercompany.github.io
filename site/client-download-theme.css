@@ -20,14 +20,14 @@
 @media(max-width:440px){.intro-actions .eserver-download{width:100%}.intro-actions .eserver-download-primary{flex:1}}
 
 /* The launcher site's platform selector, adapted to the corporate theme. */
-.eserver-download-menu{width:min(508px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:18px 12px 10px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);box-shadow:0 25px 80px var(--download-shadow);font:14px/1.4 system-ui,sans-serif}
+.eserver-download-menu{width:min(720px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:18px 12px 10px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);box-shadow:0 25px 80px var(--download-shadow);font:14px/1.4 system-ui,sans-serif}
 .eserver-download-menu[popover]{position:fixed;inset:auto;margin:0}
 .eserver-download-menu[popover]::backdrop{background:var(--modal-scrim);backdrop-filter:blur(var(--modal-blur))}
 .eserver-download-menu .download-menu-title{font-size:9px;text-transform:uppercase;letter-spacing:.2em;color:var(--accent-text);margin:0 4px 5px}
 .eserver-download-menu h2{font:23px Georgia,serif;margin:0 4px 16px;color:var(--ink)}
-.download-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.download-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .download-columns h3{font:600 12px/1.4 system-ui,sans-serif;color:var(--muted);margin:0 8px 8px}
-.download-android{border-left:1px solid var(--line);padding-left:12px}
+.download-android,.download-apple{border-left:1px solid var(--line);padding-left:12px}
 .download-columns.android-only{grid-template-columns:minmax(0,1fr)}
 .download-columns.android-only .download-android{border:0;padding:0}
 .eserver-download-menu .platform-option{box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px;border:1px solid transparent;border-radius:9px;color:var(--ink);text-decoration:none}
@@ -43,9 +43,14 @@ html[data-easter-theme="light"] .eserver-download-menu img.platform-icon{filter:
 .eserver-download-menu .download-icon-credit{display:block;font-size:10px;color:var(--muted);margin:8px 4px 0;padding:4px;text-align:right}
 .eserver-download-menu .android-only ~ .download-icon-credit{display:none}
 .eserver-download-menu :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* No room for three: Apple goes under Android, beside the longer desktop list. */
+@media(max-width:700px){
+ .download-columns:not(.android-only){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}
+ .download-columns:not(.android-only) .download-desktop{grid-row:1/3}
+}
 @media(max-width:460px){
  .download-columns{gap:7px}
- .download-android{padding-left:7px}
+ .download-android,.download-apple{padding-left:7px}
  .eserver-download-menu .platform-option{gap:6px;padding:7px 4px}
  .eserver-download-menu .platform-icon{width:19px;height:19px}
  .eserver-download-menu strong{font-size:12px}

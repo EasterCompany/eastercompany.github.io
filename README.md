@@ -224,5 +224,5 @@ for the mocked account and checkout journeys.
 
 One page per kind of customer, for people who search for the thing they need rather than for "everything".
 They are hand-written, share learn.css, and are linked from the homepage hero and footer, not the Learn More
-menu. Claims must be true of the product today (no backups, no iPhone app, only the owner adds to Media), and
+menu. Claims must be true of the product today (no backups; the iPhone app is coming, not here), and
 no price is typed there: the plans on the homepage are generated.
