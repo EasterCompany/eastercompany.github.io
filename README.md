@@ -219,3 +219,10 @@ the current catalogue, submits a website order and sends the customer to Stripe.
 The return page reads subscription state from the service. The return fragment
 cannot authorise fulfilment. Run scripts/home_browser.mjs through the browser gate
 for the mocked account and checkout journeys.
+
+## Customer pages · /families/ and /small-business/
+
+One page per kind of customer, for people who search for the thing they need rather than for "everything".
+They are hand-written, share learn.css, and are linked from the homepage hero and footer, not the Learn More
+menu. Claims must be true of the product today (no backups, no iPhone app, only the owner adds to Media), and
+no price is typed there: the plans on the homepage are generated.

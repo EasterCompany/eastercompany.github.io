@@ -108,6 +108,18 @@ for entry in learn_links:
             assert (Path('site') / asset.lstrip('/')).is_file(), (route, asset)
 print(f'Validated all {len(learn_links)} Learn More pages, navigation, canonicals and assets.')
 
+# The pages for one kind of customer are found from the homepage, not from Learn More.
+for slug in ('families', 'small-business'):
+    source = Path(f'site/{slug}/index.html').read_text()
+    page = Page(); page.feed(source)
+    assert f'rel="canonical" href="https://easter.company/{slug}/"' in source and 'content="noindex' not in source
+    assert f'<loc>https://easter.company/{slug}/</loc>' in sitemap.read_text()
+    assert home.count(f'href="/{slug}/"') == 2, f'the homepage must link to /{slug}/ in its hero and footer'
+    assert {'/#plans', '/#hero'} <= set(page.links) and 'id="plans"' in home
+    for link in page.links:
+        if link.startswith('#'): assert link[1:] in page.ids, (slug, link)
+print('Validated the families and small business pages.')
+
 # Use the same renderer for writing and checking; CI must not silently rewrite pages.
 import subprocess, sys
 subprocess.run([sys.executable, str(Path(__file__).with_name('render_headers.py')), '--check'], check=True)
