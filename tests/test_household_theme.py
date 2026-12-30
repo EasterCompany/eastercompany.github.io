@@ -232,17 +232,15 @@ def test_the_accent_clears_its_contrast_floor_in_both_moods():
 # ---------------------------------------------------------------------------------------------
 
 def test_the_borrowed_account_card_is_taught_the_light_mood():
-    """site/account/ borrows launcher.easter.company's account.css, which is dark by construction
-    (its own five --account-* tokens are literals). Linking the theme on that page is what lets
-    the card follow light mode, and this file is the adapter that binds those five names - so a
-    page that links the theme but never teaches the card fails here rather than looking half-lit.
+    """site/account/ borrows launcher.easter.company's account.css, which since 2026-12-08 takes
+    both moods from the --ec-* tokens itself. So this origin must link the theme before that sheet,
+    supply the accent tokens as bindings, and never paint the card with a colour of its own.
     """
     css = (SITE / "account" / "account-corporate.css").read_text(encoding="utf-8")
-    for token, bound in (("--account-panel", "--ec-panel"), ("--account-ink", "--ec-ink"),
-                         ("--account-muted", "--ec-muted"), ("--account-gold", "--ec-accent"),
-                         ("--account-line", "--ec-line")):
+    page = (SITE / "account" / "index.html").read_text(encoding="utf-8")
+    assert page.index("../theme.css") < page.index("https://launcher.easter.company/account/account.css")
+    for token, bound in (("--app-panel", "--ec-panel"), ("--app-border", "--ec-line"),
+                         ("--app-muted", "--ec-muted-panel"), ("--app-gold", "--accent")):
         assert f"{token}:var({bound})" in css, f"the borrowed card's {token} is not bound to {bound}"
-    assert 'html[data-easter-theme="light"] .company-microsoft' in css, (
-        "the light primary control is missing: the borrowed card's cream CTA would paint on paper")
-    assert "background:var(--ec-accent-action);color:var(--ec-on-accent)" in css, (
-        "the primary control must take the action pair, label included")
+    assert "color-scheme:var(--ec-color-scheme)" in css, "form controls would stay dark on paper"
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", css), "the adapter holds a colour of its own"
