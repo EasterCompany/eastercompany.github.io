@@ -48,3 +48,8 @@ html[data-easter-theme=light] #server-account :is(.danger,[role=alert]){color:#a
 #server-account .usage-cap:has(:disabled){opacity:.6}
 #server-account .door{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--ec-accent)}
 #server-account #view>.actions{margin-top:18px}
+/* a server's timezone: the checkout and My Servers */
+#server-account .zone-choice{display:block;font-weight:600}
+#server-account .zone-choice select{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 12px;font:inherit;font-weight:400;color:var(--ec-ink);background:var(--ec-panel-soft);border:1px solid var(--ec-line-strong);border-radius:9px}
+#server-account .zone-clock{color:var(--ec-muted)}
+#server-account .usage .zone-clock{margin:8px 0 0;font-size:13px}

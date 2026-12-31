@@ -1,3 +1,4 @@
+import {createZonePicker} from './zones.mjs';
 import {flag,rank} from './badges.mjs';
 
 // THE SERVER RACK. Every server is one unit: its height follows its plan, its lamp its state, its drive
@@ -208,19 +209,10 @@ export function createRack({el,button,request,setupBar}){
   /** The time zone its sleep and work hours are kept in. The hours themselves stay as they read. */
   function changeZone(one){
     const {server}=one,mine=signal,held=detail.get(server.id),was=held.schedule.zone;
-    const box=el('dialog',null,'zone'),title=el('h2','Change Timezone'),form=el('form'),label=el('label','Timezone'),choice=el('select');
-    const clock=el('p'),problem=el('p',null,'problem'),row=el('div',null,'actions'),save=el('button','Save','primary'),cancel=button('Cancel',()=>box.close());
+    const box=el('dialog',null,'zone'),title=el('h2','Change Timezone'),form=el('form'),{label,choice,clock}=createZonePicker({el,value:was});
+    const problem=el('p',null,'problem'),row=el('div',null,'actions'),save=el('button','Save','primary'),cancel=button('Cancel',()=>box.close());
     title.id='zone-title';box.setAttribute('aria-labelledby',title.id);problem.setAttribute('role','alert');
-    const here=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',names=new Set([...(Intl.supportedValuesOf?.('timeZone')||[]),'UTC',here,was]);
-    const group=(words,list)=>{const root=el('optgroup');root.label=words;root.append(...list.map(name=>new Option(name.replaceAll('_',' '),name)));return root;};
-    names.delete(here);
-    choice.append(group('This device',[here]),group('All timezones',[...names].sort()));
-    choice.value=was;
-    const draw=()=>{
-      let time='';try{time=new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',timeZone:choice.value});}catch{/* A zone this browser does not know. */}
-      clock.textContent=time?'It is '+time+' there now.':'';
-      save.disabled=choice.value===was;
-    };
+    const draw=()=>{save.disabled=choice.value===was;};
     choice.onchange=()=>{problem.textContent='';draw();};draw();
     label.append(choice);row.append(cancel,save);form.append(label,clock,problem,row);
     box.append(title,el('p','“'+server.displayName+'” keeps its sleep and work hours in this timezone. The hours stay the same, at the new local time.'),form);

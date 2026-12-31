@@ -1,4 +1,5 @@
 import {AccountClient} from 'https://launcher.easter.company/account-client.mjs';
+import {createZonePicker} from './zones.mjs';
 import {rememberReturnTarget,forgetTarget} from 'https://launcher.easter.company/auth-return.mjs';
 import {createRack} from './rack.mjs';
 import {createShop} from './shop.mjs';
@@ -350,7 +351,10 @@ export function createPortal(root){
       (e-cloud api/purchase_usage.py) and saves the choice on the new server. */
   function usageOptions(options=[]){
     const root=el('details',null,'usage'),said=el('small'),head=el('summary','Advanced options ');
-    head.append(said);root.append(head);root.hidden=!options.length;
+    head.append(said);root.append(head);
+    // First, the timezone (Owen, 2026-12-31): the device's own, so most people leave it as it is.
+    const zone=createZonePicker({el}),first=el('section');
+    first.append(zone.label,zone.clock,el('p','Your e-server sleeps and updates overnight in this timezone. You can change it later.'));root.append(first);
     let plan='';
     const rows=options.map(option=>{
       const row=el('section'),toggle=el('label',null,'usage-head'),on=el('input'),limit=el('label','Most to spend each month, in dollars','usage-cap'),cap=el('input'),hint=el('small');
@@ -376,16 +380,17 @@ export function createPortal(root){
         :'Extra usage up to $'+(cents/100).toFixed(2)+' a month';
     }
     /** What is in the boxes as typed, and putting it back. A cleared box stays cleared: it must not come back as 0, no limit. */
-    const typed=()=>Object.fromEntries(rows.map(({option,on,cap})=>[option.key,[on.checked,cap.value]]));
+    const typed=()=>Object.fromEntries(rows.map(({option,on,cap})=>[option.key,[on.checked,cap.value]]).concat([['zone',zone.choice.value]]));
     function restore(held={}){
+      if(held?.zone)zone.pick(held.zone);
       for(const {option,on,cap} of rows)if(held?.[option.key]){on.checked=held[option.key][0]===true;cap.value=held[option.key][1];}
       draw();
     }
     draw();
     // A box that needs an answer must be on screen for the browser to point at it.
     root.addEventListener('invalid',()=>{root.open=true;},true);
-    return {root,draw,typed,restore,choice:()=>rows.length?{spending:Object.fromEntries(rows.map(({option,on,cap})=>
-      [option.key,{enabled:on.checked,capCents:cap.checkValidity()?Math.round(Number(cap.value)*100):0}]))}:{}};
+    return {root,draw,typed,restore,choice:()=>({timezone:zone.choice.value,...(rows.length?{spending:Object.fromEntries(rows.map(({option,on,cap})=>
+      [option.key,{enabled:on.checked,capCents:cap.checkValidity()?Math.round(Number(cap.value)*100):0}]))}:{})})};
   }
 
   function checkout(data,signal){
