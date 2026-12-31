@@ -1,5 +1,6 @@
 import {createZonePicker} from './zones.mjs';
 import {flag,rank} from './badges.mjs';
+import {card} from './card.mjs';
 
 // THE SERVER RACK. Every server is one unit: its height follows its plan, its lamp its state, its drive
 // bays the storage used and its light strip this week's AI. Pulled out, it shows what it is doing, its
@@ -7,6 +8,13 @@ import {flag,rank} from './badges.mjs';
 const SIZES={nano:[1,2],basic:[1,4],personal:[2,6],plus:[2,8],pro:[3,12],ultimate:[4,16],development:[2,8]};
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const EXTRAS=[['paidAi','Extra AI'],['paidStorage','Cloud storage'],['fullSpeed','Overclock CPU'],['alwaysOn','Always on']];
+
+// TWO LAYOUTS (Owen, 2026-12-31): the grid of cards the app shows, first, and this rack for the detail. The browser
+// remembers which one was left on.
+const LAYOUT='e-server-layout';
+const ICONS={grid:'<path d="M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z"/>',
+  list:'<path d="M4 4h16v4H4zM4 10h16v4H4zM4 16h16v4H4zM7 6h.01M7 12h.01M7 18h.01"/>'};
+function savedLayout(){try{return localStorage.getItem(LAYOUT)==='list'?'list':'grid';}catch{return 'grid';}}
 
 const dollars=cents=>'$'+(cents/100).toFixed(2);
 const day=value=>new Date(value).toLocaleDateString(undefined,{dateStyle:'medium'});
@@ -50,7 +58,7 @@ export function notice(server){
 
 export function createRack({el,button,request,setupBar}){
   const open=new Set(),live=new Map(),detail=new Map(),hints=new Map();
-  let units=[],timer=0,rounds=0,signal=null,pick=true,summary=null,asking=null;
+  let units=[],timer=0,rounds=0,signal=null,pick=true,summary=null,asking=null,layout=savedLayout();
   const runs=server=>!server.setup&&!over(server);
   const manages=server=>!server.setup&&!server.development&&(server.role==='owner'||server.rank==='admin');
   const path=(server,what,root='/v2/accounts/instances/')=>root+encodeURIComponent(server.id)+'/'+what;
@@ -87,6 +95,17 @@ export function createRack({el,button,request,setupBar}){
     root.append(place,badge);
     return root;
   }
+  /** The way into a server, on its unit and on its card. */
+  function openable(one){
+    const {server}=one;
+    one.app=button('Open in App',()=>openApp(one),'primary');
+    // Kept when the list is drawn again, which happens every few seconds while a new server is set up.
+    one.hint=hints.get(server.id)||el('p',null,'hint');hints.set(server.id,one.hint);
+    one.hint.setAttribute('role','status');
+    one.app.setAttribute('aria-label','Open '+server.displayName+' in the app');
+    one.app.disabled=!server.origin||!!server.setup||over(server);
+    return one;
+  }
   function unit(server,actions){
     const [size,count]=SIZES[server.plan?.key]||[1,4],root=el('article',null,'unit'),face=el('div',null,'face');
     const name=el('h4'),toggle=button(server.displayName,()=>slide(one,!open.has(server.id)),'pull');
@@ -107,13 +126,10 @@ export function createRack({el,button,request,setupBar}){
     const warn=notice(server);
     if(warn)root.append(el('p',warn,'warn'));
     drawer.append(inside);root.append(drawer);
-    const one={server,root,toggle,said,drawer,inside,actions};
-    one.app=button('Open in App',()=>openApp(one),'primary');one.web=button('Open in Browser',()=>{});
-    // Kept when the list is drawn again, which happens every few seconds while a new server is set up.
-    one.hint=hints.get(server.id)||el('p',null,'hint');hints.set(server.id,one.hint);
-    one.app.setAttribute('aria-label','Open '+server.displayName+' in the app');one.web.setAttribute('aria-label','Open '+server.displayName+' in the browser');
-    one.app.disabled=!server.origin||over(server);one.web.disabled=true;one.web.title='Not available yet';
-    one.hint.setAttribute('role','status');
+    const one=openable({server,root,toggle,said,drawer,inside,actions});
+    one.web=button('Open in Browser',()=>{});
+    one.web.setAttribute('aria-label','Open '+server.displayName+' in the browser');
+    one.web.disabled=true;one.web.title='Not available yet';
     if(manages(server)){
       one.zone=button('Change Timezone',()=>changeZone(one));
       one.zone.setAttribute('aria-label','Change Timezone for '+server.displayName);
@@ -268,6 +284,7 @@ export function createRack({el,button,request,setupBar}){
     const {server,root,toggle,said,drawer,inside}=one,out=open.has(server.id)&&!server.setup;
     const [lamp,words]=condition(server,live.get(server.id));
     root.dataset.lamp=lamp;
+    if(!drawer)return; // a card
     said.textContent=words;
     toggle.disabled=!!server.setup;
     toggle.setAttribute('aria-expanded',String(out));
@@ -320,28 +337,52 @@ export function createRack({el,button,request,setupBar}){
     timer=setTimeout(round,Math.max(30,asked.length*6)*1000);
   }
 
-  /** The rack for these servers. `actions` gives one server's own buttons. */
+  function cards(servers,actions){
+    if(!servers.length){
+      const root=el('p','Ask an owner or admin to invite you, or '),buy=el('a','buy your first server');buy.href='#buy';
+      root.append(buy,'.');
+      return root;
+    }
+    const root=el('ul',null,'server-list');
+    for(const server of servers){
+      const one=openable({server,actions:actions(server)});
+      one.root=card({el,setupBar,server,warn:notice(server),off:over(server),actions:one.actions,app:one.app,hint:one.hint});
+      units.push(one);root.append(one.root);
+    }
+    return root;
+  }
+  /** The servers, as cards or as the rack. `actions` gives one server's own buttons. */
   function show(servers,mine,actions,refresh){
     signal=mine;clearTimeout(timer);
-    const root=el('div',null,'rack'),head=el('header'),words=el('div');
+    const grid=layout==='grid',root=el('div',null,grid?'cards':'rack'),head=el('header'),words=el('div');
     const again=button('',refresh,'refresh');
     again.title='Refresh';again.setAttribute('aria-label','Refresh');
     again.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg>';
+    const other=grid?'list':'grid',swap=button('',()=>{
+      layout=other;try{localStorage.setItem(LAYOUT,layout);}catch{/* Only for this visit. */}
+      root.replaceWith(show(servers,mine,actions,refresh));document.querySelector('#server-account .layout').focus({preventScroll:true});
+    },'layout'),tools=el('div',null,'tools');
+    swap.title=grid?'Show as a list':'Show as a grid';swap.setAttribute('aria-label',swap.title);
+    swap.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[other]+'</svg>';
+    tools.append(swap,again);
     summary=el('p');
-    words.append(el('h1','My Servers'),summary);head.append(words,again);root.append(head);
+    words.append(el('h1','My Servers'),summary);head.append(words,tools);root.append(head);
     units=[];
-    const groups=[['owner','Yours'],['member','Shared with you']].map(([role,title])=>[title,servers.filter(server=>server.role===role)]).filter(([,rows])=>rows.length);
-    for(const [title,rows] of groups){
-      if(groups.length>1)root.append(el('h3',title));
-      for(const server of rows){const one=unit(server,actions(server));units.push(one);root.append(one.root);}
+    if(grid)root.append(cards(servers,actions));
+    else{
+      const groups=[['owner','Yours'],['member','Shared with you']].map(([role,title])=>[title,servers.filter(server=>server.role===role)]).filter(([,rows])=>rows.length);
+      for(const [title,rows] of groups){
+        if(groups.length>1)root.append(el('h3',title));
+        for(const server of rows){const one=unit(server,actions(server));units.push(one);root.append(one.root);}
+      }
+      const slot=el('a',null,'slot');slot.href='#buy';
+      slot.append(el('strong',servers.length?'Empty slot':'Your rack is empty'),el('span',servers.length?'Add a server':'Buy your first server'));
+      root.append(slot,el('div',null,'bare'));
     }
-    const slot=el('a',null,'slot');slot.href='#buy';
-    slot.append(el('strong',servers.length?'Empty slot':'Your rack is empty'),el('span',servers.length?'Add a server':'Buy your first server'));
-    root.append(slot,el('div',null,'bare'));
     // One server on its own is what the person came to see.
     if(pick&&units.length===1&&!units[0].server.setup)open.add(units[0].server.id);
     if(units.length)pick=false;
-    for(const one of units){if(open.has(one.server.id))load(one);paint(one);}
+    for(const one of units){if(!grid&&open.has(one.server.id))load(one);paint(one);}
     count();
     round();
     return root;
