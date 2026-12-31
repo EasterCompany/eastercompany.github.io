@@ -255,7 +255,7 @@ export function createRack({el,button,request,setupBar}){
     again.title='Refresh';again.setAttribute('aria-label','Refresh');
     again.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg>';
     summary=el('p');
-    words.append(el('h1','Servers'),summary);head.append(words,again);root.append(head);
+    words.append(el('h1','My Servers'),summary);head.append(words,again);root.append(head);
     units=[];
     const groups=[['owner','Yours'],['member','Shared with you']].map(([role,title])=>[title,servers.filter(server=>server.role===role)]).filter(([,rows])=>rows.length);
     for(const [title,rows] of groups){

@@ -100,10 +100,9 @@ export function createShop({el,button,price}){
   function region(){
     const root=el('label','My Region:','region'),box=el('span'),flag=el('span',null,'flag'),choice=el('select');
     flag.setAttribute('aria-hidden','true');
-    for(const [key,name] of REGIONS){const option=el('option',name);option.value=key;choice.append(option);}
-    const draw=()=>{flag.innerHTML=drawFlag(choice.value);};
+    for(const [key,name,open] of REGIONS){const option=el('option',name);option.dataset.flag=key;option.disabled=!open;choice.append(option);}
+    const draw=()=>{flag.innerHTML=drawFlag(choice.selectedOptions[0].dataset.flag);};
     choice.onchange=draw;draw();
-    choice.disabled=true;root.title='Servers run in the USA for now.';
     box.append(flag,choice);root.append(box);
     return root;
   }

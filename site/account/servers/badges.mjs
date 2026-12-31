@@ -2,15 +2,24 @@
 
 // Drawn, because Windows has no flag emoji.
 const star=(x,y,r,fill)=>'<path fill="'+fill+'" d="M'+Array.from({length:10},(_,at)=>{const far=at%2?r*.4:r,turn=Math.PI*(at/5-.5);return (x+far*Math.cos(turn)).toFixed(2)+' '+(y+far*Math.sin(turn)).toFixed(2);}).join('L')+'z"/>';
+const FLAGS={
+  us:'<path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#b22234" stroke-width="1.54" d="M0 .77h30M0 3.85h30M0 6.92h30M0 10h30M0 13.08h30M0 16.15h30M0 19.23h30"/><path fill="#3c3b6e" d="M0 0h13v10.77H0z"/>'
+    +[2,5.4,8.8].flatMap(y=>[2,5,8,11].map(x=>star(x,y,1.1,'#fff'))).join(''),
+  ca:'<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#d52b1e" d="M0 0h7.500v20H0zM22.500 0H30v20h-7.500z"/><path fill="#d52b1e" transform="translate(15 10.300) scale(.0033)" d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z"/>',
+  uk:'<path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="m0 0 30 20M30 0 0 20"/><path stroke="#c8102e" stroke-width="1.6" d="m0 0 30 20M30 0 0 20"/><path stroke="#fff" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/>',
+  eu:'<path fill="#039" d="M0 0h30v20H0z"/>'+Array.from({length:12},(_,at)=>star(15+6.4*Math.cos(at*Math.PI/6),10+6.4*Math.sin(at*Math.PI/6),1.35,'#fc0')).join(''),
+};
+// Where an e-server can run: its flag, its name, and whether it is on offer. The servers are in Ohio.
 export const REGIONS=[
-  ['us','USA','<path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#b22234" stroke-width="1.54" d="M0 .77h30M0 3.85h30M0 6.92h30M0 10h30M0 13.08h30M0 16.15h30M0 19.23h30"/><path fill="#3c3b6e" d="M0 0h13v10.77H0z"/>'
-    +[2,5.4,8.8].flatMap(y=>[2,5,8,11].map(x=>star(x,y,1.1,'#fff'))).join('')],
-  ['uk','UK','<path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="m0 0 30 20M30 0 0 20"/><path stroke="#c8102e" stroke-width="1.6" d="m0 0 30 20M30 0 0 20"/><path stroke="#fff" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/>'],
-  ['eu','EU','<path fill="#039" d="M0 0h30v20H0z"/>'+Array.from({length:12},(_,at)=>star(15+6.4*Math.cos(at*Math.PI/6),10+6.4*Math.sin(at*Math.PI/6),1.35,'#fc0')).join('')],
+  ['us','USA, East',true],
+  ['us','USA, West'],
+  ['ca','Canada'],
+  ['uk','United Kingdom'],
+  ['eu','European Union'],
 ];
 // Not in the cloud: the development server runs at home.
 const HOME='<path fill="#4b5a6b" d="M0 0h30v20H0z"/><path fill="#fff" d="m15 3 8 7h-2v7h-4v-5h-4v5H9v-7H7z"/>';
-export const flag=key=>'<svg viewBox="0 0 30 20">'+(key==='home'?HOME:REGIONS.find(([one])=>one===key)[2])+'</svg>';
+export const flag=key=>'<svg viewBox="0 0 30 20">'+(key==='home'?HOME:FLAGS[key])+'</svg>';
 
 // RANKS. The enamel is the plan's colour in the shop; the metal and the insignia climb with the plan: chevrons,
 // then stars and wings, then a crown. [light metal, dark metal, enamel, light enamel]
