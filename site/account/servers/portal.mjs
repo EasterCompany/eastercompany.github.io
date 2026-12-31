@@ -1,5 +1,6 @@
 import {AccountClient} from 'https://launcher.easter.company/account-client.mjs';
 import {createZonePicker} from './zones.mjs';
+import {createCoupon} from './coupon.mjs';
 import {rememberReturnTarget,forgetTarget} from 'https://launcher.easter.company/auth-return.mjs';
 import {createRack} from './rack.mjs';
 import {createShop} from './shop.mjs';
@@ -52,6 +53,8 @@ class PortalClient extends AccountClient{
   forget(){this.#session=null;}
   /** The plans are the same for everybody, signed in or not. */
   plans(signal){return this.call('/v2/accounts/instance-plans',{token:this.#session?.token,signal,method:'GET',timeout:30000});}
+  /** What a discount code takes off. Anybody may ask; someone signed in also hears that they have used it. */
+  coupon(code,signal){return this.call('/v2/accounts/instance-coupons/check',{token:this.#session?.token,signal,method:'POST',body:{code},timeout:30000});}
   matches(id){return this.#session?.id===id;}
   portalRequest(path,signal,body,method=body?'POST':'GET'){
     if(!this.#session)throw Error('Sign in again.');
@@ -413,7 +416,8 @@ export function createPortal(root){
     }
     const called=field('Server name','displayName','My studio',80),kept=order.read();
     called.value=kept?.name||'';usage.restore(kept?.usage);
-    const keep=change=>order.keep({plan:plan.value,name:called.value,usage:{...usage.typed(),zone:zone.choice.value},...change});
+    const coupon=createCoupon({el,button,ask:code=>client.coupon(code,signal),changed:()=>{const one=data.plans.find(one=>one.key===plan.value);if(one)sum(one);keep();}});
+    const keep=change=>order.keep({plan:plan.value,name:called.value,coupon:coupon.typed(),usage:{...usage.typed(),zone:zone.choice.value},...change});
     fields.append(el('p','Your e-server gets its own web address, made for you.'));
     // Needed, and already answered (Owen, 2026-12-31): this device's own timezone, or UTC when it has none.
     const zone=createZonePicker({el}),where=el('div');
@@ -425,7 +429,7 @@ export function createPortal(root){
     const error=el('p');error.role='alert';
     if(visitor())fields.append(el('p',identity==='setup'?'One step is left on your account. Your order will be here when you’re done.':
       'You’ll sign in or create an account first. Your order will be here when you’re done.'));
-    till.append(heading,plan,fields,usage.root,summary,el('p','Review taxes and confirm your subscription on Stripe. '+(data.usageNote||'Extra usage is billed separately.')),error);
+    till.append(heading,plan,fields,usage.root,coupon.root,summary,el('p','Review taxes and confirm your subscription on Stripe. '+(data.usageNote||'Extra usage is billed separately.')),error);
     if(data.mode==='test')till.prepend(el('p','Test checkout · No live payment'));
     form.append(taken,till);
     form.addEventListener('input',()=>keep());
@@ -433,6 +437,12 @@ export function createPortal(root){
     const aisle=el('div');aisle.append(shop.head(),shop.products(data.plans,(one,card)=>{
       history.pushState({plan:one.key},'');shop.carry(()=>show(one),card);
     }),shop.promises(data.usage));
+    /** What it costs: with a code, now and afterwards. */
+    function sum(one){
+      const [now,until]=coupon.price(one.monthlyPence)||[],after=price(one)+' a month';
+      total.replaceChildren(until?price({...one,monthlyPence:now})+' '+until:after,
+        el('small',(until&&until!=='a month'?'then '+after+', ':'')+'before tax and extra usage'));
+    }
     /** The products, or the checkout with one of them. The form is one form, so a changed mind keeps what was typed. */
     function show(one){
       const from=plan.value;
@@ -444,7 +454,7 @@ export function createPortal(root){
         return;
       }
       heading.textContent='Checkout: '+one.name;
-      total.replaceChildren(price(one)+' a month',el('small','before tax and extra usage'));
+      sum(one);
       usage.draw(one.key);
       taken.replaceChildren(shop.card(one),button('Choose another',()=>{if(!busy){order.keep({back:''});history.back();}},'put-back'));
       front.replaceChildren(form);
@@ -459,6 +469,7 @@ export function createPortal(root){
     }
     if(!visitor())order.keep({back:''});
     view.append(front);show(held());
+    if(kept?.coupon)coupon.restore(kept.coupon);
     form.onsubmit=async event=>{
       event.preventDefault();
       if(busy||signal.aborted)return;
@@ -470,8 +481,11 @@ export function createPortal(root){
       }
       const wanted=Object.fromEntries(new FormData(form));
       busy=true;submit.disabled=true;submit.textContent='Opening checkout…';error.textContent='';
+      const code=await coupon.settle();
+      if(signal.aborted)return;
+      if(code===null){busy=false;submit.disabled=false;submit.textContent=SUBMIT;return;}
       try{
-        const result=await client.portalRequest(instances,signal,{...wanted,timezone:zone.choice.value,...usage.choice(),source:'website'});
+        const result=await client.portalRequest(instances,signal,{...wanted,timezone:zone.choice.value,...(code?{coupon:code}:{}),...usage.choice(),source:'website'});
         if(signal.aborted)return;
         if(result.instance)sessionStorage.setItem(BOUGHT,JSON.stringify({id:result.instance.id,name:result.instance.displayName,at:Date.now()}));
         keep({back:'stripe'});
