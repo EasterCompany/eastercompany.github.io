@@ -378,8 +378,8 @@ export function createPortal(root){
       plan.value=one?.key||'';error.textContent='';
       if(!one){
         front.replaceChildren(aisle);
-        const card=[...aisle.querySelectorAll('.card')].find(card=>card.dataset.plan===from);
-        if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'center'});}
+        const card=[...aisle.querySelectorAll('.stand')].find(card=>card.dataset.plan===from);
+        if(card){card.querySelector('.side:not([inert]) .take').focus({preventScroll:true});card.scrollIntoView({block:'center'});}
         return;
       }
       heading.textContent='Checkout: '+one.name;

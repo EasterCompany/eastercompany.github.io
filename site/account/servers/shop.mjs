@@ -30,17 +30,62 @@ export function createShop({el,button,price}){
     const [,machine,disk,ai]=found;
     return [machine+', '+(disk>=1000?disk/1000+' TB':disk+' GB')+' disk',...(ai?[ai+' of AI free every month']:[])];
   }
-  function fill(card,plan){
-    const [who,headline,text]=said(plan),art=el('span',null,'art');
+  /** The front sells it. */
+  function front(plan){
+    const [who,headline,text]=said(plan),face=el('div',null,'side front'),art=el('div',null,'art');
     art.setAttribute('aria-hidden','true');
-    art.innerHTML='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMax slice">'+(ART[plan.key]||'')+'</svg>';
-    const words=el('span',null,'words');
-    words.append(el('span',who,'who'),el('strong',headline),el('span',text));
-    card.dataset.plan=plan.key;
-    const facts=el('small');
-    for(const line of sizes(plan))facts.append(el('span',line));
-    card.append(art,words,facts);
-    return card;
+    art.innerHTML='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMax meet">'+(ART[plan.key]||'')+'</svg>';
+    const words=el('div',null,'words'),facts=el('ul',null,'facts');
+    words.append(el('p',who,'who'),el('h2',headline),el('p',text));
+    for(const line of sizes(plan))facts.append(el('li',line));
+    face.append(art,words,facts);
+    return face;
+  }
+  /** The back says what is really in it, as a food label does. The service owns every word and number. */
+  function back(plan){
+    const face=el('div',null,'side back'),label=el('div',null,'label');
+    const part=(title,rows)=>{
+      const list=el('dl');
+      for(const {name,amount} of rows){const row=el('div');row.append(el('dt',name),el('dd',amount));list.append(row);}
+      label.append(el('h3',title),list);
+    };
+    label.append(el('h2','Ingredients'),el('p',plan.name+', '+price(plan)+' a month before tax'));
+    part('In the price',plan.ingredients.inside);
+    part('Only if you use it',plan.ingredients.extra);
+    face.append(label);
+    return face;
+  }
+  /** One card. A mouse over it turns it; a press on it, or its button, turns it and leaves it turned. */
+  function fill(plan,take){
+    const slot=el('div',null,'stand'),card=el('div',null,'card'),faces=[front(plan)];
+    slot.dataset.plan=card.dataset.plan=plan.key;
+    if(plan.ingredients)faces.push(back(plan));
+    let turned=false,timer;
+    function turn(to,follow){
+      clearTimeout(timer);
+      if(faces.length<2||turned===to)return;
+      turned=to;slot.toggleAttribute('data-turned',to);
+      faces[0].inert=to;faces[1].inert=!to;
+      if(follow)faces[+to].querySelector('.turn').focus({preventScroll:true});
+    }
+    faces.forEach((face,index)=>{
+      const actions=el('div',null,'card-actions');
+      if(faces.length>1)actions.append(button(index?'Turn over':'What’s inside',event=>{event.stopPropagation();turn(!index,true);},'turn'));
+      if(take){
+        const go=button('Take to checkout',event=>{event.stopPropagation();take(plan,slot);},'take');
+        go.setAttribute('aria-label','Take to checkout: '+plan.name+', '+price(plan)+' a month');actions.append(go);
+      }
+      face.append(actions);card.append(face);
+    });
+    if(faces.length>1){
+      faces[1].inert=true;
+      // A short wait, so a mouse only passing over the shelves does not set them all turning.
+      slot.onpointerenter=event=>{if(event.pointerType==='mouse')timer=setTimeout(()=>turn(true),160);};
+      slot.onpointerleave=event=>{if(event.pointerType==='mouse'){clearTimeout(timer);if(!slot.contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))turn(false);}};
+      card.onclick=()=>turn(!turned);
+    }
+    slot.append(card);
+    return slot;
   }
 
   /** The three things every plan has in common, and how to choose. */
@@ -64,11 +109,9 @@ export function createShop({el,button,price}){
   function shelves(plans,take){
     const root=el('ul',null,'shelves');
     for(const plan of plans){
-      const slot=el('li'),card=fill(button('',()=>take(plan,card),'card'),plan),ledge=el('div',null,'ledge'),ticket=el('p',null,'ticket');
-      card.append(el('span','Take to checkout','take'));
-      card.setAttribute('aria-label','Take to checkout: '+plan.name+', '+price(plan)+' per month. '+said(plan).join('. ')+' '+sizes(plan).join('. '));
+      const place=el('li'),ledge=el('div',null,'ledge'),ticket=el('p',null,'ticket');
       ticket.append(el('b',plan.name),el('strong',price(plan)),el('span','a month'));
-      ledge.append(ticket);slot.append(card,ledge);root.append(slot);
+      ledge.append(ticket);place.append(fill(plan,take),ledge);root.append(place);
     }
     return root;
   }
@@ -79,5 +122,5 @@ export function createShop({el,button,price}){
     if(card)card.style.viewTransitionName='taken-card';
     document.startViewTransition(change).finished.finally(()=>{if(card)card.style.viewTransitionName='';});
   }
-  return {promises,shelves,carry,card:plan=>fill(el('div',null,'card'),plan)};
+  return {promises,shelves,carry,card:plan=>fill(plan)};
 }
