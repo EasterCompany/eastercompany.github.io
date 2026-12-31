@@ -97,13 +97,45 @@ export function createShop({el,button,price}){
 
   /** Off until servers can run anywhere but the USA (Owen, 2026-12-31). Turning it on is dropping `disabled`
       and sending the choice with the order. */
+  // A built-in select cannot draw a flag beside each choice, so this is a button and a list of our own.
   function region(){
-    const root=el('label','My Region:','region'),box=el('span'),flag=el('span',null,'flag'),choice=el('select');
-    flag.setAttribute('aria-hidden','true');
-    for(const [key,name,open] of REGIONS){const option=el('option',name);option.dataset.flag=key;option.disabled=!open;choice.append(option);}
-    const draw=()=>{flag.innerHTML=drawFlag(choice.selectedOptions[0].dataset.flag);};
-    choice.onchange=draw;draw();
-    box.append(flag,choice);root.append(box);
+    const root=el('div',null,'region'),name=el('span','My Region:'),box=el('div'),open=el('button'),list=el('ul');
+    const row=(key,words)=>{const flag=el('span',null,'flag');flag.innerHTML=drawFlag(key);flag.setAttribute('aria-hidden','true');return [flag,el('span',words)];};
+    name.id='region-name';open.id='region-choice';open.type='button';
+    open.setAttribute('aria-haspopup','listbox');open.setAttribute('aria-labelledby','region-name region-choice');
+    list.setAttribute('role','listbox');list.setAttribute('aria-labelledby','region-name');list.hidden=true;
+    const show=(on,refocus)=>{
+      list.hidden=!on;open.setAttribute('aria-expanded',on);
+      if(on)(list.querySelector('[aria-selected=true]')).focus();else if(refocus)open.focus();
+    };
+    const choose=item=>{
+      if(item.getAttribute('aria-disabled')==='true')return;
+      for(const one of list.children)one.setAttribute('aria-selected',one===item);
+      open.replaceChildren(...row(item.dataset.flag,item.textContent));
+      show(false,true);
+    };
+    for(const [key,words,offered] of REGIONS){
+      const item=el('li');item.dataset.flag=key;item.tabIndex=-1;
+      item.setAttribute('role','option');item.setAttribute('aria-selected','false');item.setAttribute('aria-disabled',!offered);
+      item.append(...row(key,words));item.onclick=()=>choose(item);list.append(item);
+    }
+    const first=list.querySelector('[aria-disabled=false]');first.setAttribute('aria-selected','true');
+    open.append(...row(first.dataset.flag,first.textContent));open.setAttribute('aria-expanded','false');
+    // Safari takes focus away on a press, which would close the list just before the press opens it again.
+    open.onmousedown=event=>event.preventDefault();
+    open.onclick=()=>show(list.hidden);
+    open.onkeydown=event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();show(true);}};
+    list.onkeydown=event=>{
+      const items=[...list.children],at=items.indexOf(document.activeElement);
+      const to={ArrowDown:at+1,ArrowUp:at-1,Home:0,End:items.length-1}[event.key];
+      if(to!==undefined)items[Math.max(0,Math.min(items.length-1,to))].focus();
+      else if(event.key==='Enter'||event.key===' ')choose(items[at]);
+      else if(event.key==='Escape')show(false,true);
+      else return;
+      event.preventDefault();
+    };
+    box.addEventListener('focusout',event=>{if(!box.contains(event.relatedTarget))show(false);});
+    box.append(open,list);root.append(name,box);
     return root;
   }
   /** What this page is for. */
