@@ -1,4 +1,5 @@
 import {AccountClient} from 'https://launcher.easter.company/account-client.mjs';
+import {createRack} from './rack.mjs';
 
 const instances='/v2/accounts/instances';
 function el(tag,content,style){
@@ -48,6 +49,7 @@ export function createPortal(root){
   const state=find('#account-state'),workspace=find('#workspace'),view=find('#view');
   const notice=find('#notice'),dialog=find('dialog');
   let identity=null,active=null,busy=false;
+  const rack=createRack({el,button,setupBar,request:(path,signal,body)=>client.portalRequest(path,signal,body)});
   function reset(){
     active?.abort();
     dialog.close();
@@ -56,6 +58,7 @@ export function createPortal(root){
     workspace.hidden=true;
     notice.textContent='';
     view.replaceChildren();
+    rack.clear();
     identity=null;
     busy=false;
   }
@@ -91,6 +94,7 @@ export function createPortal(root){
   async function render(message=''){
     active?.abort();
     active=new AbortController();
+    rack.stale();
     const {signal}=active;
     const buy=location.hash==='#buy';
     for(const link of workspace.querySelectorAll('nav a')){
@@ -126,42 +130,20 @@ export function createPortal(root){
   function list(all,signal){
     const servers=withBought(all).filter(server=>['owner','member'].includes(server.role));
     if(servers.some(server=>server.setup&&server.setup.stage!=='failed'))setTimeout(()=>{if(!signal.aborted&&!busy)watch();},4000);
-    const bar=el('div',null,'section-bar');
-    bar.append(el('h2','Servers'),button('Refresh',()=>render()));
-    view.append(bar);
-    if(!servers.length)view.append(el('p','You don’t own or belong to any e-servers yet.'));
-    for(const role of ['owner','member']){
-      const rows=servers.filter(server=>server.role===role);
-      if(!rows.length)continue;
-      view.append(el('h3',role==='owner'?'Owned':'Joined'));
-      for(const server of rows){
-        const item=el('article'),info=el('div');
-        info.append(el('h4',server.displayName));
-        if(server.domain)info.append(el('p',server.domain));
-        const billing=server.billing,scheduled=server.deletion?.scheduledFor;
-        const facts=[server.plan?.name,server.state];
-        if(server.pendingPlan?.effectiveAt)facts.push('Changes to '+(server.pendingPlan.name||server.pendingPlan.key)+' on '+date(server.pendingPlan.effectiveAt));
-        if(billing?.status&&billing.status!==server.state)facts.push('Billing: '+billing.status);
-        if(role==='member')facts.push('Owned by '+server.ownerName);
-        if(scheduled)facts.push('Deletion scheduled for '+date(scheduled));
-        else if(billing?.currentPeriodEnd)facts.push('Period ends '+date(billing.currentPeriodEnd));
-        if(server.setup)setupBar(info,server);
-        else info.append(el('p',facts.filter(Boolean).join(' · ')));
-        item.append(info);
-        if(role==='owner'&&!server.setup&&!server.development){
-          const actions=el('div',null,'actions');
-          if(scheduled)actions.append(button('Undo deletion',()=>undo(server,signal)));
-          else actions.append(button('Change plan',()=>changePlan(server,signal)));
-          // Off because its plan ended: there is no subscription left for a card to pay.
-          if(!scheduled||billing?.status!=='none')actions.append(button('Payment method',()=>paymentMethod(server,signal)));
-          if(server.pinConfigured===false&&!scheduled&&!billing?.cancelAtPeriodEnd)
-            actions.append(button('Cancel and delete',()=>confirmDelete(server,signal),'danger'));
-          for(const one of actions.children)one.setAttribute('aria-label',one.textContent+' for '+server.displayName);
-          item.append(actions);
-        }
-        view.append(item);
-      }
-    }
+    view.append(rack.show(servers,signal,server=>controls(server,signal),()=>render()));
+  }
+  /** What its owner can do to one server from here. */
+  function controls(server,signal){
+    if(server.role!=='owner'||server.setup||server.development)return [];
+    const actions=[],billing=server.billing,scheduled=server.deletion?.scheduledFor;
+    if(scheduled)actions.push(button('Undo deletion',()=>undo(server,signal)));
+    else actions.push(button('Change plan',()=>changePlan(server,signal)));
+    // Off because its plan ended: there is no subscription left for a card to pay.
+    if(!scheduled||billing?.status!=='none')actions.push(button('Payment method',()=>paymentMethod(server,signal)));
+    if(server.pinConfigured===false&&!scheduled&&!billing?.cancelAtPeriodEnd)
+      actions.push(button('Cancel and delete',()=>confirmDelete(server,signal),'danger'));
+    for(const one of actions)one.setAttribute('aria-label',one.textContent+' for '+server.displayName);
+    return actions;
   }
 
   // A NEW SERVER'S FIRST START (Owen, 2026-12-29). Paying creates it, and the service says how far it is; this

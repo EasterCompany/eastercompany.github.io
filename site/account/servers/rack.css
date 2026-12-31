@@ -1,0 +1,85 @@
+/* The rack: metal, holes and lamps are the page's one loud thing. Everything around it stays quiet. */
+#server-account{--rail:#08161c;--rail-edge:#ffffff1f;--hole:#000;--metal:#1b323c;--metal-lit:#25404b;--inside:#0a1a21;--bay:#07141a;--seam:#00000080;
+ --lamp-on:#74dc8a;--lamp-busy:#f3b64c;--lamp-asleep:#6ca6d1;--lamp-fault:#ff7f6b;--lamp-idle:#6f8388;--ear:34px}
+html[data-easter-theme=light] #server-account{--rail:#c3ccda;--rail-edge:#8a96ad;--hole:#69748a;--metal:#f1f4fa;--metal-lit:#fff;--inside:#dfe5ef;--bay:#cbd4e3;--seam:#8d99b080;
+ --lamp-on:#23894a;--lamp-busy:#b96f00;--lamp-asleep:#3f78a6;--lamp-fault:#c23a2b;--lamp-idle:#8b95a8}
+#server-account .rack{position:relative;padding:14px var(--ear) 18px;background:var(--rail);border:1px solid var(--rail-edge);border-radius:10px;box-shadow:0 18px 40px var(--ec-shadow-color)}
+#server-account .rack::before,#server-account .rack::after{content:'';position:absolute;top:18px;bottom:18px;width:8px;background:radial-gradient(circle at 4px 4px,var(--hole) 3.2px,transparent 3.8px) 0 0/8px 22px repeat-y}
+#server-account .rack::before{left:calc((var(--ear) - 8px)/2)}
+#server-account .rack::after{right:calc((var(--ear) - 8px)/2)}
+#server-account .rack>header{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:6px 6px 18px}
+#server-account .rack>header p{margin:2px 0 0}
+#server-account .rack h3{margin:20px 6px 8px;font-size:14px;font-weight:500;color:var(--ec-muted)}
+#server-account .rack button{background:var(--metal);border-color:var(--rail-edge)}
+
+/* one unit */
+#server-account .unit{position:relative;display:block;padding:0;border:0;margin:0 0 5px;background:linear-gradient(var(--metal-lit),var(--metal) 14%,var(--metal) 86%,var(--seam)) var(--metal);border-radius:4px;box-shadow:0 1px 0 var(--seam)}
+#server-account .face{position:relative;display:grid;grid-template-columns:14px minmax(150px,1.1fr) minmax(0,1.3fr) minmax(120px,.9fr) 14px;align-items:center;gap:0 22px;min-height:calc(58px + 30px*var(--units));padding:12px 20px}
+#server-account .face:hover{background:var(--ec-accent-wash)}
+#server-account .lamp{width:12px;height:12px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 3px var(--bay),0 0 12px var(--glow,transparent)}
+#server-account .unit{--lamp:var(--lamp-idle)}
+#server-account .unit[data-lamp=on]{--lamp:var(--lamp-on);--glow:var(--lamp-on)}
+#server-account .unit[data-lamp=busy]{--lamp:var(--lamp-busy);--glow:var(--lamp-busy)}
+#server-account .unit[data-lamp=asleep]{--lamp:var(--lamp-asleep)}
+#server-account .unit[data-lamp=fault]{--lamp:var(--lamp-fault);--glow:var(--lamp-fault)}
+#server-account .plate h4{line-height:1.3}
+#server-account .plate p{margin:1px 0 0;font-size:13px}
+#server-account .said{display:block;font-size:13px;color:var(--ec-ink)}
+#server-account .rack .pull{all:unset;font:600 18px/1.3 var(--ec-font-body);cursor:pointer}
+#server-account .rack .pull:disabled{cursor:default}
+#server-account .pull::after{content:'';position:absolute;inset:0;border-radius:4px}
+#server-account .rack .pull:focus-visible{outline:0}
+#server-account .pull:focus-visible::after{outline:2px solid var(--ec-accent);outline-offset:-2px}
+#server-account .rack small{display:block;margin-top:8px;font-size:13px;color:var(--ec-muted)}
+#server-account .bay-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:300px}
+#server-account .bay-row i{height:24px;border-radius:2px;background:linear-gradient(to top,var(--ec-accent-action) var(--fill),var(--bay) var(--fill));box-shadow:inset 0 0 0 1px var(--rail-edge)}
+#server-account .strip i{display:block;height:12px;background:linear-gradient(to right,var(--lamp-on) var(--fill),var(--bay) var(--fill));mask:repeating-linear-gradient(to right,#000 0 7px,transparent 7px 10px)}
+#server-account .first-start{grid-column:3/-1}
+#server-account .handle{width:9px;height:9px;margin:-5px auto 0;border:solid var(--ec-muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .28s}
+#server-account .face:hover .handle{border-color:var(--ec-accent)}
+#server-account [data-out=true] .handle{transform:translateY(5px) rotate(225deg)}
+#server-account .warn{margin:0;padding:10px 20px 12px 56px;font-size:14px;color:var(--ec-ink);border-top:1px solid var(--seam)}
+#server-account [data-lamp=fault] .warn{color:var(--ec-danger)}
+
+/* pulled out */
+#server-account .drawer{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.3,.7,.2,1),visibility .28s}
+#server-account [data-out=true] .drawer{grid-template-rows:1fr;visibility:visible}
+#server-account .inside{overflow:hidden;min-height:0;background:var(--inside);border-radius:0 0 4px 4px}
+#server-account .readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:26px 32px;padding:22px 20px 22px 22px}
+#server-account :is(h5,h6){margin:0 0 10px;font-size:15px;font-weight:600}
+#server-account h6{margin:16px 0 6px;font-size:14px}
+#server-account dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0;font-size:14px;line-height:1.45}
+#server-account dt{color:var(--ec-muted)}
+#server-account :is(dt,dd){font:inherit}
+#server-account dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#server-account .bills{list-style:none;margin:0;padding:0;font-size:14px}
+#server-account .bills li{padding:3px 0}
+#server-account .bills a{color:var(--ec-accent)}
+#server-account .inside .actions{margin:0 20px;padding:16px 0 20px;border-top:1px solid var(--seam)}
+#server-account .inside button:disabled{cursor:default}
+
+/* room for one more */
+html[data-easter-theme=light] #server-account .rack :is(h3,header p){color:var(--ec-ink)}
+#server-account .slot{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;min-height:76px;box-sizing:border-box;padding:14px 20px;border:1px dashed var(--rail-edge);border-radius:4px;color:var(--ec-muted);text-decoration:none}
+html[data-easter-theme=light] #server-account .slot{color:var(--ec-ink)}
+#server-account .slot strong{font-weight:500}
+#server-account .slot span{color:var(--ec-accent);font-weight:600}
+html[data-easter-theme=light] #server-account .slot span{color:var(--ec-accent-hover)}
+#server-account .slot:hover{border-color:currentColor}
+
+@media(max-width:740px){
+ #server-account{--ear:16px}
+ #server-account .rack{margin-inline:-8px}
+ #server-account .face{grid-template-columns:14px minmax(0,1fr) 14px;gap:14px 14px;padding:16px 14px}
+ #server-account .face>:is(.bays,.strip,.first-start){grid-column:2/-1}
+ #server-account .handle{grid-area:1/3}
+ #server-account .warn{padding:10px 14px 12px 42px}
+ #server-account .readings{padding:18px 14px}
+ #server-account .inside .actions{margin:0 14px}
+ #server-account .inside .actions button{flex:1 1 140px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #server-account [data-lamp=busy] .lamp{animation:lamp 1.4s ease-in-out infinite alternate}
+ @keyframes lamp{to{opacity:.35}}
+}
+@media(prefers-reduced-motion:reduce){#server-account :is(.drawer,.handle){transition:none}}
