@@ -1,4 +1,5 @@
 import {AccountClient} from 'https://launcher.easter.company/account-client.mjs';
+import {rememberReturnTarget,forgetTarget} from 'https://launcher.easter.company/auth-return.mjs';
 import {createRack} from './rack.mjs';
 import {createShop} from './shop.mjs';
 
@@ -22,6 +23,17 @@ function price(plan){
   return new Intl.NumberFormat('en-GB',{style:'currency',currency:plan.currency,currencyDisplay:'narrowSymbol'}).format(plan.monthlyPence/100);
 }
 
+// AN ORDER BEING MADE, kept in this tab until it is paid, so signing in or up (Microsoft leaves the page), a reload
+// or a closed payment page brings the person back to the checkout they left (Owen, 2026-12-31). It holds the plan,
+// the server's name and the choices about extra usage: nothing about the account or the card.
+// `back` is why the checkout opens by itself: 'signin', or 'stripe' while the payment page is open.
+const ORDER='e-server-order';
+const order={
+  read(){try{const held=JSON.parse(sessionStorage.getItem(ORDER));return held&&Date.now()-held.at<864e5?held:null;}catch{return null;}},
+  keep(change){try{sessionStorage.setItem(ORDER,JSON.stringify({...this.read(),...change,at:Date.now()}));}catch{/* Only the head start is lost. */}},
+  drop(){try{sessionStorage.removeItem(ORDER);}catch{}},
+};
+
 // The launcher owns sign-in, session storage and expiry. Use the client it authenticates
 // for this document only. No additional session store or token in page state.
 class PortalClient extends AccountClient{
@@ -37,6 +49,8 @@ class PortalClient extends AccountClient{
     return result;
   }
   forget(){this.#session=null;}
+  /** The plans are the same for everybody, signed in or not. */
+  plans(signal){return this.call('/v2/accounts/instance-plans',{token:this.#session?.token,signal,method:'GET',timeout:30000});}
   matches(id){return this.#session?.id===id;}
   portalRequest(path,signal,body,method=body?'POST':'GET'){
     if(!this.#session)throw Error('Sign in again.');
@@ -49,7 +63,9 @@ export function createPortal(root){
   const find=selector=>root.querySelector(selector);
   const state=find('#account-state'),title=find('#account-title'),workspace=find('#workspace'),view=find('#view');
   const notice=find('#notice'),dialog=find('dialog');
-  let identity=null,active=null,busy=false,watching=0;
+  // `identity` is the account shown, or who else is looking: 'out' (signed out) or 'setup' (half signed up).
+  let identity=null,active=null,busy=false,watching=0,signIn=()=>{},expired=false;
+  const visitor=()=>identity==='out'||identity==='setup';
   const rack=createRack({el,button,setupBar,request:(path,signal,body)=>client.portalRequest(path,signal,body)});
   const shop=createShop({el,button,price});
   function reset(){
@@ -65,17 +81,22 @@ export function createPortal(root){
     identity=null;
     busy=false;
   }
-  function mount(seam){
+  let leave=async()=>{};
+  function mount(seam,openSignIn=()=>{}){
+    signIn=openSignIn;leave=()=>seam.signOut();
     async function connect(){
       await seam.ready;
       seam.subscribe(({account})=>{
+        if(!account)client.forget();
         if(!account||account.passwordRequired){
-          reset();
-          if(!account)client.forget();
-          state.textContent=account?'Finish setting up your account in the profile menu.':'Sign in to see your e-servers and buy a plan.';
+          const who=account?'setup':'out';
+          if(identity===who)return;
+          reset();identity=who;workspace.hidden=false;
+          render(expired?'Your session expired. Sign in again to carry on.':'');expired=false;
           return;
         }
         if(account.id===identity)return;
+        const arrived=visitor();
         reset();
         if(!client.matches(account.id)){
           state.textContent='Reload this page to verify your session.';
@@ -84,9 +105,9 @@ export function createPortal(root){
         }
         identity=account.id;
         // Signed in, the page is the rack or the shop and nothing above it.
-        title.hidden=state.hidden=true;
         workspace.hidden=false;
-        render();
+        forgetTarget();
+        render(arrived&&location.hash==='#buy'&&(history.state?.plan||order.read()?.back)?'You’re signed in. Check your order, then continue to payment.':'');
       });
     }
     connect();
@@ -100,17 +121,33 @@ export function createPortal(root){
     active=new AbortController();
     rack.stale();
     const {signal}=active;
+    if(location.hash==='#checkout-return')order.drop();
+    // The payment page was closed on a new server's order: back to that checkout, not to the list.
+    if(location.hash==='#checkout-cancelled'&&order.read()?.back==='stripe'){
+      history.replaceState(null,'','#buy');
+      message='Checkout was closed. Nothing was created or charged. Your order is still here.';
+    }
     const buy=location.hash==='#buy';
     document.title=(buy?'Buy a server':'Servers')+' | Easter Company';
-    for(const link of document.querySelectorAll('header [data-servers]')){
+    // Signed in, or in the shop, the page is the rack or the store and nothing above it.
+    title.hidden=state.hidden=buy||!visitor();
+    for(const link of document.querySelectorAll('header :is([data-servers],[data-buy])')){
       if((link.hash==='#buy')===buy)link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
     notice.textContent=message||({'#checkout-return':'Thank you. Your payment was made.',
       '#checkout-cancelled':'Checkout was closed. Nothing was created or charged.'}[location.hash]||'');
+    if(visitor()&&!buy){
+      const shop=el('a','See the plans','door');shop.href='#buy';
+      state.textContent=identity==='setup'?'Finish setting up your account to see your e-servers.':'Sign in to see your e-servers.';
+      const actions=el('div',null,'actions');
+      actions.append(button(identity==='setup'?'Finish setting up':'Sign in',()=>signIn(),'primary'),shop);
+      view.replaceChildren(actions);
+      return;
+    }
     view.replaceChildren(el('p',buy?'Loading plans…':'Loading e-servers…'));
     try{
-      const data=await client.portalRequest(buy?'/v2/accounts/instance-plans':instances,signal);
+      const data=await (buy?client.plans(signal):client.portalRequest(instances,signal));
       if(signal.aborted)return;
       view.replaceChildren();
       if(buy)checkout(data,signal);
@@ -335,10 +372,16 @@ export function createPortal(root){
       said.textContent=!any?'Extra usage is off':unlimited.length?'No spending limit on '+unlimited.join(' and ')
         :'Extra usage up to $'+(cents/100).toFixed(2)+' a month';
     }
+    /** What is in the boxes as typed, and putting it back. A cleared box stays cleared: it must not come back as 0, no limit. */
+    const typed=()=>Object.fromEntries(rows.map(({option,on,cap})=>[option.key,[on.checked,cap.value]]));
+    function restore(held={}){
+      for(const {option,on,cap} of rows)if(held?.[option.key]){on.checked=held[option.key][0]===true;cap.value=held[option.key][1];}
+      draw();
+    }
     draw();
     // A box that needs an answer must be on screen for the browser to point at it.
     root.addEventListener('invalid',()=>{root.open=true;},true);
-    return {root,draw,choice:()=>rows.length?{spending:Object.fromEntries(rows.map(({option,on,cap})=>
+    return {root,draw,typed,restore,choice:()=>rows.length?{spending:Object.fromEntries(rows.map(({option,on,cap})=>
       [option.key,{enabled:on.checked,capCents:cap.checkValidity()?Math.round(Number(cap.value)*100):0}]))}:{}};
   }
 
@@ -347,10 +390,11 @@ export function createPortal(root){
       view.append(el('p','Plans are currently unavailable.'),button('Try again',()=>render()));
       return;
     }
-    const form=el('form',null,'counter'),order=el('div'),taken=el('aside'),fields=el('div',null,'fields');
+    const form=el('form',null,'counter'),till=el('div'),taken=el('aside'),fields=el('div',null,'fields');
     const heading=el('h2'),total=el('strong'),plan=el('input');
     plan.type='hidden';plan.name='plan';heading.tabIndex=-1;
-    const submit=el('button','Continue to payment','primary');
+    const SUBMIT={out:'Sign in to continue',setup:'Finish setting up your account'}[identity]||'Continue to payment';
+    const submit=el('button',SUBMIT,'primary');
     submit.type='submit';
     const usage=usageOptions(data.usage);
     function field(title,name,placeholder,maxLength){
@@ -360,14 +404,19 @@ export function createPortal(root){
       label.append(input);fields.append(label);
       return input;
     }
-    field('Server name','displayName','My studio',80);
+    const called=field('Server name','displayName','My studio',80),kept=order.read();
+    called.value=kept?.name||'';usage.restore(kept?.usage);
+    const keep=change=>order.keep({plan:plan.value,name:called.value,usage:usage.typed(),...change});
     fields.append(el('p','Your e-server gets its own web address, made for you.'));
     const summary=el('div',null,'summary');
     summary.append(total,submit);
     const error=el('p');error.role='alert';
-    order.append(heading,plan,fields,usage.root,summary,el('p','Review taxes and confirm your subscription on Stripe. '+(data.usageNote||'Extra usage is billed separately.')),error);
-    if(data.mode==='test')order.prepend(el('p','Test checkout · No live payment'));
-    form.append(taken,order);
+    if(visitor())fields.append(el('p',identity==='setup'?'One step is left on your account. Your order will be here when you’re done.':
+      'You’ll sign in or create an account first. Your order will be here when you’re done.'));
+    till.append(heading,plan,fields,usage.root,summary,el('p','Review taxes and confirm your subscription on Stripe. '+(data.usageNote||'Extra usage is billed separately.')),error);
+    if(data.mode==='test')till.prepend(el('p','Test checkout · No live payment'));
+    form.append(taken,till);
+    form.addEventListener('input',()=>keep());
     const front=el('div',null,'shop');
     const aisle=el('div');aisle.append(shop.head(),shop.products(data.plans,(one,card)=>{
       history.pushState({plan:one.key},'');shop.carry(()=>show(one),card);
@@ -385,30 +434,48 @@ export function createPortal(root){
       heading.textContent='Checkout: '+one.name;
       total.replaceChildren(price(one)+' a month',el('small','before tax and extra usage'));
       usage.draw(one.key);
-      taken.replaceChildren(shop.card(one),button('Choose another',()=>{if(!busy)history.back();},'put-back'));
+      taken.replaceChildren(shop.card(one),button('Choose another',()=>{if(!busy){order.keep({back:''});history.back();}},'put-back'));
       front.replaceChildren(form);
       scrollTo(0,0);heading.focus({preventScroll:true});
     }
     const held=()=>data.plans.find(one=>one.key===history.state?.plan);
     // The browser's own Back puts the card back too.
     window.addEventListener('popstate',()=>{if(location.hash==='#buy'&&!busy)shop.carry(()=>show(held()));},{signal});
+    // Coming back from a sign-in or the payment page: the store goes under the checkout, so Back leads to it.
+    if(kept?.back&&!held()&&data.plans.some(one=>one.key===kept.plan)){
+      history.replaceState(null,'');history.pushState({plan:kept.plan},'');
+    }
+    if(!visitor())order.keep({back:''});
     view.append(front);show(held());
     form.onsubmit=async event=>{
       event.preventDefault();
       if(busy||signal.aborted)return;
+      if(visitor()){
+        keep({back:'signin'});
+        rememberReturnTarget('?next='+encodeURIComponent(location.origin+'/account/servers/#buy'));
+        signIn();
+        return;
+      }
       const wanted=Object.fromEntries(new FormData(form));
       busy=true;submit.disabled=true;submit.textContent='Opening checkout…';error.textContent='';
       try{
         const result=await client.portalRequest(instances,signal,{...wanted,...usage.choice(),source:'website'});
         if(signal.aborted)return;
         if(result.instance)sessionStorage.setItem(BOUGHT,JSON.stringify({id:result.instance.id,name:result.instance.displayName,at:Date.now()}));
+        keep({back:'stripe'});
         openStripe(result.checkout.url);
       }catch(failure){
         if(signal.aborted)return;
         busy=false;
+        if(failure.status===401){
+          // The service ended the session, and this page still shows it: sign out here, and the checkout stays.
+          keep({back:'signin'});expired=true;
+          await leave().catch(()=>{});
+          return;
+        }
         error.textContent=failure.status===422||failure.status===409?failure.message:
           'Checkout could not be confirmed. Check Servers before trying again.';
-        submit.disabled=false;submit.textContent='Continue to payment';
+        submit.disabled=false;submit.textContent=SUBMIT;
       }
     };
   }

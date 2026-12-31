@@ -62,7 +62,8 @@ const control=nav?await mountAccountControl({nav,seam}):null;
 
 const accountLinks=[...nav?.querySelectorAll('[data-servers]')||[]];
 if(accountLinks.length)seam.subscribe(({account})=>{for(const link of accountLinks)link.hidden=!account;});
-if(portal)portal.mount(seam);
+// The button in the header is the one way in: signed out it opens the sign-in, half signed up the rest of that.
+if(portal)portal.mount(seam,()=>control?.account.click());
 
 // ── THE HERO FOLLOWS THE ACCOUNT'S THEME ────────────────────────────────────────────────
 // The same contract e-server's billing page implements, documented in full at the top of

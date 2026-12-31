@@ -82,3 +82,5 @@ header.ec-header nav.ec-nav{min-width:0}
   html.web-mode header.ec-header:has([data-servers]:not([hidden])) nav .web-account-nav{font-size:12px}
 }
 @media(max-width:410px){header.ec-header:has([data-servers]:not([hidden])){width:calc(100% - 16px)}}
+/* Signed out, the words stay on a phone; on the smallest the Buy picture makes room for Sign in. */
+@media(max-width:350px){header.ec-header:has([data-servers][hidden]) [data-buy] .ec-nav-icon{display:none}}
