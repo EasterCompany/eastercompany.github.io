@@ -46,13 +46,13 @@ export function notice(server){
 }
 
 export function createRack({el,button,request,setupBar}){
-  const open=new Set(),live=new Map(),detail=new Map(),waking=new Map();
+  const open=new Set(),live=new Map(),detail=new Map();
   let units=[],timer=0,rounds=0,signal=null,pick=true,summary=null;
   const runs=server=>!server.setup&&!over(server);
   const manages=server=>!server.setup&&!server.development&&(server.role==='owner'||server.rank==='admin');
   const path=(server,what,root='/v2/accounts/instances/')=>root+encodeURIComponent(server.id)+'/'+what;
 
-  function clear(){clearTimeout(timer);units=[];open.clear();live.clear();detail.clear();waking.clear();pick=true;}
+  function clear(){clearTimeout(timer);units=[];open.clear();live.clear();detail.clear();pick=true;}
   /** Ask again for what it costs and its hours: something was changed, or the person asked. */
   function stale(){detail.clear();}
 
@@ -170,14 +170,8 @@ export function createRack({el,button,request,setupBar}){
     return root;
   }
   function controls(one){
-    const root=el('div',null,'actions'),{server}=one,state=live.get(server.id)?.derived?.status;
-    if(runs(server)&&!server.development){
-      const wake=button(waking.has(server.id)?'Waking up…':'Wake',()=>start(one));
-      wake.disabled=waking.has(server.id)||state!=='sleeping';
-      wake.title=state==='serving'?'It is already awake.':'';
-      wake.setAttribute('aria-label',wake.textContent+' '+server.displayName);
-      root.append(wake);
-    }
+    // NO WAKE BUTTON (Owen, 2026-12-31: "too much potential for abuse"). Opening a server in an app wakes it.
+    const root=el('div',null,'actions');
     root.append(...one.actions);
     return root;
   }
@@ -188,8 +182,8 @@ export function createRack({el,button,request,setupBar}){
     const one=shown(asked);
     const {server,root,toggle,said,drawer,inside}=one,out=open.has(server.id)&&!server.setup;
     const [lamp,words]=condition(server,live.get(server.id));
-    root.dataset.lamp=waking.has(server.id)?'busy':lamp;
-    said.textContent=waking.get(server.id)||words;
+    root.dataset.lamp=lamp;
+    said.textContent=words;
     toggle.disabled=!!server.setup;
     toggle.setAttribute('aria-expanded',String(out));
     root.dataset.out=String(out);drawer.inert=!out;
@@ -239,28 +233,6 @@ export function createRack({el,button,request,setupBar}){
       count();
     }
     timer=setTimeout(round,Math.max(30,asked.length*6)*1000);
-  }
-  async function start(one){
-    const {server}=one,mine=signal,until=Date.now()+300000;
-    if(waking.has(server.id))return;
-    const tell=words=>{waking.set(server.id,words);paint(one);count();};
-    let failed='';
-    tell('Waking up, usually under a minute');
-    try{
-      for(;;){
-        const {state}=await request(path(server,'wake','/v2/instances/'),mine,{});
-        if(state==='ready')break;
-        if(Date.now()>until){failed='It is taking longer than usual. Look again in a few minutes.';break;}
-        await new Promise(done=>setTimeout(done,4000));
-        if(mine.aborted)break;
-      }
-    }catch(error){failed=error.status===409?'It can’t be started from here right now.':'It could not be woken. Try again.';}
-    waking.delete(server.id);
-    if(mine.aborted)return;
-    await look(one);
-    if(mine.aborted)return;
-    paint(one);count();
-    if(failed)shown(one).said.textContent=failed;
   }
 
   /** The rack for these servers. `actions` gives one server's own buttons. */
