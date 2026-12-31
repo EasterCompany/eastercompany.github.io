@@ -1,6 +1,6 @@
-/** THE SHOP: plans as advert cards standing on store shelves (Owen, 2026-12-30). Taking a card carries it to the
-    counter, where the server is named and paid for. The service owns names, prices and sizes; this file owns only
-    the adverts. A plan with no advert here still gets a card, from what the service says about it. */
+/** THE SHOP: plans as products in a web store, each with its own advert for a picture (Owen, 2026-12-31). Buying one
+    carries it to the checkout, where the server is named and paid for. The service owns names, prices and sizes; this
+    file owns only the adverts. A plan with no advert here still gets a card, from what the service says about it. */
 
 // Flat scenes, 320 by 150, drawn on each card's own colour.
 const ART={
@@ -32,13 +32,16 @@ export function createShop({el,button,price}){
   }
   /** The front sells it. */
   function front(plan){
-    const [who,headline,text]=said(plan),face=el('div',null,'side front'),art=el('div',null,'art');
+    const [who,headline,text]=said(plan),face=el('div',null,'side front'),poster=el('div',null,'poster'),art=el('div',null,'art');
     art.setAttribute('aria-hidden','true');
     art.innerHTML='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMax meet">'+(ART[plan.key]||'')+'</svg>';
-    const words=el('div',null,'words'),facts=el('ul',null,'facts');
-    words.append(el('p',who,'who'),el('h2',headline),el('p',text));
+    const ad=el('div',null,'ad'),info=el('div',null,'info'),head=el('div',null,'head'),cost=el('p',null,'cost'),facts=el('ul',null,'facts');
+    ad.append(el('p',who,'who'),el('p',headline,'headline'));poster.append(ad,art);
+    cost.append(el('strong',price(plan)),' a month');
+    head.append(el('h2',plan.name),cost);
     for(const line of sizes(plan))facts.append(el('li',line));
-    face.append(art,words,facts);
+    info.append(head,el('p',text),facts);
+    face.append(poster,info);
     return face;
   }
   /** The back says what is really in it, as a food label does. The service owns every word and number. */
@@ -55,7 +58,7 @@ export function createShop({el,button,price}){
     face.append(label);
     return face;
   }
-  /** One card. A mouse over it turns it; a press on it, or its button, turns it and leaves it turned. */
+  /** One card. In the store a mouse over it turns it; a press on it, or its button, turns it and leaves it turned. */
   function fill(plan,take){
     const slot=el('div',null,'stand'),card=el('div',null,'card'),faces=[front(plan)];
     slot.dataset.plan=card.dataset.plan=plan.key;
@@ -72,26 +75,35 @@ export function createShop({el,button,price}){
       const actions=el('div',null,'card-actions');
       if(faces.length>1)actions.append(button(index?'Turn over':'What’s inside',event=>{event.stopPropagation();turn(!index,true);},'turn'));
       if(take){
-        const go=button('Take to checkout',event=>{event.stopPropagation();take(plan,slot);},'take');
-        go.setAttribute('aria-label','Take to checkout: '+plan.name+', '+price(plan)+' a month');actions.append(go);
+        const go=button('Buy now',event=>{event.stopPropagation();take(plan,slot);},'take');
+        go.setAttribute('aria-label','Buy now: '+plan.name+', '+price(plan)+' a month');actions.append(go);
       }
       face.append(actions);card.append(face);
     });
     if(faces.length>1){
       faces[1].inert=true;
-      // A short wait, so a mouse only passing over the shelves does not set them all turning.
-      slot.onpointerenter=event=>{if(event.pointerType==='mouse')timer=setTimeout(()=>turn(true),160);};
-      slot.onpointerleave=event=>{if(event.pointerType==='mouse'){clearTimeout(timer);if(!slot.contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))turn(false);}};
+      if(take){
+        // A short wait, so a mouse only passing over the page does not set them all turning.
+        slot.onpointerenter=event=>{if(event.pointerType==='mouse')timer=setTimeout(()=>turn(true),160);};
+        slot.onpointerleave=event=>{if(event.pointerType==='mouse'){clearTimeout(timer);if(!slot.contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))turn(false);}};
+      }
       card.onclick=()=>turn(!turned);
     }
     slot.append(card);
     return slot;
   }
 
-  /** The three things every plan has in common, and how to choose. */
+  /** What this page is for. */
+  function head(){
+    const root=el('header',null,'shop-head');
+    root.append(el('h1','Buy Your E-Server'),el('p','Which E-Server suits your needs?','subtitle'),
+      el('p','Every server comes with the same apps and the same agents. What you do with yours, and how smooth you want it to feel, is simply a personal choice.'));
+    return root;
+  }
+  /** The three things every plan has in common, under the plans. */
   function promises(usage=[]){
     const cap=key=>usage.find(one=>one.key===key)?.capCents,money=cents=>'$'+cents/100;
-    const root=el('header',null,'shop-head'),list=el('ul',null,'promises');
+    const root=el('footer',null,'shop-foot'),list=el('ul',null,'promises');
     for(const [title,text] of [
       ['No AI quotas','No hourly, daily or weekly limits. Every plan includes some AI use for free.'],
       ['No media storage limit','Keep every photo, film and song you have.'],
@@ -99,20 +111,15 @@ export function createShop({el,button,price}){
       const item=el('li');item.append(el('strong',title),el('span',text));list.append(item);
     }
     const ai=cap('paidAi'),storage=cap('paidStorage');
-    root.append(el('h1','Buy Your E-Server'),el('p','Which E-Server suits your needs?','subtitle'),
-      el('p','Every server comes with the same apps and the same agents. What you do with yours, and how smooth you want it to feel, is simply a personal choice.'),list,
+    root.append(list,
       el('p','AI beyond the free amount, and media storage, are charged by use'+(ai&&storage?
         ', up to monthly limits you control. They start at '+money(ai)+' for AI and '+money(storage)+' for storage, and you can raise or remove them.':', up to monthly limits you control.'),'small-print'));
     return root;
   }
 
-  function shelves(plans,take){
-    const root=el('ul',null,'shelves');
-    for(const plan of plans){
-      const place=el('li'),ledge=el('div',null,'ledge'),ticket=el('p',null,'ticket');
-      ticket.append(el('b',plan.name),el('strong',price(plan)),el('span','a month'));
-      ledge.append(ticket);place.append(fill(plan,take),ledge);root.append(place);
-    }
+  function products(plans,take){
+    const root=el('ul',null,'products');
+    for(const plan of plans){const item=el('li');item.append(fill(plan,take));root.append(item);}
     return root;
   }
 
@@ -122,5 +129,5 @@ export function createShop({el,button,price}){
     if(card)card.style.viewTransitionName='taken-card';
     document.startViewTransition(change).finished.finally(()=>{if(card)card.style.viewTransitionName='';});
   }
-  return {promises,shelves,carry,card:plan=>fill(plan)};
+  return {head,promises,products,carry,card:plan=>fill(plan)};
 }

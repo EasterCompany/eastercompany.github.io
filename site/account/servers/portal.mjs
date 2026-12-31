@@ -369,10 +369,10 @@ export function createPortal(root){
     if(data.mode==='test')order.prepend(el('p','Test checkout · No live payment'));
     form.append(taken,order);
     const front=el('div',null,'shop');
-    const aisle=el('div');aisle.append(shop.promises(data.usage),shop.shelves(data.plans,(one,card)=>{
+    const aisle=el('div');aisle.append(shop.head(),shop.products(data.plans,(one,card)=>{
       history.pushState({plan:one.key},'');shop.carry(()=>show(one),card);
-    }));
-    /** The shelves, or the counter with one card on it. The form is one form, so a changed mind keeps what was typed. */
+    }),shop.promises(data.usage));
+    /** The products, or the checkout with one of them. The form is one form, so a changed mind keeps what was typed. */
     function show(one){
       const from=plan.value;
       plan.value=one?.key||'';error.textContent='';
@@ -385,7 +385,7 @@ export function createPortal(root){
       heading.textContent='Checkout: '+one.name;
       total.replaceChildren(price(one)+' a month',el('small','before tax and extra usage'));
       usage.draw(one.key);
-      taken.replaceChildren(shop.card(one),button('Put it back',()=>{if(!busy)history.back();},'put-back'));
+      taken.replaceChildren(shop.card(one),button('Choose another',()=>{if(!busy)history.back();},'put-back'));
       front.replaceChildren(form);
       scrollTo(0,0);heading.focus({preventScroll:true});
     }
