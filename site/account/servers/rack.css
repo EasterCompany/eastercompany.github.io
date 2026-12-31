@@ -105,3 +105,13 @@ html[data-easter-theme=light] #server-account .slot span{color:var(--ec-accent-h
  @keyframes lamp{to{opacity:.35}}
 }
 @media(prefers-reduced-motion:reduce){#server-account :is(.drawer,.handle){transition:none}}
+/* asking for a server's timezone */
+#server-account .zone p{margin:12px 0 18px}
+#server-account .zone form{display:block}
+#server-account .zone label{display:block;font-weight:600}
+#server-account .zone select{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 12px;font:inherit;font-weight:400;color:var(--ec-ink);background:var(--ec-panel-soft);border:1px solid var(--ec-line-strong);border-radius:9px}
+#server-account .zone form p{margin:10px 0 0;color:var(--ec-muted)}
+#server-account .zone .problem{color:var(--ec-ink);font-weight:600}
+#server-account .zone .problem:empty{display:none}
+#server-account .zone .actions{justify-content:flex-end;margin-top:22px}
+@media(max-width:740px){#server-account .zone .actions button{flex:1;width:auto}}

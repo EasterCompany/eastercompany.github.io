@@ -66,7 +66,7 @@ export function createPortal(root){
   // `identity` is the account shown, or who else is looking: 'out' (signed out) or 'setup' (half signed up).
   let identity=null,active=null,busy=false,watching=0,signIn=()=>{},expired=false;
   const visitor=()=>identity==='out'||identity==='setup';
-  const rack=createRack({el,button,setupBar,request:(path,signal,body)=>client.portalRequest(path,signal,body)});
+  const rack=createRack({el,button,setupBar,request:(...asked)=>client.portalRequest(...asked)});
   const shop=createShop({el,button,price});
   function reset(){
     active?.abort();

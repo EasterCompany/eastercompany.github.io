@@ -49,12 +49,12 @@ export function notice(server){
 
 export function createRack({el,button,request,setupBar}){
   const open=new Set(),live=new Map(),detail=new Map();
-  let units=[],timer=0,rounds=0,signal=null,pick=true,summary=null;
+  let units=[],timer=0,rounds=0,signal=null,pick=true,summary=null,asking=null;
   const runs=server=>!server.setup&&!over(server);
   const manages=server=>!server.setup&&!server.development&&(server.role==='owner'||server.rank==='admin');
   const path=(server,what,root='/v2/accounts/instances/')=>root+encodeURIComponent(server.id)+'/'+what;
 
-  function clear(){clearTimeout(timer);units=[];open.clear();live.clear();detail.clear();pick=true;}
+  function clear(){clearTimeout(timer);asking?.close();units=[];open.clear();live.clear();detail.clear();pick=true;}
   /** Ask again for what it costs and its hours: something was changed, or the person asked. */
   function stale(){detail.clear();}
 
@@ -107,6 +107,10 @@ export function createRack({el,button,request,setupBar}){
     if(warn)root.append(el('p',warn,'warn'));
     drawer.append(inside);root.append(drawer);
     const one={server,root,toggle,said,drawer,inside,actions};
+    if(manages(server)){
+      one.zone=button('Change Timezone',()=>changeZone(one));
+      one.zone.setAttribute('aria-label','Change Timezone for '+server.displayName);
+    }
     return one;
   }
   function slide(one,out){
@@ -152,7 +156,7 @@ export function createRack({el,button,request,setupBar}){
     return facts('Hours and software',[
       ['Sleeps',schedule.alwaysOn?'Never, Always on is on':hours(schedule.sleep||[])],
       ['Kept awake',work&&!schedule.alwaysOn?hours(Array.from({length:work.hours},(_,at)=>(work.start+at)%24))+', '+work.days.map(at=>DAYS[at]).join(' '):null],
-      ['Time zone',zone],
+      ['Timezone',zone],
       ['e-server',schedule.version||version],
       ['Update',schedule.updating?'Installing '+schedule.update:schedule.update?schedule.update+' is ready':'Up to date'],
       ['Updates itself',schedule.autoUpdate?'Yes':'No'],
@@ -192,7 +196,53 @@ export function createRack({el,button,request,setupBar}){
     // NO WAKE BUTTON (Owen, 2026-12-31: "too much potential for abuse"). Opening a server in an app wakes it.
     const root=el('div',null,'actions');
     root.append(...one.actions);
+    if(one.zone){
+      const {schedule}=detail.get(one.server.id)||{};
+      one.zone.disabled=!schedule||schedule.alwaysOn;
+      one.zone.title=schedule?.alwaysOn?'Always on is on. Turn it off in the server’s settings to change this.':'';
+      root.append(one.zone);
+    }
     return root;
+  }
+
+  /** The time zone its sleep and work hours are kept in. The hours themselves stay as they read. */
+  function changeZone(one){
+    const {server}=one,mine=signal,held=detail.get(server.id),was=held.schedule.zone;
+    const box=el('dialog',null,'zone'),title=el('h2','Change Timezone'),form=el('form'),label=el('label','Timezone'),choice=el('select');
+    const clock=el('p'),problem=el('p',null,'problem'),row=el('div',null,'actions'),save=el('button','Save','primary'),cancel=button('Cancel',()=>box.close());
+    title.id='zone-title';box.setAttribute('aria-labelledby',title.id);problem.setAttribute('role','alert');
+    const here=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',names=new Set([...(Intl.supportedValuesOf?.('timeZone')||[]),'UTC',here,was]);
+    const group=(words,list)=>{const root=el('optgroup');root.label=words;root.append(...list.map(name=>new Option(name.replaceAll('_',' '),name)));return root;};
+    names.delete(here);
+    choice.append(group('This device',[here]),group('All timezones',[...names].sort()));
+    choice.value=was;
+    const draw=()=>{
+      let time='';try{time=new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',timeZone:choice.value});}catch{/* A zone this browser does not know. */}
+      clock.textContent=time?'It is '+time+' there now.':'';
+      save.disabled=choice.value===was;
+    };
+    choice.onchange=()=>{problem.textContent='';draw();};draw();
+    label.append(choice);row.append(cancel,save);form.append(label,clock,problem,row);
+    box.append(title,el('p','“'+server.displayName+'” keeps its sleep and work hours in this timezone. The hours stay the same, at the new local time.'),form);
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      const zone=choice.value;
+      choice.disabled=save.disabled=true;save.textContent='Saving…';problem.textContent='';
+      try{
+        const saved=await request(path(server,'schedule'),mine,{zone},'PUT');
+        if(mine.aborted)return;
+        (detail.get(server.id)||held).schedule=saved;paint(one);box.close();
+      }catch(failure){
+        if(mine.aborted)return;
+        choice.disabled=false;save.textContent='Save';draw();
+        problem.textContent={401:'Your session expired. Sign in again.',403:'Only the owner and admins of this e-server can change this.',
+          422:'This could not be saved. If Always on was just turned on, turn it off first.',429:'Too many tries. Wait a few minutes, then try again.'}[failure.status]
+          ||'Could not be saved. Try again.';
+      }
+    };
+    box.onclose=()=>{box.remove();asking=null;shown(one).zone?.focus();};
+    asking=box;
+    document.getElementById('server-account').append(box);box.showModal();choice.focus();
   }
 
   // The list is drawn again while a new server is set up, so an answer goes to the unit shown now.
