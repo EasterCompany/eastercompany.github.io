@@ -140,7 +140,9 @@ export function createPortal(root){
       else link.removeAttribute('aria-current');
     }
     notice.textContent=message||({'#checkout-return':'Thank you. Your payment was made.',
-      '#checkout-cancelled':'Checkout was closed. Nothing was created or charged.'}[location.hash]||'');
+      '#checkout-cancelled':'Checkout was closed. Nothing was created or charged.',
+      '#card-saved':'Your card is saved and now pays for this e-server. If a payment was owed, it is being tried again.',
+      '#card-unchanged':'Your card was not changed.'}[location.hash]||'');
     if(visitor()&&!buy){
       const shop=el('a','See the plans','door');shop.href='#buy';
       state.textContent=identity==='setup'?'Finish setting up your account to see your e-servers.':'Sign in to see your e-servers.';
