@@ -83,10 +83,13 @@ export function createPortal(root){
   }
   let leave=async()=>{};
   function mount(seam,openSignIn=()=>{}){
+    // On its way to a sign-in or payment page this page does nothing more: a late answer must not touch the order.
+    let left=false;
     signIn=openSignIn;leave=()=>seam.signOut();
     async function connect(){
       await seam.ready;
       seam.subscribe(({account})=>{
+        if(left)return;
         if(!account)client.forget();
         if(!account||account.passwordRequired){
           const who=account?'setup':'out';
@@ -113,7 +116,7 @@ export function createPortal(root){
     connect();
     window.addEventListener('hashchange',()=>{if(identity&&!busy)render();});
     window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
-    window.addEventListener('pagehide',reset);
+    window.addEventListener('pagehide',()=>{left=true;reset();});
   }
 
   async function render(message=''){
