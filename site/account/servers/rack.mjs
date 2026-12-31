@@ -49,13 +49,13 @@ export function notice(server){
 }
 
 export function createRack({el,button,request,setupBar}){
-  const open=new Set(),live=new Map(),detail=new Map();
+  const open=new Set(),live=new Map(),detail=new Map(),hints=new Map();
   let units=[],timer=0,rounds=0,signal=null,pick=true,summary=null,asking=null;
   const runs=server=>!server.setup&&!over(server);
   const manages=server=>!server.setup&&!server.development&&(server.role==='owner'||server.rank==='admin');
   const path=(server,what,root='/v2/accounts/instances/')=>root+encodeURIComponent(server.id)+'/'+what;
 
-  function clear(){clearTimeout(timer);asking?.close();units=[];open.clear();live.clear();detail.clear();pick=true;}
+  function clear(){clearTimeout(timer);asking?.close();units=[];open.clear();live.clear();detail.clear();hints.clear();pick=true;}
   /** Ask again for what it costs and its hours: something was changed, or the person asked. */
   function stale(){detail.clear();}
 
@@ -108,6 +108,12 @@ export function createRack({el,button,request,setupBar}){
     if(warn)root.append(el('p',warn,'warn'));
     drawer.append(inside);root.append(drawer);
     const one={server,root,toggle,said,drawer,inside,actions};
+    one.app=button('Open in App',()=>openApp(one),'primary');one.web=button('Open in Browser',()=>{});
+    // Kept when the list is drawn again, which happens every few seconds while a new server is set up.
+    one.hint=hints.get(server.id)||el('p',null,'hint');hints.set(server.id,one.hint);
+    one.app.setAttribute('aria-label','Open '+server.displayName+' in the app');one.web.setAttribute('aria-label','Open '+server.displayName+' in the browser');
+    one.app.disabled=!server.origin||over(server);one.web.disabled=true;one.web.title='Not available yet';
+    one.hint.setAttribute('role','status');
     if(manages(server)){
       one.zone=button('Change Timezone',()=>changeZone(one));
       one.zone.setAttribute('aria-label','Change Timezone for '+server.displayName);
@@ -196,14 +202,32 @@ export function createRack({el,button,request,setupBar}){
   function controls(one){
     // NO WAKE BUTTON (Owen, 2026-12-31: "too much potential for abuse"). Opening a server in an app wakes it.
     const root=el('div',null,'actions');
-    root.append(...one.actions);
+    root.append(one.app,one.web,...one.actions);
     if(one.zone){
       const {schedule}=detail.get(one.server.id)||{};
       one.zone.disabled=!schedule||schedule.alwaysOn;
       one.zone.title=schedule?.alwaysOn?'Always on is on. Turn it off in the server’s settings to change this.':'';
       root.append(one.zone);
     }
+    root.append(one.hint);
     return root;
+  }
+
+  /** Both apps answer this link and ask before connecting. A page is never told whether an app took it, so when the
+      person is still looking at this one a moment later, it says how to get the app. */
+  function openApp(one){
+    const link='e-server://connect?server='+encodeURIComponent(one.server.origin);
+    let gone=false;const away=()=>{gone=true;};
+    addEventListener('blur',away,{once:true});document.addEventListener('visibilitychange',away,{once:true});
+    one.hint.textContent='Opening the app…';
+    setTimeout(()=>{
+      removeEventListener('blur',away);document.removeEventListener('visibilitychange',away);
+      one.hint.textContent=gone?'':'Nothing opened? Get e-app from Download at the top of this page, sign in, then try again.';
+    },2500);
+    // Firefox on a computer would leave this page for an error when there is no app; in a frame it does not.
+    if(/Firefox/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent)){
+      const frame=el('iframe');frame.hidden=true;frame.src=link;document.body.append(frame);setTimeout(()=>frame.remove(),4000);
+    }else location.href=link;
   }
 
   /** The time zone its sleep and work hours are kept in. The hours themselves stay as they read. */

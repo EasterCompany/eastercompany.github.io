@@ -113,3 +113,7 @@ html[data-easter-theme=light] #server-account .slot span{color:var(--ec-accent-h
 #server-account .zone .problem:empty{display:none}
 #server-account .zone .actions{justify-content:flex-end;margin-top:22px}
 @media(max-width:740px){#server-account .zone .actions button{flex:1;width:auto}}
+#server-account .rack .hint{flex:1 0 100%;margin:0;font-size:14px;color:var(--ec-muted)}
+#server-account .rack .hint:empty{display:none}
+#server-account .rack .actions .primary:not(:disabled){color:var(--ec-panel-soft);background:var(--ec-accent-action);border-color:transparent}
+#server-account .rack .actions .primary:not(:disabled):hover{filter:brightness(1.08)}
