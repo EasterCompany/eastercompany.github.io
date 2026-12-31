@@ -154,7 +154,7 @@ with an explicit `estimated_target` render that block.
 ## Post link previews
 
 Direct post URLs carry article-specific Open Graph and large-image card metadata
-in their initial HTML, plus Article JSON-LD. `/posts/` has separate website metadata.
+in their initial HTML, plus Article JSON-LD. `/posts/` has page-specific website metadata and the shared Company preview.
 Preview PNGs are public, 1200×630 and use the post title, summary and existing
 vector illustration rather than a screenshot of the site navigation. No sign-in
 or JavaScript is needed for a crawler to fetch them.
@@ -226,3 +226,20 @@ One page per kind of customer, for people who search for the thing they need rat
 They are hand-written, share learn.css, and are linked from the homepage hero and footer, not the Learn More
 menu. Claims must be true of the product today (no backups; the iPhone app is coming, not here), and
 no price is typed there: the plans on the homepage are generated.
+
+## Shared page metadata
+
+Run `python3 scripts/render_metadata.py` after editing page titles or descriptions,
+and before validation. It normalizes metadata on all 23 visitor pages (including
+account, redirect, payment-return and 404 pages), with the supplied fingerprinted
+1200×630 JPEG first and 1200×1200 JPEG as an Open Graph alternative. Twitter
+large-image cards use the wide image. Titles and descriptions remain specific to
+each page; agent summaries and functional-page descriptions live in the renderer.
+Existing noindex rules and redirect destinations are preserved. Embedded artwork
+under `site/assets/` is not a visitor page and remains owned by its source project.
+
+Individual post articles keep their own generated previews and Article data. The
+Posts gallery uses the shared preview through the same normalizer inside
+`render_posts.py`, so regenerating posts preserves this policy. The preview manifest
+now contains only articles. Site validation checks renderer drift, required fields,
+image order and dimensions, canonical/social URL agreement and indexing policy.

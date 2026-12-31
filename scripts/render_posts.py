@@ -7,6 +7,7 @@ import html
 import json
 import hashlib
 from render_headers import render as render_header
+from render_metadata import normalize
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -132,9 +133,8 @@ def render_pages():
                              '/posts/', 'From Easter Company',
                              json.dumps(posts, sort_keys=True, ensure_ascii=False),
                              'AI for Everyone · Software for Everything')
-    previews.append(preview)
-    pages[ROOT / 'site/posts/index.html'] = page(template, header, 'Posts',
-        preview['description'], '/posts/', main, preview, kind='website')
+    pages[ROOT / 'site/posts/index.html'] = normalize(page(template, header, 'Posts',
+        preview['description'], '/posts/', main, preview, kind='website'), '/posts/')
     pages[ROOT / 'site/posts/previews/manifest.json'] = json.dumps(previews, indent=2) + '\n'
     return pages
 

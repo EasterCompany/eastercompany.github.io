@@ -174,3 +174,34 @@ subprocess.run([sys.executable, str(Path(__file__).with_name('render_home.py')),
 assert 'id="member-hero"' in home and 'id="hero"' in home
 assert home.count('class="discovery-slide"') == len(learn_links) + len(posts)
 print('Validated member discovery inventory and homepage content generation.')
+
+subprocess.run([sys.executable, str(Path(__file__).with_name("render_metadata.py")), "--check"], check=True)
+
+# Every visitor page has complete, unambiguous social metadata. Articles retain
+# their dedicated previews; embedded artwork is owned by its source project.
+from render_metadata import ORIGIN, WIDE, SQUARE, route_for
+shared_pages = 0
+for path in sorted(Path('site').rglob('*.html')):
+    route = route_for(path.resolve())
+    if '/assets/' in route or (route.startswith('/posts/') and route != '/posts/'):
+        continue
+    source = path.read_text()
+    document = Page(); document.feed(source)
+    for key in ('description', 'robots', 'og:title', 'og:description', 'og:url',
+                'og:type', 'og:site_name', 'twitter:card', 'twitter:title',
+                'twitter:description', 'twitter:image', 'twitter:image:alt'):
+        assert len(document.meta.get(key, [])) == 1 and document.meta[key][0].strip(), (route, key)
+    assert document.meta['og:image'] == [ORIGIN + WIDE, ORIGIN + SQUARE], route
+    assert document.meta['og:image:width'] == ['1200', '1200'], route
+    assert document.meta['og:image:height'] == ['630', '1200'], route
+    assert document.meta['og:image:type'] == ['image/jpeg', 'image/jpeg'], route
+    assert document.meta['twitter:image'] == [ORIGIN + WIDE], route
+    assert document.meta['og:description'] == document.meta['description'] == document.meta['twitter:description'], route
+    canonical = __import__('re').findall(r'<link rel="canonical" href="([^"]+)">', source)
+    assert canonical == document.meta['og:url'] == document.meta['twitter:url'], route
+    if route.startswith(('/account/', '/login/', '/payment-method/')) or route == '/404.html':
+        assert 'noindex' in document.meta['robots'][0], route
+    else:
+        assert document.meta['robots'] == ['index,follow,max-image-preview:large'], route
+    shared_pages += 1
+print(f'Validated complete shared preview metadata across {shared_pages} visitor pages.')
