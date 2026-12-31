@@ -50,7 +50,7 @@ html[data-easter-theme=light] #server-account{--rail:#c3ccda;--rail-edge:#8a96ad
 #server-account h6{margin:16px 0 6px;font-size:14px}
 #server-account dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0;font-size:14px;line-height:1.45}
 #server-account dt{color:var(--ec-muted)}
-#server-account :is(dt,dd){font:inherit}
+#server-account .readings :is(dt,dd){font-size:14px;line-height:1.45}
 #server-account dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #server-account .bills{list-style:none;margin:0;padding:0;font-size:14px}
 #server-account .bills li{padding:3px 0}
