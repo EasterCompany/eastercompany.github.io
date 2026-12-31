@@ -5,6 +5,7 @@ html[data-easter-theme=light] #server-account{--wood:#d5ad7a;--wood-lit:#e9cba0;
 #server-account .shop-head{margin:0 0 34px}
 #server-account .shop-head h1{font-size:clamp(36px,5vw,56px)}
 #server-account .shop-head>p{max-width:66ch;margin-top:12px}
+#server-account .shop-head .subtitle{margin-top:6px;font:400 clamp(20px,2.4vw,26px)/1.35 var(--ec-font-display);color:var(--ec-ink)}
 #server-account .promises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 32px;list-style:none;margin:28px 0 18px;padding:0}
 #server-account .promises li{border-top:3px solid var(--ec-accent);padding-top:12px}
 #server-account .promises strong{display:block;font:400 23px/1.25 var(--ec-font-display)}

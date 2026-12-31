@@ -54,7 +54,7 @@ export function createShop({el,button,price}){
       const item=el('li');item.append(el('strong',title),el('span',text));list.append(item);
     }
     const ai=cap('paidAi'),storage=cap('paidStorage');
-    root.append(el('h1','Take one off the shelf'),
+    root.append(el('h1','Buy Your E-Server'),el('p','Which E-Server suits your needs?','subtitle'),
       el('p','Every server comes with the same apps and the same agents. What you do with yours, and how smooth you want it to feel, is simply a personal choice.'),list,
       el('p','AI beyond the free amount, and media storage, are charged by use'+(ai&&storage?
         ', up to monthly limits you control. They start at '+money(ai)+' for AI and '+money(storage)+' for storage, and you can raise or remove them.':', up to monthly limits you control.'),'small-print'));
