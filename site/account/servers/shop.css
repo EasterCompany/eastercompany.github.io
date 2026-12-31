@@ -1,6 +1,13 @@
 /* The shop: a plain web store. The adverts are the product pictures and the only loud thing on the page. */
 #server-account:has(.shop){max-width:1180px;padding-top:44px}
 #server-account .shop-head{margin:0 0 30px}
+#server-account .shop-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
+#server-account .region{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ec-ink)}
+#server-account .region>span{position:relative;display:block}
+#server-account .region .flag{position:absolute;left:12px;top:50%;width:27px;height:18px;margin-top:-9px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px #0003;pointer-events:none}
+#server-account .region svg{display:block;width:100%;height:100%}
+#server-account .region select{min-height:44px;min-width:124px;padding:9px 12px 9px 49px;font:inherit;font-weight:500;color:var(--ec-ink);background:var(--ec-panel);border:1px solid var(--ec-line-strong);border-radius:9px}
+#server-account .region select:disabled{color:var(--ec-disabled-ink);background:var(--ec-disabled-bg);opacity:1;cursor:not-allowed}
 #server-account .shop-head h1{font-size:clamp(36px,5vw,56px)}
 #server-account .shop-head>p{max-width:66ch;margin-top:12px}
 #server-account .shop-head .subtitle{margin-top:6px;font:400 clamp(20px,2.4vw,26px)/1.35 var(--ec-font-display);color:var(--ec-ink)}
