@@ -300,6 +300,42 @@ export function createPortal(root){
     dialog.showModal();
   }
 
+  /** EXTRA USAGE, CHOSEN BEFORE PAYING. The service sends the words, the prices and the defaults
+      (e-cloud api/purchase_usage.py) and saves the choice on the new server. */
+  function usageOptions(options=[]){
+    const root=el('details',null,'usage'),said=el('small'),head=el('summary','Advanced options ');
+    head.append(said);root.append(head);root.hidden=!options.length;
+    let plan='';
+    const rows=options.map(option=>{
+      const row=el('section'),toggle=el('label',null,'usage-head'),on=el('input'),limit=el('label','Most to spend each month, in dollars','usage-cap'),cap=el('input'),hint=el('small');
+      on.type='checkbox';on.checked=option.enabled===true;
+      cap.type='number';cap.min='0';cap.max='10000';cap.step='0.01';cap.inputMode='decimal';cap.value=((option.capCents||0)/100).toFixed(2);
+      toggle.append(on,el('strong',option.name));limit.append(cap);
+      row.append(toggle,el('p',option.description),limit,hint);root.append(row);
+      on.onchange=cap.oninput=()=>draw();
+      return {option,on,cap,hint};
+    });
+    function draw(chosen=plan){
+      plan=chosen;
+      let cents=0,any=false;const unlimited=[];
+      for(const {option,on,cap,hint} of rows){
+        const included=(option.includedIn||[]).includes(plan);
+        on.disabled=included;cap.disabled=included||!on.checked;cap.required=!cap.disabled;
+        hint.textContent=included?'Your plan always runs at full speed, so this is never charged.':'0 means no limit.';
+        if(cap.disabled)continue;
+        any=true;
+        if(Number(cap.value)>0)cents+=Math.round(Number(cap.value)*100);else unlimited.push(option.name);
+      }
+      said.textContent=!any?'Extra usage is off':unlimited.length?'No spending limit on '+unlimited.join(' and ')
+        :'Extra usage up to $'+(cents/100).toFixed(2)+' a month';
+    }
+    draw();
+    // A box that needs an answer must be on screen for the browser to point at it.
+    root.addEventListener('invalid',()=>{root.open=true;},true);
+    return {root,draw,choice:()=>rows.length?{spending:Object.fromEntries(rows.map(({option,on,cap})=>
+      [option.key,{enabled:on.checked,capCents:cap.checkValidity()?Math.round(Number(cap.value)*100):0}]))}:{}};
+  }
+
   function checkout(data,signal){
     if(!data.configured||!data.plans?.length){
       view.append(el('p','Plans are currently unavailable.'),button('Try again',()=>render()));
@@ -309,8 +345,9 @@ export function createPortal(root){
     const total=el('strong');
     const submit=el('button','Continue to checkout','primary');
     submit.type='submit';
+    const usage=usageOptions(data.usage);
     const choices=planChoices(data.plans,'Choose your e-server plan',null,
-      plan=>{total.textContent=price(plan)+' per month before tax and extra usage';});
+      plan=>{total.textContent=price(plan)+' per month before tax and extra usage';usage.draw(plan.key);});
     function field(title,name,placeholder,maxLength){
       const label=el('label',title),input=el('input');
       input.name=name;input.required=true;input.placeholder=placeholder;input.maxLength=maxLength;
@@ -323,7 +360,7 @@ export function createPortal(root){
     const summary=el('div',null,'summary');
     summary.append(total,submit);
     const error=el('p');error.role='alert';
-    form.append(choices,fields,summary,el('p','Review taxes and confirm your subscription on Stripe. Extra usage is billed separately. '),error);
+    form.append(choices,fields,usage.root,summary,el('p','Review taxes and confirm your subscription on Stripe. '+(data.usageNote||'Extra usage is billed separately.')),error);
     if(data.mode==='test')form.prepend(el('p','Test checkout · No live payment'));
     view.append(form);
     form.onsubmit=async event=>{
@@ -332,7 +369,7 @@ export function createPortal(root){
       const order=Object.fromEntries(new FormData(form));
       busy=true;submit.disabled=true;submit.textContent='Opening checkout…';error.textContent='';
       try{
-        const result=await client.portalRequest(instances,signal,{...order,source:'website'});
+        const result=await client.portalRequest(instances,signal,{...order,...usage.choice(),source:'website'});
         if(signal.aborted)return;
         if(result.instance)sessionStorage.setItem(BOUGHT,JSON.stringify({id:result.instance.id,name:result.instance.displayName,at:Date.now()}));
         openStripe(result.checkout.url);

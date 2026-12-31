@@ -44,3 +44,14 @@ html[data-easter-theme=light] #server-account :is(.danger,[role=alert]){color:#a
 #server-account progress::-webkit-progress-value{background:var(--ec-accent-action);transition:width .6s}
 #server-account progress::-moz-progress-bar{background:var(--ec-accent-action)}
 #server-account .actions{display:flex;flex-wrap:wrap;gap:10px}
+#server-account .usage{margin:0 0 28px;background:var(--ec-panel);border:1px solid var(--ec-line);border-radius:14px}
+#server-account .usage summary{min-height:44px;padding:14px 16px;font-weight:600;cursor:pointer}
+#server-account .usage small{color:var(--ec-muted);font-size:13px;font-weight:400}
+#server-account .usage summary small{margin-left:10px}
+#server-account .usage section{margin:0 16px;padding:18px 0;border-top:1px solid var(--ec-line)}
+#server-account .usage p{font-size:14px;margin:8px 0 12px}
+#server-account .usage-head{display:flex;align-items:center;gap:10px;cursor:pointer}
+#server-account .usage-head input{width:18px;height:18px;margin:0;accent-color:var(--ec-accent-action)}
+#server-account .usage-cap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-size:14px}
+#server-account .usage-cap input{width:130px;padding:9px 12px;background:var(--ec-panel-soft);border:1px solid var(--ec-line-strong);border-radius:9px}
+#server-account .usage-cap:has(:disabled){opacity:.6}
