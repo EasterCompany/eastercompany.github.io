@@ -96,8 +96,9 @@ export function createShop({el,button,price}){
   /** What this page is for. */
   function head(){
     const root=el('header',null,'shop-head');
-    root.append(el('h1','Buy Your E-Server'),el('p','Which E-Server suits your needs?','subtitle'),
-      el('p','Every server comes with the same apps and the same agents. What you do with yours, and how smooth you want it to feel, is simply a personal choice.'));
+    root.append(el('h1','Buy Your E-Server'),el('p','How big is your imagination?','subtitle'),
+      el('p','Every server comes with the same apps and the same agents. What you do with yours is only limited by your imagination and the hardware it runs on. Each server is a personal choice.'),
+      el('p','Try Nano if you’re just curious, or Ultimate if you’re about to build something really big.'));
     return root;
   }
   /** The three things every plan has in common, under the plans. */
