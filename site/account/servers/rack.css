@@ -7,17 +7,11 @@ html[data-easter-theme=light] #server-account{--rail:#c3ccda;--rail-edge:#8a96ad
 #server-account .rack::before,#server-account .rack::after{content:'';position:absolute;top:18px;bottom:18px;width:8px;background:radial-gradient(circle at 4px 4px,var(--hole) 3.2px,transparent 3.8px) 0 0/8px 22px repeat-y}
 #server-account .rack::before{left:calc((var(--ear) - 8px)/2)}
 #server-account .rack::after{right:calc((var(--ear) - 8px)/2)}
-#server-account :is(.rack,.cards)>header{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:6px 6px 18px}
-#server-account :is(.rack,.cards)>header p{margin:2px 0 0}
 #server-account .rack h3{margin:20px 6px 8px;font-size:14px;font-weight:500;color:var(--ec-muted)}
 #server-account .rack button{background:var(--metal);border-color:var(--rail-edge)}
 
-#server-account .rack h1{font-size:26px;letter-spacing:-.02em}
-#server-account .tools{flex:none;display:flex;gap:8px}
-#server-account .tools button{flex:none;display:grid;place-items:center;width:44px;padding:0}
-#server-account .tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
-#server-account .rack{display:flex;flex-direction:column;box-sizing:border-box}
+#server-account .rack{display:flex;flex-direction:column;box-sizing:border-box;min-height:calc(100dvh - 300px)}
 #server-account .rack>*{flex:none}
 #server-account .rack>.bare{flex:1 0 0;margin-top:5px;border-radius:4px;opacity:.55;background:repeating-linear-gradient(var(--inside) 0 76px,transparent 76px 81px)}
 
@@ -68,6 +62,7 @@ html[data-easter-theme=light] #server-account{--rail:#c3ccda;--rail-edge:#8a96ad
 #server-account dt{color:var(--ec-muted)}
 #server-account .readings :is(dt,dd){font-size:14px;line-height:1.45}
 #server-account dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#server-account .address{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #server-account .bills{list-style:none;margin:0;padding:0;font-size:14px}
 #server-account .bills li{padding:3px 0}
 #server-account .bills a{color:var(--ec-accent)}
@@ -75,8 +70,8 @@ html[data-easter-theme=light] #server-account{--rail:#c3ccda;--rail-edge:#8a96ad
 #server-account .inside button:disabled{cursor:default}
 
 /* room for one more */
-html[data-easter-theme=light] #server-account .rack :is(h3,header p){color:var(--ec-ink)}
-#server-account .slot{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;min-height:76px;box-sizing:border-box;padding:14px 20px;border:1px dashed var(--rail-edge);border-radius:4px;color:var(--ec-muted);text-decoration:none}
+html[data-easter-theme=light] #server-account .rack h3{color:var(--ec-ink)}
+#server-account .rack .slot{width:100%;background:none;font:inherit;text-align:start;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;min-height:76px;box-sizing:border-box;padding:14px 20px;border:1px dashed var(--rail-edge);border-radius:4px;color:var(--ec-muted);text-decoration:none}
 html[data-easter-theme=light] #server-account .slot{color:var(--ec-ink)}
 #server-account .slot strong{font-weight:500}
 #server-account .slot span{color:var(--ec-accent);font-weight:600}
@@ -85,7 +80,6 @@ html[data-easter-theme=light] #server-account .slot span{color:var(--ec-accent-h
 
 @media(max-width:740px){
  #server-account{--ear:16px}
- #server-account :is(.rack,.cards)>header{flex-wrap:nowrap}
  #server-account .face{grid-template-columns:auto 14px minmax(0,1fr) 14px;gap:14px 12px;padding:16px 14px}
  #server-account .face:has(.enter){grid-template-columns:auto 14px minmax(0,1fr) 14px}
  #server-account .face>:is(.bays,.strip,.first-start,.enter){grid-column:1/-1}
@@ -100,8 +94,6 @@ html[data-easter-theme=light] #server-account .slot span{color:var(--ec-accent-h
 }
 @media(prefers-reduced-motion:no-preference){
  #server-account [data-lamp=busy] .lamp{animation:lamp 1.4s ease-in-out infinite alternate}
- #server-account .refresh[aria-busy=true] svg{animation:turn .8s linear infinite}
- @keyframes turn{to{transform:rotate(1turn)}}
  @keyframes lamp{to{opacity:.35}}
 }
 @media(prefers-reduced-motion:reduce){#server-account :is(.drawer,.handle){transition:none}}
@@ -117,37 +109,3 @@ html[data-easter-theme=light] #server-account .slot span{color:var(--ec-accent-h
 #server-account .rack .hint:empty{display:none}
 #server-account .rack .actions .primary:not(:disabled){color:var(--ec-panel-soft);background:var(--ec-accent-action);border-color:transparent}
 #server-account .rack .actions .primary:not(:disabled):hover{filter:brightness(1.08)}
-
-/* the same servers as the app's own cards (e-app desktop/connections.css) */
-#server-account:has(.cards){max-width:none;padding:clamp(26px,4vw,48px) 0 64px}
-#server-account .cards>header{padding:0 0 24px;margin-bottom:24px;border-bottom:1px solid var(--ec-line)}
-#server-account .cards h1{font-size:clamp(32px,5vw,56px);line-height:1.08}
-#server-account .server-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px;list-style:none;margin:0;padding:0}
-#server-account .server{display:flex;flex-direction:column;min-width:0;border:1px solid var(--ec-line);border-radius:16px;background:var(--ec-panel)}
-#server-account .server:focus-within{border-color:var(--ec-accent-action)}
-#server-account .server-info{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:20px}
-#server-account .server p{margin:0}
-#server-account .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%}
-#server-account .top .marks{flex:none;gap:10px;height:24px}
-#server-account .top .rank{margin:-6px -16px -6px -8px}
-#server-account .server h2{font:650 19px/1.25 var(--ec-font-body)}
-#server-account .server .quiet{font-size:13px}
-#server-account .server .quiet[data-going]{color:#ffaaa0;font-weight:600}
-html[data-easter-theme=light] #server-account .server .quiet[data-going]{color:#a12524}
-#server-account .server .owner{margin:4px 0;font-size:14px;color:var(--ec-ink)}
-#server-account .server-badges{display:flex;flex-wrap:wrap;gap:6px}
-#server-account .server-badges span{padding:2px 8px;margin-top:3px;border:1px solid var(--ec-line-strong);border-radius:99px;font-size:11px;font-weight:600}
-#server-account .server-badges .tier{color:var(--ec-accent-action);background:var(--ec-accent-wash)}
-#server-account .server-badges [data-internal]{color:#f5eaff;background:#432f71;border-color:#8665bd}
-#server-account .server .first-start{width:100%;font-size:13px}
-#server-account .server-actions{display:flex;flex-wrap:wrap;padding:2px 10px;border-top:1px solid var(--ec-line)}
-#server-account .server-actions button{width:auto;min-height:42px;padding:6px 10px;border:0;border-radius:8px;font-size:13px;color:var(--ec-muted)}
-#server-account .server-actions button:hover{color:var(--ec-ink);background:var(--ec-panel-soft)}
-#server-account .server-actions .danger:hover{color:#ffaaa0}
-html[data-easter-theme=light] #server-account .server-actions .danger:hover{color:#a12524}
-#server-account .server .connect{margin:10px 20px 20px;border:1px solid var(--ec-accent-action);border-radius:10px;background:var(--ec-accent-wash);color:var(--ec-accent-action);font-weight:650}
-#server-account .server-info+.connect{margin-top:0}
-#server-account .server .connect:hover:not(:disabled){background:var(--ec-panel-soft)}
-#server-account .server .connect:disabled{cursor:default;opacity:1;color:var(--ec-muted);border-color:var(--ec-line);background:transparent}
-#server-account .server .hint{margin:-10px 20px 20px;font-size:13px}
-#server-account .server .hint:empty{display:none}

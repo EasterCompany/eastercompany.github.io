@@ -2,7 +2,8 @@ import {AccountClient} from 'https://launcher.easter.company/account-client.mjs'
 import {createZonePicker} from './zones.mjs';
 import {createCoupon} from './coupon.mjs';
 import {rememberReturnTarget,forgetTarget} from 'https://launcher.easter.company/auth-return.mjs';
-import {createRack} from './rack.mjs';
+import {createRack,over} from './rack.mjs';
+import {cardActions,deletionWords} from './card.mjs';
 import {createShop} from './shop.mjs';
 
 const instances='/v2/accounts/instances';
@@ -196,24 +197,21 @@ export function createPortal(root){
   }
 
   function list(all,signal){
-    const servers=withBought(all).filter(server=>['owner','member'].includes(server.role));
+    const servers=withBought(all).filter(server=>['owner','member','pending'].includes(server.role));
     if(servers.some(server=>server.setup&&server.setup.stage!=='failed')){
       clearTimeout(watching);watching=setTimeout(()=>{if(!signal.aborted&&!busy)watch();},4000);
     }
     view.append(rack.show(servers,signal,server=>controls(server,signal),refresh));
   }
-  /** What its owner can do to one server from here. */
+  /** What this person can do to one server from here: the same buttons as in the apps (card.mjs). */
   function controls(server,signal){
-    if(server.role!=='owner'||server.setup||server.development)return [];
-    const actions=[],billing=server.billing,scheduled=server.deletion?.scheduledFor;
-    if(scheduled)actions.push(button('Undo deletion',()=>undo(server,signal)));
-    else actions.push(button('Change plan',()=>changePlan(server,signal)));
-    // Off because its plan ended: there is no subscription left for a card to pay.
-    if(!scheduled||billing?.status!=='none')actions.push(button('Payment method',()=>paymentMethod(server,signal)));
-    if(server.pinConfigured===false&&!scheduled&&!billing?.cancelAtPeriodEnd)
-      actions.push(button('Cancel and delete',()=>confirmDelete(server,signal),'danger'));
-    for(const one of actions)one.setAttribute('aria-label',one.textContent+' for '+server.displayName);
-    return actions;
+    const answer=action=>()=>change(server,signal,action==='accept'?'Joining “'+server.displayName+'”…':'Declining…',async()=>{
+      await client.portalRequest(address(server,'invitations'),signal,{inviteId:server.inviteId,action});
+      return (action==='accept'?'Joined “':'Declined the invitation to “')+server.displayName+'”.';
+    });
+    return cardActions({button,server,off:over(server),does:{accept:answer('accept'),decline:answer('decline'),
+      plan:()=>changePlan(server,signal),card:()=>paymentMethod(server,signal),undo:()=>undo(server,signal),
+      delete:()=>confirmDelete(server,signal),leave:()=>confirmLeave(server,signal)}});
   }
 
   // A NEW SERVER'S FIRST START (Owen, 2026-12-29). Paying creates it, and the service says how far it is; this
@@ -230,13 +228,14 @@ export function createPortal(root){
       hint:'Payment approved. Waiting for the bank’s confirmation to reach us.'}}];
   }
   function setupBar(info,server){
-    const {percent,step,steps,hint}=server.setup;
+    const {percent,step,steps,hint}=server.setup,line=el('div',null,'server-meter server-setup');
+    line.append(el('span',step?'Step '+step+' of '+steps:'Not finished','server-meter-label'));
     if(percent!=null){
       const bar=el('progress');bar.max=100;bar.value=percent;bar.setAttribute('aria-label','Setting up '+server.displayName);
-      info.append(el('p','Step '+step+' of '+steps+' · '+percent+'%'),bar);
+      line.append(el('span',Math.round(percent)+'%','server-meter-value'),bar);
     }
-    info.append(el('p',hint));
-    if(percent!=null)info.append(el('p','You can leave. It carries on without you.'));
+    info.append(line,el('p',hint,'server-billing'));
+    if(percent!=null)info.append(el('p','You can leave. It carries on without you.','server-billing'));
   }
 
   function openStripe(address){
@@ -251,7 +250,7 @@ export function createPortal(root){
   const REFUSALS={
     402:'Your payment did not go through, so your plan has not changed. Check your card and try again.',
     403:'Only this e-server’s owner can change its plan and payment.',
-    409:'This e-server has no paid plan that can be changed right now.',
+    409:'This e-server cannot be changed like that right now.',
     422:'That plan is not for sale right now. Nothing was changed.',
     429:'Too many tries. Wait a few minutes, then try again.',
     503:'That could not be done right now. Nothing was changed. Try again.',
@@ -327,29 +326,28 @@ export function createPortal(root){
     return choices;
   }
 
-  function confirmDelete(server,signal){
-    if(busy||signal.aborted)return;
+  /** One question before something that cannot be taken back lightly. */
+  function ask(title,words,stay,go,then){
+    if(busy||active.signal.aborted)return;
     dialog.returnValue='stay';
-    const term=server.billing?.currentPeriodEnd;
-    const timing=term?'Your subscription ends on '+date(term)+'. The server and its files are permanently deleted a day later.':
-      'Without a subscription, the server and its files are deleted immediately. With a subscription, deletion takes place a day after the paid period ends.';
-    dialog.querySelector('p').textContent='“'+server.displayName+'” has no PIN. '+timing;
-    dialog.onclose=async()=>{
-      if(dialog.returnValue!=='delete'||signal.aborted||busy)return;
-      busy=true;
-      view.inert=true;
-      notice.textContent='Checking the PIN and cancelling…';
-      try{
-        const answer=await client.portalRequest(instances+'/'+encodeURIComponent(server.id)+'/cancel-unpinned',signal,{});
-        if(!signal.aborted)await render(answer?'Cancellation scheduled. Check the deletion date below.':'Server deleted.');
-      }catch(error){
-        if(!signal.aborted)await render(error.status===409?'Server status changed. Check the refreshed list.':'We couldn’t confirm cancellation. Check the refreshed list.');
-      }finally{
-        view.inert=false;
-        busy=false;
-      }
-    };
+    dialog.querySelector('h2').textContent=title;dialog.querySelector('p').textContent=words;
+    dialog.querySelector('[value=stay]').textContent=stay;dialog.querySelector('[value=delete]').textContent=go;
+    dialog.onclose=()=>{if(dialog.returnValue==='delete')then();};
     dialog.showModal();
+  }
+  function confirmDelete(server,signal){
+    const now=!!server.deletion?.scheduledFor,one=instances+'/'+encodeURIComponent(server.id);
+    ask('Delete “'+server.displayName+'”?',deletionWords(server),'Keep server',now?'Delete now':'Delete',()=>change(server,signal,'Deleting…',async()=>{
+      const answer=now?await client.portalRequest(one+'/delete-now',signal,{}):await client.portalRequest(one,signal,undefined,'DELETE');
+      const when=!now&&answer?.deletion?.scheduledFor;
+      return when?'Deletion scheduled for “'+server.displayName+'” on '+date(when)+'.':'“'+server.displayName+'” was deleted.';
+    }));
+  }
+  function confirmLeave(server,signal){
+    ask('Leave “'+server.displayName+'”?','Your files on it are deleted for good. Your messages, and anything you added to Media, stay.','Stay','Leave',()=>change(server,signal,'Leaving…',async()=>{
+      await client.portalRequest(instances+'/'+encodeURIComponent(server.id)+'/members/me',signal,undefined,'DELETE');
+      return 'You left “'+server.displayName+'”.';
+    }));
   }
 
   /** EXTRA USAGE, CHOSEN BEFORE PAYING. The service sends the words, the prices and the defaults

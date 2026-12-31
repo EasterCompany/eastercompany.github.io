@@ -67,12 +67,7 @@ html[data-easter-theme=light] #server-account :is(.danger,[role=alert]){color:#a
 #server-account .coupon p{min-height:1.6em;margin:8px 0 0;font-size:14px;color:var(--ec-ink)}
 #server-account .coupon.wrong p{color:#ffaaa0}
 html[data-easter-theme=light] #server-account .coupon.wrong p{color:#a12524}
-/* page: the rack is as wide as the window allows and never shorter than it (its own look is in rack.css, which the apps share) */
-#server-account:has(.rack){max-width:none;padding:20px 0 28px;min-height:0}
-#server-account .rack{min-height:calc(100dvh - 122px)}
-@media(max-width:740px){
- main:has(#server-account .rack){width:calc(100% - 16px)}
- #server-account:has(.rack){padding:8px 0 16px}
- #server-account .rack{min-height:calc(100dvh - 84px)}
-}
+/* page: My Servers is as wide as the window allows */
+#server-account:has(.servers-intro){max-width:none;padding:clamp(26px,4vw,48px) 0 64px;min-height:0}
+@media(max-width:740px){main:has(#server-account .rack){width:calc(100% - 16px)}}
 /* end page */
