@@ -1,3 +1,5 @@
+import {flag,rank} from './badges.mjs';
+
 // THE SERVER RACK. Every server is one unit: its height follows its plan, its lamp its state, its drive
 // bays the storage used and its light strip this week's AI. Pulled out, it shows what it is doing, its
 // hours and software, and what it costs. Nothing here is decoration standing in for a number.
@@ -74,6 +76,16 @@ export function createRack({el,button,request,setupBar}){
     root.append(bar,el('small',total>0?Math.round((used||0)/total*100)+'% of this week’s AI used':'No AI use this week'));
     return root;
   }
+  /** Where it runs, and its plan as a rank. Every server we host is in the USA; the development server is at home. */
+  function marks(server){
+    const root=el('div',null,'marks'),place=el('span',null,'flag'),badge=el('span',null,'rank');
+    place.innerHTML=flag(server.development?'home':'us');
+    place.setAttribute('role','img');place.setAttribute('aria-label',server.development?'Runs at home':'Runs in the USA');
+    badge.innerHTML=rank(server.development?'development':server.plan?.key);
+    badge.setAttribute('aria-hidden','true');
+    root.append(place,badge);
+    return root;
+  }
   function unit(server,actions){
     const [size,count]=SIZES[server.plan?.key]||[1,4],root=el('article',null,'unit'),face=el('div',null,'face');
     const name=el('h4'),toggle=button(server.displayName,()=>slide(one,!open.has(server.id)),'pull');
@@ -84,7 +96,7 @@ export function createRack({el,button,request,setupBar}){
     lamp.setAttribute('aria-hidden','true');
     name.append(toggle);
     plate.append(name,el('p',server.badge||server.plan?.name||'No plan'),said);
-    face.append(lamp,plate);
+    face.append(marks(server),lamp,plate);
     if(server.setup){const bar=el('div',null,'first-start');setupBar(bar,server);face.append(bar);}
     else{
       const handle=el('span',null,'handle');handle.setAttribute('aria-hidden','true');
