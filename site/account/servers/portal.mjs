@@ -1,5 +1,6 @@
 import {AccountClient} from 'https://launcher.easter.company/account-client.mjs';
 import {createRack} from './rack.mjs';
+import {createShop} from './shop.mjs';
 
 const instances='/v2/accounts/instances';
 function el(tag,content,style){
@@ -18,7 +19,7 @@ function date(value){
   return new Date(value).toLocaleDateString(undefined,{dateStyle:'long'});
 }
 function price(plan){
-  return new Intl.NumberFormat('en-GB',{style:'currency',currency:plan.currency}).format(plan.monthlyPence/100);
+  return new Intl.NumberFormat('en-GB',{style:'currency',currency:plan.currency,currencyDisplay:'narrowSymbol'}).format(plan.monthlyPence/100);
 }
 
 // The launcher owns sign-in, session storage and expiry. Use the client it authenticates
@@ -50,6 +51,7 @@ export function createPortal(root){
   const notice=find('#notice'),dialog=find('dialog');
   let identity=null,active=null,busy=false,watching=0;
   const rack=createRack({el,button,setupBar,request:(path,signal,body)=>client.portalRequest(path,signal,body)});
+  const shop=createShop({el,button,price});
   function reset(){
     active?.abort();
     dialog.close();
@@ -345,13 +347,12 @@ export function createPortal(root){
       view.append(el('p','Plans are currently unavailable.'),button('Try again',()=>render()));
       return;
     }
-    const form=el('form'),fields=el('div',null,'fields');
-    const total=el('strong');
-    const submit=el('button','Continue to checkout','primary');
+    const form=el('form',null,'counter'),order=el('div'),taken=el('aside'),fields=el('div',null,'fields');
+    const heading=el('h2'),total=el('strong'),plan=el('input');
+    plan.type='hidden';plan.name='plan';heading.tabIndex=-1;
+    const submit=el('button','Continue to payment','primary');
     submit.type='submit';
     const usage=usageOptions(data.usage);
-    const choices=planChoices(data.plans,'Choose your e-server plan',null,
-      plan=>{total.textContent=price(plan)+' per month before tax and extra usage';usage.draw(plan.key);});
     function field(title,name,placeholder,maxLength){
       const label=el('label',title),input=el('input');
       input.name=name;input.required=true;input.placeholder=placeholder;input.maxLength=maxLength;
@@ -364,16 +365,41 @@ export function createPortal(root){
     const summary=el('div',null,'summary');
     summary.append(total,submit);
     const error=el('p');error.role='alert';
-    form.append(choices,fields,usage.root,summary,el('p','Review taxes and confirm your subscription on Stripe. '+(data.usageNote||'Extra usage is billed separately.')),error);
-    if(data.mode==='test')form.prepend(el('p','Test checkout · No live payment'));
-    view.append(form);
+    order.append(heading,plan,fields,usage.root,summary,el('p','Review taxes and confirm your subscription on Stripe. '+(data.usageNote||'Extra usage is billed separately.')),error);
+    if(data.mode==='test')order.prepend(el('p','Test checkout · No live payment'));
+    form.append(taken,order);
+    const front=el('div',null,'shop');
+    const aisle=el('div');aisle.append(shop.promises(data.usage),shop.shelves(data.plans,(one,card)=>{
+      history.pushState({plan:one.key},'');shop.carry(()=>show(one),card);
+    }));
+    /** The shelves, or the counter with one card on it. The form is one form, so a changed mind keeps what was typed. */
+    function show(one){
+      const from=plan.value;
+      plan.value=one?.key||'';error.textContent='';
+      if(!one){
+        front.replaceChildren(aisle);
+        const card=[...aisle.querySelectorAll('.card')].find(card=>card.dataset.plan===from);
+        if(card){card.focus({preventScroll:true});card.scrollIntoView({block:'center'});}
+        return;
+      }
+      heading.textContent='Checkout: '+one.name;
+      total.replaceChildren(price(one)+' a month',el('small','before tax and extra usage'));
+      usage.draw(one.key);
+      taken.replaceChildren(shop.card(one),button('Put it back',()=>{if(!busy)history.back();},'put-back'));
+      front.replaceChildren(form);
+      scrollTo(0,0);heading.focus({preventScroll:true});
+    }
+    const held=()=>data.plans.find(one=>one.key===history.state?.plan);
+    // The browser's own Back puts the card back too.
+    window.addEventListener('popstate',()=>{if(location.hash==='#buy'&&!busy)shop.carry(()=>show(held()));},{signal});
+    view.append(front);show(held());
     form.onsubmit=async event=>{
       event.preventDefault();
       if(busy||signal.aborted)return;
-      const order=Object.fromEntries(new FormData(form));
+      const wanted=Object.fromEntries(new FormData(form));
       busy=true;submit.disabled=true;submit.textContent='Opening checkout…';error.textContent='';
       try{
-        const result=await client.portalRequest(instances,signal,{...order,...usage.choice(),source:'website'});
+        const result=await client.portalRequest(instances,signal,{...wanted,...usage.choice(),source:'website'});
         if(signal.aborted)return;
         if(result.instance)sessionStorage.setItem(BOUGHT,JSON.stringify({id:result.instance.id,name:result.instance.displayName,at:Date.now()}));
         openStripe(result.checkout.url);
@@ -382,7 +408,7 @@ export function createPortal(root){
         busy=false;
         error.textContent=failure.status===422||failure.status===409?failure.message:
           'Checkout could not be confirmed. Check Servers before trying again.';
-        submit.disabled=false;submit.textContent='Continue to checkout';
+        submit.disabled=false;submit.textContent='Continue to payment';
       }
     };
   }

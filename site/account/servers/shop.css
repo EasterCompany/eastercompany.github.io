@@ -1,0 +1,58 @@
+/* The shop: painted posters on wooden shelves. The shelf edge carries the price, as it does in a store. */
+#server-account{--wood:#6b4a30;--wood-lit:#8a6342;--wood-dark:#3b2718;--wall:#0a1b23;--shade:#00000073}
+html[data-easter-theme=light] #server-account{--wood:#d5ad7a;--wood-lit:#e9cba0;--wood-dark:#a67c4b;--wall:#dfe5ef;--shade:#4a3c2a4d}
+#server-account:has(.shop){max-width:1180px;padding-top:44px}
+#server-account .shop-head{margin:0 0 34px}
+#server-account .shop-head h1{font-size:clamp(36px,5vw,56px)}
+#server-account .shop-head>p{max-width:66ch;margin-top:12px}
+#server-account .promises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 32px;list-style:none;margin:28px 0 18px;padding:0}
+#server-account .promises li{border-top:3px solid var(--ec-accent);padding-top:12px}
+#server-account .promises strong{display:block;font:400 23px/1.25 var(--ec-font-display)}
+#server-account .promises span{color:var(--ec-muted)}
+#server-account .small-print{font-size:13px}
+
+#server-account .shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:0;
+  border:12px solid var(--wood);border-bottom:0;border-radius:8px 8px 0 0;background:var(--wall);box-shadow:0 18px 34px var(--ec-shadow-color)}
+#server-account .shelves>li{display:flex;flex-direction:column;padding-top:26px;background:linear-gradient(var(--shade),transparent 40px)}
+#server-account .shelves .card{flex:1;margin:0 18px}
+/* One board per card; they meet, so a row reads as one shelf however many stand on it. */
+#server-account .ledge{position:relative;padding:15px 18px 13px;background:linear-gradient(var(--wood-lit) 0 9px,var(--wood) 9px);border-bottom:3px solid var(--wood-dark)}
+#server-account .ticket{display:flex;align-items:baseline;gap:8px;width:fit-content;max-width:100%;margin:0 auto;padding:7px 14px;background:#fffdf5;color:#26221a;border-radius:3px;box-shadow:0 1px 2px #0006;font-size:14px;line-height:1.3}
+#server-account .ticket b{font-weight:600}
+#server-account .ticket strong{font-size:19px;font-variant-numeric:tabular-nums}
+
+#server-account .card{--paper:#28618a;--print:#fff;position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:left;
+  background:var(--paper);color:var(--print);border:0;border-radius:10px 10px 4px 4px;box-shadow:0 8px 14px -6px var(--shade)}
+#server-account .card[data-plan=nano]{--paper:#f4bb42;--print:#33250a}
+#server-account .card[data-plan=basic]{--paper:#a32a3d}
+#server-account .card[data-plan=personal]{--paper:#23695a}
+#server-account .card[data-plan=plus]{--paper:#5840b8}
+#server-account .card[data-plan=pro]{--paper:#1f5c96}
+#server-account .card[data-plan=ultimate]{--paper:#1d2342}
+#server-account .card .art{display:block;aspect-ratio:320/150}
+#server-account .card svg{display:block;width:100%;height:100%}
+#server-account .card .words{display:flex;flex-direction:column;flex:1;padding:18px 20px 14px;font-size:15px;line-height:1.5}
+#server-account .card .who{font-size:14px;font-weight:600}
+#server-account .card .words strong{margin:4px 0 8px;font:400 28px/1.15 var(--ec-font-display);text-wrap:balance;letter-spacing:-.01em}
+#server-account .card small{margin:0 20px;padding:11px 0 14px;border-top:1px solid color-mix(in srgb,var(--print) 35%,transparent);font-size:13px;line-height:1.5}
+#server-account .card .take{margin:0 20px 18px;padding:10px 14px;text-align:center;font-size:14px;font-weight:600;border-radius:7px;background:var(--print);color:var(--paper)}
+#server-account button.card{transition:transform .16s}
+#server-account button.card:is(:hover,:focus-visible){transform:translateY(-8px)}
+#server-account button.card:active{transform:translateY(-2px)}
+
+#server-account .counter{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px 48px;align-items:start}
+#server-account .counter .card{view-transition-name:taken-card}
+#server-account .counter .put-back{width:100%;margin-top:14px}
+#server-account .counter .fields{grid-template-columns:1fr;margin-top:22px}
+#server-account .counter .summary{align-items:center}
+#server-account .counter .summary strong{font-size:20px}
+#server-account .counter .summary strong small{display:block;font-size:13px;font-weight:400;color:var(--ec-muted)}
+@media(max-width:980px){#server-account .shelves{grid-template-columns:repeat(2,minmax(0,1fr))}#server-account .shelves .card{margin-inline:14px}}
+@media(max-width:740px){
+ #server-account:has(.shop){padding-top:28px}
+ #server-account .promises{grid-template-columns:1fr;gap:14px}
+ #server-account .counter{grid-template-columns:1fr}
+ #server-account .counter .card .art{display:none}
+}
+@media(max-width:560px){#server-account .shelves{grid-template-columns:1fr;border-width:8px}#server-account .card .art{aspect-ratio:320/120}}
+@media(prefers-reduced-motion:reduce){#server-account button.card{transition:none}}

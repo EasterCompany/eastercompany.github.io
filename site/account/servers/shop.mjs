@@ -1,0 +1,75 @@
+/** THE SHOP: plans as advert cards standing on store shelves (Owen, 2026-12-30). Taking a card carries it to the
+    counter, where the server is named and paid for. The service owns names, prices and sizes; this file owns only
+    the adverts. A plan with no advert here still gets a card, from what the service says about it. */
+
+// Flat scenes, 320 by 150, drawn on each card's own colour.
+const ART={
+  nano:'<circle cx="238" cy="60" r="34" fill="#fff3c9"/><path d="M0 128q80-26 160-8t160-10v40H0z" fill="#d9941f"/><path d="M34 118q44 10 78-18t70-34" fill="none" stroke="#3a2a08" stroke-width="2.5" stroke-dasharray="3 8" stroke-linecap="round"/><path d="m176 76 78-44-26 74-22-22z" fill="#fff"/><path d="m206 84 48-52-60 47-2 25z" fill="#dfe5ee"/><path d="m206 84-14 20 4-26z" fill="#a9b4c4"/>',
+  basic:'<rect x="70" y="10" width="180" height="92" rx="5" fill="#2b0d14"/><rect x="76" y="16" width="168" height="80" rx="2" fill="#ffe3b0"/><path d="M76 78q44-30 84-8t84-14v40H76z" fill="#e58a4e"/><circle cx="204" cy="42" r="12" fill="#fff8e6"/><path d="M26 150v-26q0-14 14-14h240q14 0 14 14v26z" fill="#6e1526"/><g fill="#2b0d14"><circle cx="104" cy="106" r="17"/><path d="M76 150q0-28 28-28t28 28z"/><circle cx="158" cy="116" r="12"/><path d="M138 150q0-22 20-22t20 22z"/><circle cx="212" cy="104" r="18"/><path d="M182 150q0-30 30-30t30 30z"/></g>',
+  personal:'<rect x="188" y="16" width="92" height="78" rx="3" fill="#bfe6d6"/><path d="M188 76q26-22 48-6t44-10v34h-92z" fill="#6fb59c"/><path d="M234 16v78M188 54h92" stroke="#123c33" stroke-width="4"/><path d="M0 122h320v28H0z" fill="#123c33"/><rect x="82" y="64" width="84" height="54" rx="4" fill="#0c2a24"/><rect x="87" y="69" width="74" height="44" rx="2" fill="#f4efe0"/><path d="M95 80h36M95 90h50M95 100h26" stroke="#2f7d69" stroke-width="4" stroke-linecap="round"/><path d="M70 122h108l-8-6H78z" fill="#dfe9e4"/><path d="M40 122V72l22-26" fill="none" stroke="#f3c867" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="m50 40 24 20 8-20-18-14z" fill="#f3c867"/><path d="M28 122h26" stroke="#f3c867" stroke-width="6" stroke-linecap="round"/><path d="M204 104h24v12q0 6-6 6h-12q-6 0-6-6z" fill="#fff"/><path d="M228 107q10 0 8 6t-8 4" fill="none" stroke="#fff" stroke-width="3"/>',
+  plus:'<g><rect x="42" y="38" width="96" height="76" rx="4" fill="#fff" transform="rotate(-10 90 76)"/><path d="m47 54 78-14 8 46-78 14z" fill="#8fd0e8"/><path d="m52 84 22-20 18 14 14-16 25 21 1 6-78 14z" fill="#2d8a7c"/></g><g><rect x="112" y="24" width="100" height="80" rx="4" fill="#fff" transform="rotate(5 162 64)"/><path d="m122 28 86 8-4 50-87-8z" fill="#ffb25e"/><circle cx="174" cy="56" r="13" fill="#fff0c2"/><path d="m119 66 40 4 18-8 28 10-1 14-87-8z" fill="#c74f6e"/></g><g><rect x="196" y="62" width="92" height="62" rx="9" fill="#170f38"/><path d="M222 62l7-11h26l7 11z" fill="#170f38"/><circle cx="242" cy="93" r="23" fill="#e9e3ff"/><circle cx="242" cy="93" r="15" fill="#39278a"/><circle cx="237" cy="88" r="5" fill="#fff"/><rect x="268" y="70" width="12" height="7" rx="2" fill="#ffb25e"/></g>',
+  pro:'<path d="M0 126h320v24H0z" fill="#0e3258"/><rect x="58" y="50" width="204" height="78" fill="#f3efe4"/><rect x="72" y="76" width="106" height="40" rx="2" fill="#ffd98a"/><rect x="196" y="72" width="44" height="56" rx="2" fill="#0e3258"/><circle cx="232" cy="101" r="3" fill="#ffd98a"/><path d="M48 24h224l10 32H38z" fill="#fff"/><path d="M80 24h32l-4 32H72zM144 24h32v32h-32zM208 24h32l8 32h-36z" fill="#e2574c"/><path d="M38 56h34a17 13 0 0 1-34 0zM108 56h36a18 13 0 0 1-36 0zM176 56h36a18 13 0 0 1-36 0zM248 56h34a17 13 0 0 1-34 0z" fill="#fff"/><path d="M72 56h36a18 13 0 0 1-36 0zM144 56h32a16 13 0 0 1-32 0zM212 56h36a18 13 0 0 1-36 0z" fill="#e2574c"/><g fill="#0e3258"><circle cx="100" cy="92" r="8"/><path d="M86 116q0-14 14-14t14 14z"/><circle cx="126" cy="88" r="8"/><path d="M112 116q0-18 14-18t14 18z"/><circle cx="152" cy="92" r="8"/><path d="M138 116q0-14 14-14t14 14z"/></g>',
+  ultimate:'<g fill="#fff"><circle cx="38" cy="30" r="1.8"/><circle cx="86" cy="64" r="1.4"/><circle cx="116" cy="22" r="2"/><circle cx="288" cy="34" r="2"/><circle cx="260" cy="86" r="1.4"/><circle cx="52" cy="98" r="1.6"/></g><circle cx="66" cy="46" r="17" fill="#d9ccff"/><path d="M0 150q30-26 66-16 22-22 54-6 24-14 46 0 30-18 58 2 40-18 96 20z" fill="#38406e"/><path d="M182 104q-10 22-2 46 6-10 10-4 4-14 10-4 8-14 4-38z" fill="#ffb347"/><path d="M186 104q-4 14 1 28 6-8 9-28z" fill="#fff1c4"/><path d="M168 82q-14 6-14 28l20-8zM212 82q14 6 14 28l-20-8z" fill="#e2574c"/><path d="M190 8q26 26 22 74l-10 24h-24l-10-24q-4-48 22-74z" fill="#f4f2ff"/><path d="M190 8q14 14 19 34h-38q5-20 19-34z" fill="#e2574c"/><circle cx="190" cy="62" r="10" fill="#38406e"/><circle cx="190" cy="62" r="6" fill="#8fd0e8"/>',
+};
+const ADVERTS={
+  nano:['For the curious','Start small. Try everything.','Students, tinkerers and first-timers get a private server to experiment on, AI agents included.'],
+  basic:['For the family','Movie night lives here.','One home for the family’s films and music, and one private group chat that is only yours.'],
+  personal:['For the one who runs everything','Hand something over.','Give agents the research, the planning and the paperwork, and keep an eye on home while they work.'],
+  plus:['For creators','Room to make things.','Photos, video and web projects side by side, with space for all the work in progress.'],
+  pro:['For small businesses','Bring the whole team.','Team chat, your own internal tools and AI agents in one workspace. Nobody is counted per seat.'],
+  ultimate:['For heavy work','Flat out, all day.','Big builds, big data and busy teams. The processor always runs at full speed, and that is included.'],
+};
+
+export function createShop({el,button,price}){
+  const said=plan=>ADVERTS[plan.key]||['e-server',plan.name,''];
+  // The server's own disk. Media is kept elsewhere and has no size, so "storage" here would read as its limit.
+  const sizes=plan=>plan.description.replace(/(\d+) GB storage\.?$/,(_,size)=>(size>=1000?size/1000+' TB':size+' GB')+' disk');
+  function fill(card,plan){
+    const [who,headline,text]=said(plan),art=el('span',null,'art');
+    art.setAttribute('aria-hidden','true');
+    art.innerHTML='<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMax slice">'+(ART[plan.key]||'')+'</svg>';
+    const words=el('span',null,'words');
+    words.append(el('span',who,'who'),el('strong',headline),el('span',text));
+    card.dataset.plan=plan.key;
+    card.append(art,words,el('small',sizes(plan)));
+    return card;
+  }
+
+  /** The three things every plan has in common, and how to choose. */
+  function promises(usage=[]){
+    const cap=key=>usage.find(one=>one.key===key)?.capCents,money=cents=>'$'+cents/100;
+    const root=el('header',null,'shop-head'),list=el('ul',null,'promises');
+    for(const [title,text] of [
+      ['No AI quotas','No hourly, daily or weekly limits. Every plan includes some AI use for free.'],
+      ['No media storage limit','Keep every photo, film and song you have.'],
+      ['No limit on people','Invite everyone. There are no seats to buy.']]){
+      const item=el('li');item.append(el('strong',title),el('span',text));list.append(item);
+    }
+    const ai=cap('paidAi'),storage=cap('paidStorage');
+    root.append(el('h1','Take one off the shelf'),
+      el('p','Every server comes with the same apps and the same agents. What you do with yours, and how smooth you want it to feel, is simply a personal choice.'),list,
+      el('p','AI beyond the free amount, and media storage, are charged by use'+(ai&&storage?
+        ', up to monthly limits you control. They start at '+money(ai)+' for AI and '+money(storage)+' for storage, and you can raise or remove them.':', up to monthly limits you control.'),'small-print'));
+    return root;
+  }
+
+  function shelves(plans,take){
+    const root=el('ul',null,'shelves');
+    for(const plan of plans){
+      const slot=el('li'),card=fill(button('',()=>take(plan,card),'card'),plan),ledge=el('div',null,'ledge'),ticket=el('p',null,'ticket');
+      card.append(el('span','Take to checkout','take'));
+      card.setAttribute('aria-label','Take to checkout: '+plan.name+', '+price(plan)+' per month. '+said(plan).join('. ')+' '+sizes(plan));
+      ticket.append(el('b',plan.name),el('strong',price(plan)),el('span','a month'));
+      ledge.append(ticket);slot.append(card,ledge);root.append(slot);
+    }
+    return root;
+  }
+
+  /** The browser carries the chosen card across where it can; otherwise the page just changes. */
+  function carry(change,card){
+    if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return void change();
+    if(card)card.style.viewTransitionName='taken-card';
+    document.startViewTransition(change).finished.finally(()=>{if(card)card.style.viewTransitionName='';});
+  }
+  return {promises,shelves,carry,card:plan=>fill(el('div',null,'card'),plan)};
+}
