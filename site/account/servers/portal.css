@@ -3,9 +3,6 @@
 #server-account :is(h1,h2,h3,h4,p){margin:0}
 #server-account h1{font:400 clamp(44px,6vw,64px)/1.15 var(--ec-font-display);letter-spacing:-.035em}
 #server-account p{color:var(--ec-muted);margin:.4em 0}
-#server-account nav{display:flex;gap:28px;margin:32px 0;border-bottom:1px solid var(--ec-line)}
-#server-account nav a{padding:12px 0;color:var(--ec-muted);text-decoration:none;border-bottom:2px solid transparent}
-#server-account nav [aria-current]{color:var(--ec-accent);border-color:currentColor}
 #server-account :is(button,input){font:inherit;color:inherit}
 #server-account button{background:transparent;border:1px solid var(--ec-line-strong);border-radius:9px;min-height:44px;padding:9px 16px;cursor:pointer;font-size:14px}
 #server-account button:hover{border-color:currentColor}
@@ -15,7 +12,7 @@
 html[data-easter-theme=light] #server-account :is(.danger,[role=alert]){color:#a12524}
 #server-account :focus-visible{outline:2px solid var(--ec-accent);outline-offset:3px}
 #server-account :is(.summary,dialog form){display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-#server-account :is(h2,legend){font:400 32px/1.25 var(--ec-font-display)}
+#server-account legend h1,#server-account h2{font:400 32px/1.25 var(--ec-font-display)}
 #server-account dialog{width:min(460px,calc(100% - 32px));padding:28px;background:var(--ec-panel);color:var(--ec-ink);border:1px solid var(--ec-line);border-radius:18px}
 #server-account dialog::backdrop{background:var(--modal-scrim);backdrop-filter:blur(var(--modal-blur))}
 #server-account dialog p{margin:18px 0 26px}

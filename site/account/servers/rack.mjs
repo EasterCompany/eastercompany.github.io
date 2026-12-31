@@ -267,8 +267,11 @@ export function createRack({el,button,request,setupBar}){
   function show(servers,mine,actions,refresh){
     signal=mine;clearTimeout(timer);
     const root=el('div',null,'rack'),head=el('header'),words=el('div');
+    const again=button('',refresh,'refresh');
+    again.title='Refresh';again.setAttribute('aria-label','Refresh');
+    again.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg>';
     summary=el('p');
-    words.append(el('h2','Servers'),summary);head.append(words,button('Refresh',refresh));root.append(head);
+    words.append(el('h1','Servers'),summary);head.append(words,again);root.append(head);
     units=[];
     const groups=[['owner','Yours'],['member','Shared with you']].map(([role,title])=>[title,servers.filter(server=>server.role===role)]).filter(([,rows])=>rows.length);
     for(const [title,rows] of groups){
@@ -277,7 +280,7 @@ export function createRack({el,button,request,setupBar}){
     }
     const slot=el('a',null,'slot');slot.href='#buy';
     slot.append(el('strong',servers.length?'Empty slot':'Your rack is empty'),el('span',servers.length?'Add a server':'Buy your first server'));
-    root.append(slot);
+    root.append(slot,el('div',null,'bare'));
     // One server on its own is what the person came to see.
     if(pick&&units.length===1&&!units[0].server.setup)open.add(units[0].server.id);
     if(units.length)pick=false;

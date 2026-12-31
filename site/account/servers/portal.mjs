@@ -46,9 +46,9 @@ class PortalClient extends AccountClient{
 export function createPortal(root){
   const client=new PortalClient({client:'website/1'});
   const find=selector=>root.querySelector(selector);
-  const state=find('#account-state'),workspace=find('#workspace'),view=find('#view');
+  const state=find('#account-state'),title=find('#account-title'),workspace=find('#workspace'),view=find('#view');
   const notice=find('#notice'),dialog=find('dialog');
-  let identity=null,active=null,busy=false;
+  let identity=null,active=null,busy=false,watching=0;
   const rack=createRack({el,button,setupBar,request:(path,signal,body)=>client.portalRequest(path,signal,body)});
   function reset(){
     active?.abort();
@@ -56,6 +56,7 @@ export function createPortal(root){
     dialog.querySelector('p').textContent='';
     dialog.onclose=null;
     workspace.hidden=true;
+    title.hidden=state.hidden=false;
     notice.textContent='';
     view.replaceChildren();
     rack.clear();
@@ -80,7 +81,8 @@ export function createPortal(root){
           return;
         }
         identity=account.id;
-        state.textContent=account.name;
+        // Signed in, the page is the rack or the shop and nothing above it.
+        title.hidden=state.hidden=true;
         workspace.hidden=false;
         render();
       });
@@ -97,8 +99,9 @@ export function createPortal(root){
     rack.stale();
     const {signal}=active;
     const buy=location.hash==='#buy';
-    for(const link of workspace.querySelectorAll('nav a')){
-      if(link.hash===(buy?'#buy':'#servers'))link.setAttribute('aria-current','page');
+    document.title=(buy?'Buy a server':'Servers')+' | Easter Company';
+    for(const link of document.querySelectorAll('header [data-servers]')){
+      if((link.hash==='#buy')===buy)link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
     notice.textContent=message||({'#checkout-return':'Thank you. Your payment was made.',
@@ -116,6 +119,23 @@ export function createPortal(root){
     }
   }
 
+  /** The button on the rack: everything asked again, with the rack left standing meanwhile. */
+  async function refresh(event){
+    const {signal}=active,control=event.currentTarget;
+    if(control.getAttribute('aria-busy')==='true')return;
+    control.setAttribute('aria-busy','true');notice.textContent='';
+    try{
+      const data=await client.portalRequest(instances,signal);
+      if(signal.aborted||busy)return;
+      rack.stale();view.replaceChildren();list(data.instances,signal);
+      view.querySelector('.refresh').focus({preventScroll:true});
+    }catch(error){
+      if(signal.aborted)return;
+      control.removeAttribute('aria-busy');
+      notice.textContent=error.status===401?'Your session expired. Sign in again.':'We couldn’t refresh your servers. Try again.';
+    }
+  }
+
   /** Read the list again without clearing the page, while something on it is still being set up. */
   async function watch(){
     const {signal}=active;
@@ -129,8 +149,10 @@ export function createPortal(root){
 
   function list(all,signal){
     const servers=withBought(all).filter(server=>['owner','member'].includes(server.role));
-    if(servers.some(server=>server.setup&&server.setup.stage!=='failed'))setTimeout(()=>{if(!signal.aborted&&!busy)watch();},4000);
-    view.append(rack.show(servers,signal,server=>controls(server,signal),()=>render()));
+    if(servers.some(server=>server.setup&&server.setup.stage!=='failed')){
+      clearTimeout(watching);watching=setTimeout(()=>{if(!signal.aborted&&!busy)watch();},4000);
+    }
+    view.append(rack.show(servers,signal,server=>controls(server,signal),refresh));
   }
   /** What its owner can do to one server from here. */
   function controls(server,signal){
@@ -243,7 +265,7 @@ export function createPortal(root){
   /** The plans as one choice. `chosen` is picked first, or the first plan when there is none. */
   function planChoices(plans,title,chosen,pick){
     const choices=el('fieldset');
-    choices.append(el('legend',title));
+    const legend=el('legend');legend.append(el('h1',title));choices.append(legend);
     for(const plan of plans){
       const option=el('label'),radio=el('input'),details=el('span');
       radio.type='radio';radio.name='plan';radio.value=plan.key;radio.required=true;
@@ -322,7 +344,7 @@ export function createPortal(root){
         if(signal.aborted)return;
         busy=false;
         error.textContent=failure.status===422||failure.status===409?failure.message:
-          'Checkout could not be confirmed. Check My Servers before trying again.';
+          'Checkout could not be confirmed. Check Servers before trying again.';
         submit.disabled=false;submit.textContent='Continue to checkout';
       }
     };

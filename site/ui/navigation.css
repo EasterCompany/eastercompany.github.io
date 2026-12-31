@@ -59,6 +59,9 @@ header.ec-header #nav-download{font:inherit}
 html[data-easter-theme] header.ec-header .ec-nav-link[aria-current=page]{color:var(--ec-accent);background:var(--ec-accent-wash)}
 
 header.ec-header [data-servers][hidden]{display:none}
+header.ec-header .ec-nav-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+/* A phone has room for the icons; the words stay for a screen reader. */
+@media(max-width:600px){header.ec-header .ec-nav-link{min-width:40px;min-height:40px}header.ec-header .ec-nav-link>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 html.web-mode header.ec-header nav:has([data-servers]:not([hidden])) .web-account-name{display:none}
 @media(max-width:740px){
   header.ec-header:has([data-servers]:not([hidden])) .ec-wordmark{display:none}
