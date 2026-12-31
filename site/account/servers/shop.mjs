@@ -44,18 +44,18 @@ export function createShop({el,button,price}){
     face.append(poster,info);
     return face;
   }
-  /** The back says what is really in it, as a food label does. The service owns every word and number. */
+  /** The back says what is really in it. The service owns every word and number. */
   function back(plan){
-    const face=el('div',null,'side back'),label=el('div',null,'label');
+    const face=el('div',null,'side back'),band=el('div',null,'band'),cost=el('p',null,'cost'),label=el('div',null,'label');
     const part=(title,rows)=>{
       const list=el('dl');
       for(const {name,amount} of rows){const row=el('div');row.append(el('dt',name),el('dd',amount));list.append(row);}
       label.append(el('h3',title),list);
     };
-    label.append(el('h2','Ingredients'),el('p',plan.name+', '+price(plan)+' a month before tax'));
+    cost.append(el('strong',price(plan)),' a month');band.append(el('h2',plan.name),cost);
     part('In the price',plan.ingredients.inside);
     part('Only if you use it',plan.ingredients.extra);
-    face.append(label);
+    face.append(band,label);
     return face;
   }
   /** One card. In the store a mouse over it turns it; a press on it, or its button, turns it and leaves it turned. */
