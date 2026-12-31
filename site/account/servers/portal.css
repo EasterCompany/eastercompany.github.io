@@ -55,7 +55,8 @@ html[data-easter-theme=light] #server-account :is(.danger,[role=alert]){color:#a
 #server-account .zone-choice{display:block;font-weight:600}
 #server-account .zone-choice select{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 12px;font:inherit;font-weight:400;color:var(--ec-ink);background:var(--ec-panel-soft);border:1px solid var(--ec-line-strong);border-radius:9px}
 #server-account .zone-clock{color:var(--ec-muted)}
-#server-account .usage .zone-clock{margin:8px 0 0;font-size:13px}
+#server-account .fields .zone-clock{margin:8px 0 0;font-size:13px}
+#server-account .fields .zone-choice select{padding:12px;border-radius:9px}
 /* page: the rack is as wide as the window allows and never shorter than it (its own look is in rack.css, which the apps share) */
 #server-account:has(.rack){max-width:none;padding:20px 0 28px;min-height:0}
 #server-account .rack{min-height:calc(100dvh - 122px)}

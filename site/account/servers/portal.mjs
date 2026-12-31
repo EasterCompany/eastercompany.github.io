@@ -354,9 +354,7 @@ export function createPortal(root){
   function usageOptions(options=[]){
     const root=el('details',null,'usage'),said=el('small'),head=el('summary','Advanced options ');
     head.append(said);root.append(head);
-    // First, the timezone (Owen, 2026-12-31): the device's own, so most people leave it as it is.
-    const zone=createZonePicker({el}),first=el('section');
-    first.append(zone.label,zone.clock,el('p','Your e-server sleeps and updates overnight in this timezone. You can change it later.'));root.append(first);
+    root.hidden=!options.length;
     let plan='';
     const rows=options.map(option=>{
       const row=el('section'),toggle=el('label',null,'usage-head'),on=el('input'),limit=el('label','Most to spend each month, in dollars','usage-cap'),cap=el('input'),hint=el('small');
@@ -382,17 +380,16 @@ export function createPortal(root){
         :'Extra usage up to $'+(cents/100).toFixed(2)+' a month';
     }
     /** What is in the boxes as typed, and putting it back. A cleared box stays cleared: it must not come back as 0, no limit. */
-    const typed=()=>Object.fromEntries(rows.map(({option,on,cap})=>[option.key,[on.checked,cap.value]]).concat([['zone',zone.choice.value]]));
+    const typed=()=>Object.fromEntries(rows.map(({option,on,cap})=>[option.key,[on.checked,cap.value]]));
     function restore(held={}){
-      if(held?.zone)zone.pick(held.zone);
       for(const {option,on,cap} of rows)if(held?.[option.key]){on.checked=held[option.key][0]===true;cap.value=held[option.key][1];}
       draw();
     }
     draw();
     // A box that needs an answer must be on screen for the browser to point at it.
     root.addEventListener('invalid',()=>{root.open=true;},true);
-    return {root,draw,typed,restore,choice:()=>({timezone:zone.choice.value,...(rows.length?{spending:Object.fromEntries(rows.map(({option,on,cap})=>
-      [option.key,{enabled:on.checked,capCents:cap.checkValidity()?Math.round(Number(cap.value)*100):0}]))}:{})})};
+    return {root,draw,typed,restore,choice:()=>(rows.length?{spending:Object.fromEntries(rows.map(({option,on,cap})=>
+      [option.key,{enabled:on.checked,capCents:cap.checkValidity()?Math.round(Number(cap.value)*100):0}]))}:{})};
   }
 
   function checkout(data,signal){
@@ -416,8 +413,13 @@ export function createPortal(root){
     }
     const called=field('Server name','displayName','My studio',80),kept=order.read();
     called.value=kept?.name||'';usage.restore(kept?.usage);
-    const keep=change=>order.keep({plan:plan.value,name:called.value,usage:usage.typed(),...change});
+    const keep=change=>order.keep({plan:plan.value,name:called.value,usage:{...usage.typed(),zone:zone.choice.value},...change});
     fields.append(el('p','Your e-server gets its own web address, made for you.'));
+    // Needed, and already answered (Owen, 2026-12-31): this device's own timezone, or UTC when it has none.
+    const zone=createZonePicker({el}),where=el('div');
+    if(kept?.usage?.zone)zone.pick(kept.usage.zone);
+    where.append(zone.label,zone.clock);
+    fields.append(where,el('p','Your e-server sleeps and updates overnight in this timezone. You can change it later.'));
     const summary=el('div',null,'summary');
     summary.append(total,submit);
     const error=el('p');error.role='alert';
@@ -469,7 +471,7 @@ export function createPortal(root){
       const wanted=Object.fromEntries(new FormData(form));
       busy=true;submit.disabled=true;submit.textContent='Opening checkout…';error.textContent='';
       try{
-        const result=await client.portalRequest(instances,signal,{...wanted,...usage.choice(),source:'website'});
+        const result=await client.portalRequest(instances,signal,{...wanted,timezone:zone.choice.value,...usage.choice(),source:'website'});
         if(signal.aborted)return;
         if(result.instance)sessionStorage.setItem(BOUGHT,JSON.stringify({id:result.instance.id,name:result.instance.displayName,at:Date.now()}));
         keep({back:'stripe'});
