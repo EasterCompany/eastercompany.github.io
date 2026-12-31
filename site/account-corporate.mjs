@@ -60,8 +60,8 @@ if(publicHero&&memberHero){
 const nav=document.querySelector('.site-header nav');
 const control=nav?await mountAccountControl({nav,seam}):null;
 
-const accountLink=nav?.querySelector('[data-servers]');
-if(accountLink)seam.subscribe(({account})=>{accountLink.hidden=!account;});
+const accountLinks=[...nav?.querySelectorAll('[data-servers]')||[]];
+if(accountLinks.length)seam.subscribe(({account})=>{for(const link of accountLinks)link.hidden=!account;});
 if(portal)portal.mount(seam);
 
 // ── THE HERO FOLLOWS THE ACCOUNT'S THEME ────────────────────────────────────────────────
