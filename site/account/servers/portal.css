@@ -1,4 +1,7 @@
-#server-account{max-width:940px;margin:auto;padding:clamp(42px,7vw,88px) 0 100px;font:400 15px/1.6 var(--ec-font-body);color:var(--ec-ink);min-height:78vh;overflow-wrap:anywhere}
+/* page: only this website's own page, the apps do not take it */
+#server-account{max-width:940px;margin:auto;padding:clamp(42px,7vw,88px) 0 100px;min-height:78vh}
+/* end page */
+#server-account{font:400 15px/1.6 var(--ec-font-body);color:var(--ec-ink);overflow-wrap:anywhere}
 #server-account [hidden]{display:none}
 #server-account :is(h1,h2,h3,h4,p){margin:0}
 #server-account h1{font:400 clamp(44px,6vw,64px)/1.15 var(--ec-font-display);letter-spacing:-.035em}
@@ -53,3 +56,12 @@ html[data-easter-theme=light] #server-account :is(.danger,[role=alert]){color:#a
 #server-account .zone-choice select{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 12px;font:inherit;font-weight:400;color:var(--ec-ink);background:var(--ec-panel-soft);border:1px solid var(--ec-line-strong);border-radius:9px}
 #server-account .zone-clock{color:var(--ec-muted)}
 #server-account .usage .zone-clock{margin:8px 0 0;font-size:13px}
+/* page: the rack is as wide as the window allows and never shorter than it (its own look is in rack.css, which the apps share) */
+#server-account:has(.rack){max-width:none;padding:20px 0 28px;min-height:0}
+#server-account .rack{min-height:calc(100dvh - 122px)}
+@media(max-width:740px){
+ main:has(#server-account .rack){width:calc(100% - 16px)}
+ #server-account:has(.rack){padding:8px 0 16px}
+ #server-account .rack{min-height:calc(100dvh - 84px)}
+}
+/* end page */

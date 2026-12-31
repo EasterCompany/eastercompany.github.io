@@ -56,16 +56,34 @@ export function notice(server){
   return '';
 }
 
-export function createRack({el,button,request,setupBar}){
-  const open=new Set(),live=new Map(),detail=new Map(),hints=new Map();
+/** The two marks a server wears: where it runs, and its plan as a rank. Every server we host is in the USA; the
+    development server is at home. */
+export function marks(el,server){
+  const root=el('div',null,'marks'),place=el('span',null,'flag'),badge=el('span',null,'rank');
+  place.innerHTML=flag(server.development?'home':'us');
+  place.setAttribute('role','img');place.setAttribute('aria-label',server.development?'Runs at home':'Runs in the USA');
+  place.title=place.getAttribute('aria-label');
+  badge.innerHTML=rank(server.development?'development':server.plan?.key);
+  badge.setAttribute('aria-hidden','true');
+  root.append(place,badge);
+  return root;
+}
+/** The icon of the layout a switch leads to, 'grid' or 'list'. */
+export const layoutIcon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[name]+'</svg>';
+
+/** THE APPS SHOW THIS RACK TOO (e-app scripts/sync-servers.cjs copies it). `host` is what differs there:
+    `enter(server)` the button that connects, on the front of the unit; `below(server)` more about it, or null;
+    `costs: false` where nothing about money is shown; `openBill(url)` where a page cannot open one itself. */
+export function createRack({el,button,request,setupBar,host={}}){
+  const open=new Set(),live=new Map(),asked=new Map(),detail=new Map(),hints=new Map();
   let units=[],timer=0,rounds=0,signal=null,pick=true,summary=null,asking=null,layout=savedLayout();
   const runs=server=>!server.setup&&!over(server);
   const manages=server=>!server.setup&&!server.development&&(server.role==='owner'||server.rank==='admin');
   const path=(server,what,root='/v2/accounts/instances/')=>root+encodeURIComponent(server.id)+'/'+what;
 
-  function clear(){clearTimeout(timer);asking?.close();units=[];open.clear();live.clear();detail.clear();hints.clear();pick=true;}
+  function clear(){clearTimeout(timer);asking?.close();units=[];open.clear();live.clear();asked.clear();detail.clear();hints.clear();pick=true;}
   /** Ask again for what it costs and its hours: something was changed, or the person asked. */
-  function stale(){detail.clear();}
+  function stale(){detail.clear();asked.clear();}
 
   // -- the front of one unit ------------------------------------------------
   function bays(server,count){
@@ -83,16 +101,6 @@ export function createRack({el,button,request,setupBar}){
     const share=total>0?Math.min(1,(used||0)/total):0;
     bar.setAttribute('aria-hidden','true');bar.style.setProperty('--fill',share*100+'%');
     root.append(bar,el('small',total>0?Math.round((used||0)/total*100)+'% of this week’s AI used':'No AI use this week'));
-    return root;
-  }
-  /** Where it runs, and its plan as a rank. Every server we host is in the USA; the development server is at home. */
-  function marks(server){
-    const root=el('div',null,'marks'),place=el('span',null,'flag'),badge=el('span',null,'rank');
-    place.innerHTML=flag(server.development?'home':'us');
-    place.setAttribute('role','img');place.setAttribute('aria-label',server.development?'Runs at home':'Runs in the USA');
-    badge.innerHTML=rank(server.development?'development':server.plan?.key);
-    badge.setAttribute('aria-hidden','true');
-    root.append(place,badge);
     return root;
   }
   /** The way into a server, on its unit and on its card. */
@@ -116,20 +124,27 @@ export function createRack({el,button,request,setupBar}){
     lamp.setAttribute('aria-hidden','true');
     name.append(toggle);
     plate.append(name,el('p',server.badge||server.plan?.name||'No plan'),said);
-    face.append(marks(server),lamp,plate);
-    if(server.setup){const bar=el('div',null,'first-start');setupBar(bar,server);face.append(bar);}
+    face.append(marks(el,server),lamp,plate);
+    const enter=host.enter?.(server),below=host.below?.(server);
+    enter?.classList.add('enter');
+    if(server.setup){const bar=el('div',null,'first-start');setupBar(bar,server);face.append(bar);if(enter)face.append(enter);}
     else{
       const handle=el('span',null,'handle');handle.setAttribute('aria-hidden','true');
-      face.append(bays(server,count),strip(server),handle);
+      face.append(bays(server,count),strip(server),...(enter?[enter]:[]),handle);
     }
+    root.dataset.server=server.id;
     root.append(face);
     const warn=notice(server);
     if(warn)root.append(el('p',warn,'warn'));
+    if(below)root.append(below);
     drawer.append(inside);root.append(drawer);
-    const one=openable({server,root,toggle,said,drawer,inside,actions});
-    one.web=button('Open in Browser',()=>{});
-    one.web.setAttribute('aria-label','Open '+server.displayName+' in the browser');
-    one.web.disabled=true;one.web.title='Not available yet';
+    const one={server,root,toggle,said,drawer,inside,actions};
+    if(!enter){
+      openable(one);
+      one.web=button('Open in Browser',()=>{});
+      one.web.setAttribute('aria-label','Open '+server.displayName+' in the browser');
+      one.web.disabled=true;one.web.title='Not available yet';
+    }
     if(manages(server)){
       one.zone=button('Change Timezone',()=>changeZone(one));
       one.zone.setAttribute('aria-label','Change Timezone for '+server.displayName);
@@ -207,7 +222,9 @@ export function createRack({el,button,request,setupBar}){
         const item=el('li'),words=day(invoice.at)+', '+dollars(invoice.totalCents)+(invoice.status==='paid'?'':', '+invoice.status);
         let link=null;
         try{const target=new URL(invoice.url);if(target.protocol==='https:'&&target.hostname==='invoice.stripe.com')link=target.href;}catch{}
-        if(link){const anchor=el('a',words);anchor.href=link;anchor.target='_blank';anchor.rel='noopener';item.append(anchor);}
+        if(link){const anchor=el('a',words);anchor.href=link;anchor.target='_blank';anchor.rel='noopener';
+          if(host.openBill)anchor.onclick=event=>{event.preventDefault();host.openBill(link);};
+          item.append(anchor);}
         else item.textContent=words;
         list.append(item);
       }
@@ -218,14 +235,15 @@ export function createRack({el,button,request,setupBar}){
   function controls(one){
     // NO WAKE BUTTON (Owen, 2026-12-31: "too much potential for abuse"). Opening a server in an app wakes it.
     const root=el('div',null,'actions');
-    root.append(one.app,one.web,...one.actions);
+    if(one.app)root.append(one.app,one.web);
+    root.append(...one.actions);
     if(one.zone){
       const {schedule}=detail.get(one.server.id)||{};
       one.zone.disabled=!schedule||schedule.alwaysOn;
       one.zone.title=schedule?.alwaysOn?'Always on is on. Turn it off in the server’s settings to change this.':'';
       root.append(one.zone);
     }
-    root.append(one.hint);
+    if(one.hint)root.append(one.hint);
     return root;
   }
 
@@ -274,7 +292,7 @@ export function createRack({el,button,request,setupBar}){
     };
     box.onclose=()=>{box.remove();asking=null;shown(one).zone?.focus();};
     asking=box;
-    document.getElementById('server-account').append(box);box.showModal();choice.focus();
+    shown(one).root.closest('.rack').parentElement.append(box);box.showModal();choice.focus();
   }
 
   // The list is drawn again while a new server is set up, so an answer goes to the unit shown now.
@@ -293,16 +311,16 @@ export function createRack({el,button,request,setupBar}){
     // The person may be on one of these controls: they keep their place when the numbers change.
     const held=[...inside.querySelectorAll('button,a')].indexOf(document.activeElement);
     const parts=[now(one),upkeep(one)];
-    if(manages(server))parts.push(costs(one));
+    if(manages(server)&&host.costs!==false)parts.push(costs(one));
     const grid=el('div',null,'readings'),row=controls(one);
     grid.append(...parts);inside.replaceChildren(grid);
     if(row.childElementCount)inside.append(row);
     if(held>=0)[...inside.querySelectorAll('button,a')][held]?.focus({preventScroll:true});
   }
   function count(){
-    if(!units.length){summary.textContent='You don’t own or belong to any e-servers yet.';return;}
+    if(!units.length){if(summary)summary.textContent='You don’t own or belong to any e-servers yet.';return;}
     const lamps=units.map(one=>one.root.dataset.lamp),say=(lamp,words)=>{const found=lamps.filter(each=>each===lamp).length;return found?found+' '+words:null;};
-    summary.textContent=[many(units.length,'server','servers'),say('on','awake'),say('asleep','asleep'),say('busy','starting'),say('fault','needing attention')].filter(Boolean).join(', ');
+    if(summary)summary.textContent=[many(units.length,'server','servers'),say('on','awake'),say('asleep','asleep'),say('busy','starting'),say('fault','needing attention')].filter(Boolean).join(', ');
   }
 
   // -- asking ---------------------------------------------------------------
@@ -310,7 +328,7 @@ export function createRack({el,button,request,setupBar}){
     const {server}=one,mine=signal;
     if(!manages(server)||detail.has(server.id))return;
     const held={};detail.set(server.id,held);
-    await Promise.all([['bill','billing'],['schedule','schedule']].map(async([key,what])=>{
+    await Promise.all([...(host.costs===false?[]:[['bill','billing']]),['schedule','schedule']].map(async([key,what])=>{
       try{held[key]=await request(path(server,what),mine);}
       catch{held[key]=null;}
       if(!mine.aborted&&detail.get(server.id)===held)paint(one);
@@ -328,13 +346,17 @@ export function createRack({el,button,request,setupBar}){
       session 120 of these in ten minutes, so a long rack is asked less often. */
   async function round(){
     clearTimeout(timer);
-    const mine=signal,turn=++rounds,asked=units.filter(one=>runs(one.server));
+    const mine=signal,turn=++rounds,running=units.filter(one=>runs(one.server)),gap=Math.max(30,running.length*6)*1000;
     if(!document.hidden){
-      await Promise.all(asked.map(async one=>{await look(one);if(!mine.aborted)paint(one);}));
-      if(mine.aborted||turn!==rounds)return;
+      // Drawn again every few seconds while a new server is set up: what was just asked is not asked again.
+      const due=running.filter(one=>Date.now()-(asked.get(one.server.id)||0)>gap-1000);
+      for(const one of due)asked.set(one.server.id,Date.now());
+      await Promise.all(due.map(async one=>{await look(one);if(!mine.aborted)paint(one);}));
+      if(mine.aborted)return;
       count();
+      if(turn!==rounds)return;
     }
-    timer=setTimeout(round,Math.max(30,asked.length*6)*1000);
+    timer=setTimeout(round,gap);
   }
 
   function cards(servers,actions){
@@ -346,7 +368,7 @@ export function createRack({el,button,request,setupBar}){
     const root=el('ul',null,'server-list');
     for(const server of servers){
       const one=openable({server,actions:actions(server)});
-      one.root=card({el,setupBar,server,warn:notice(server),off:over(server),actions:one.actions,app:one.app,hint:one.hint});
+      one.root=card({el,setupBar,marks:marks(el,server),server,warn:notice(server),off:over(server),actions:one.actions,app:one.app,hint:one.hint});
       units.push(one);root.append(one.root);
     }
     return root;
@@ -363,30 +385,51 @@ export function createRack({el,button,request,setupBar}){
       root.replaceWith(show(servers,mine,actions,refresh));document.querySelector('#server-account .layout').focus({preventScroll:true});
     },'layout'),tools=el('div',null,'tools');
     swap.title=grid?'Show as a list':'Show as a grid';swap.setAttribute('aria-label',swap.title);
-    swap.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[other]+'</svg>';
+    swap.innerHTML=layoutIcon(other);
     tools.append(swap,again);
     summary=el('p');
     words.append(el('h1','My Servers'),summary);head.append(words,tools);root.append(head);
     units=[];
     if(grid)root.append(cards(servers,actions));
     else{
-      const groups=[['owner','Yours'],['member','Shared with you']].map(([role,title])=>[title,servers.filter(server=>server.role===role)]).filter(([,rows])=>rows.length);
-      for(const [title,rows] of groups){
-        if(groups.length>1)root.append(el('h3',title));
-        for(const server of rows){const one=unit(server,actions(server));units.push(one);root.append(one.root);}
-      }
+      fill(root,servers,actions);
       const slot=el('a',null,'slot');slot.href='#buy';
       slot.append(el('strong',servers.length?'Empty slot':'Your rack is empty'),el('span',servers.length?'Add a server':'Buy your first server'));
       root.append(slot,el('div',null,'bare'));
     }
+    begin(grid);
+    return root;
+  }
+  function fill(root,servers,actions){
+    const groups=[['owner','Yours'],['member','Shared with you']].map(([role,title])=>[title,servers.filter(server=>server.role===role)]).filter(([,rows])=>rows.length);
+    for(const [title,rows] of groups){
+      if(groups.length>1)root.append(el('h3',title));
+      for(const server of rows){const one=unit(server,actions(server));units.push(one);root.append(one.root);}
+    }
+  }
+  function begin(grid){
     // One server on its own is what the person came to see.
     if(pick&&units.length===1&&!units[0].server.setup)open.add(units[0].server.id);
     if(units.length)pick=false;
     for(const one of units){if(!grid&&open.has(one.server.id))load(one);paint(one);}
     count();
     round();
+  }
+  /** Only the units in their frame, for an app whose own page has the heading and the layout switch. `words` is
+      where the page says how many there are and what they are doing. */
+  function frame(servers,mine,actions,words){
+    signal=mine;clearTimeout(timer);units=[];summary=words;
+    const root=el('div',null,'rack');
+    fill(root,servers,actions);begin(false);
     return root;
   }
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&signal&&!signal.aborted&&units.some(one=>one.root.isConnected))round();});
-  return {show,clear,stale};
+  /** Only that sentence, for an app that is showing its own cards. */
+  function tally(servers,mine,words){
+    signal=mine;clearTimeout(timer);summary=words;
+    units=servers.map(server=>({server,root:el('i')}));begin(true);
+  }
+  /** Stop asking: the rack is not on screen. What was open stays open. */
+  function rest(){clearTimeout(timer);rounds++;units=[];summary=null;}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&signal&&!signal.aborted&&units.length)round();});
+  return {show,frame,tally,rest,clear,stale};
 }

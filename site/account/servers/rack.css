@@ -17,15 +17,16 @@ html[data-easter-theme=light] #server-account{--rail:#c3ccda;--rail-edge:#8a96ad
 #server-account .tools button{flex:none;display:grid;place-items:center;width:44px;padding:0}
 #server-account .tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
-/* the rack is the page: as wide as the window allows and never shorter than it */
-#server-account:has(.rack){max-width:none;padding:20px 0 28px;min-height:0}
-#server-account .rack{display:flex;flex-direction:column;min-height:calc(100dvh - 122px);box-sizing:border-box}
+#server-account .rack{display:flex;flex-direction:column;box-sizing:border-box}
 #server-account .rack>*{flex:none}
 #server-account .rack>.bare{flex:1 0 0;margin-top:5px;border-radius:4px;opacity:.55;background:repeating-linear-gradient(var(--inside) 0 76px,transparent 76px 81px)}
 
 /* one unit */
 #server-account .unit{position:relative;display:block;padding:0;border:0;margin:0 0 5px;background:linear-gradient(var(--metal-lit),var(--metal) 14%,var(--metal) 86%,var(--seam)) var(--metal);border-radius:4px;box-shadow:0 1px 0 var(--seam)}
 #server-account .face{position:relative;display:grid;grid-template-columns:auto 14px minmax(150px,1.1fr) minmax(0,1.2fr) minmax(120px,.9fr) 14px;align-items:center;gap:0 22px;min-height:calc(58px + 30px*var(--units));padding:12px 20px}
+#server-account .face:has(.enter){grid-template-columns:auto 14px minmax(150px,1.1fr) minmax(0,1.2fr) minmax(120px,.9fr) auto 14px}
+#server-account .face .enter{position:relative;z-index:1;white-space:nowrap}
+#server-account .first-start:has(+.enter){grid-column:4/6}
 #server-account .face:hover{background:var(--ec-accent-wash)}
 #server-account .marks{display:flex;align-items:center;gap:12px}
 #server-account .marks .flag{width:30px;height:20px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px #0004}
@@ -84,12 +85,10 @@ html[data-easter-theme=light] #server-account .slot span{color:var(--ec-accent-h
 
 @media(max-width:740px){
  #server-account{--ear:16px}
- main:has(#server-account .rack){width:calc(100% - 16px)}
- #server-account:has(.rack){padding:8px 0 16px}
- #server-account .rack{min-height:calc(100dvh - 84px)}
  #server-account :is(.rack,.cards)>header{flex-wrap:nowrap}
  #server-account .face{grid-template-columns:auto 14px minmax(0,1fr) 14px;gap:14px 12px;padding:16px 14px}
- #server-account .face>:is(.bays,.strip,.first-start){grid-column:1/-1}
+ #server-account .face:has(.enter){grid-template-columns:auto 14px minmax(0,1fr) 14px}
+ #server-account .face>:is(.bays,.strip,.first-start,.enter){grid-column:1/-1}
  #server-account .handle{grid-area:1/4}
  #server-account .warn{padding:10px 14px 12px}
  #server-account .marks{gap:8px}
@@ -128,6 +127,9 @@ html[data-easter-theme=light] #server-account .slot span{color:var(--ec-accent-h
 #server-account .server:focus-within{border-color:var(--ec-accent-action)}
 #server-account .server-info{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:20px}
 #server-account .server p{margin:0}
+#server-account .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%}
+#server-account .top .marks{flex:none;gap:10px;height:24px}
+#server-account .top .rank{margin:-6px -16px -6px -8px}
 #server-account .server h2{font:650 19px/1.25 var(--ec-font-body)}
 #server-account .server .quiet{font-size:13px}
 #server-account .server .quiet[data-going]{color:#ffaaa0;font-weight:600}
@@ -137,8 +139,6 @@ html[data-easter-theme=light] #server-account .server .quiet[data-going]{color:#
 #server-account .server-badges span{padding:2px 8px;margin-top:3px;border:1px solid var(--ec-line-strong);border-radius:99px;font-size:11px;font-weight:600}
 #server-account .server-badges .tier{color:var(--ec-accent-action);background:var(--ec-accent-wash)}
 #server-account .server-badges [data-internal]{color:#f5eaff;background:#432f71;border-color:#8665bd}
-#server-account .meter{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;width:100%;margin-top:6px;font-size:13px;font-variant-numeric:tabular-nums}
-#server-account .meter progress{margin:0}
 #server-account .server .first-start{width:100%;font-size:13px}
 #server-account .server-actions{display:flex;flex-wrap:wrap;padding:2px 10px;border-top:1px solid var(--ec-line)}
 #server-account .server-actions button{width:auto;min-height:42px;padding:6px 10px;border:0;border-radius:8px;font-size:13px;color:var(--ec-muted)}
