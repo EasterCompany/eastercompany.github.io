@@ -9,7 +9,7 @@ header.ec-header :is(.ec-nav-trigger,.ec-nav-link),header.ec-header #nav-downloa
 header.ec-header :is(.ec-nav-trigger,.ec-nav-link):hover,header.ec-header #nav-download .eserver-download-primary:hover,html.web-mode header.ec-header nav .web-account-nav:hover{background:#ffffff0a;color:#f1e2c1}
 header.ec-header .ec-nav-trigger[aria-expanded=true],header.ec-header #nav-download .eserver-download-primary[aria-expanded=true]{color:var(--ec-accent);background:var(--ec-accent-wash)}
 header.ec-header .ec-nav-chevron,header.ec-header .download-chevron-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-html.web-mode header.ec-header nav .web-account-nav{max-width:140px;overflow:hidden;border:1px solid color-mix(in srgb,var(--ec-accent-action) 31%,transparent);color:var(--ec-accent)}
+html.web-mode header.ec-header nav .web-account-nav{flex:0 1 auto;min-width:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--ec-accent-action) 31%,transparent);color:var(--ec-accent)}
 html.web-mode header.ec-header nav .web-account-nav.web-account-with-face{padding-block:3px;height:40px}
 /* Native top-layer panels: launcher geometry, typography and surface treatment. */
 .ec-nav-menu,.eserver-download-menu.ec-nav-menu{position:fixed;inset:auto;top:76px;right:12px;margin:0;width:min(310px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:20px 10px 10px;border:1px solid color-mix(in srgb,var(--ec-accent) 31%,transparent);border-radius:15px;background:linear-gradient(145deg,#19333cf7,#0c202afc);color:var(--ec-ink);box-shadow:0 25px 80px var(--ec-shadow-color),0 1px 0 color-mix(in srgb,var(--ec-ink) 7%,transparent) inset;backdrop-filter:blur(22px);font:400 14px/1.4 var(--ec-font-body,Inter,system-ui,sans-serif)}
@@ -39,7 +39,6 @@ html[data-easter-theme=light] header.ec-header :is(.ec-nav-trigger,.ec-nav-link)
 html[data-easter-theme=light] header.ec-header :is(.ec-nav-trigger,.ec-nav-link):hover,html[data-easter-theme=light] header.ec-header #nav-download .eserver-download-primary:hover,html[data-easter-theme=light].web-mode header.ec-header nav .web-account-nav:hover{background:var(--ec-accent-wash);color:var(--ec-accent-hover)}
 /* The installer widget has its own body font; navigation inherits the header instead. */
 header.ec-header #nav-download{font:inherit}
-@media(max-width:360px){html.web-mode header.ec-header nav .web-account-nav.web-account-with-face .web-account-name{display:none}}
 /* Learn More is a grouped menu; the shared platform picker keeps its own layout. */
 .ec-nav-links{width:min(560px,calc(100vw - 24px));padding:12px}
 .ec-nav-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -60,16 +59,26 @@ html[data-easter-theme] header.ec-header .ec-nav-link[aria-current=page]{color:v
 
 header.ec-header [data-servers][hidden]{display:none}
 header.ec-header .ec-nav-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-/* A phone has room for the icons; the words stay for a screen reader. */
-@media(max-width:600px){header.ec-header .ec-nav-link{min-width:40px;min-height:40px}header.ec-header .ec-nav-link>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-html.web-mode header.ec-header nav:has([data-servers]:not([hidden])) .web-account-name{display:none}
-@media(max-width:740px){
+header.ec-header .ec-nav-small{display:none}
+/* THE ACCOUNT BUTTON IS ALWAYS WHOLE: the name, then the picture (Owen, 2026-12-30). Everything else in the
+   header makes room for it: the site's name goes, then the other buttons become icons. Only a name that
+   still cannot fit is cut short. */
+header.ec-header .ec-wordmark,header.ec-header nav.ec-nav>:not(.web-account-nav){flex:none}
+header.ec-header nav.ec-nav{min-width:0}
+@media(max-width:1000px){
   header.ec-header:has([data-servers]:not([hidden])) .ec-wordmark{display:none}
-  header.ec-header:has([data-servers]:not([hidden])) nav.ec-nav{width:100%;justify-content:space-between;gap:2px}
+  header.ec-header:has([data-servers]:not([hidden])) nav.ec-nav{width:100%;justify-content:space-between;gap:4px}
 }
-@media(max-width:410px){
-  header.ec-header:has([data-servers]:not([hidden])){width:calc(100% - 14px)}
-  header.ec-header:has([data-servers]:not([hidden])) :is(.ec-nav-trigger,.ec-nav-link),
-  header.ec-header:has([data-servers]:not([hidden])) #nav-download .eserver-download-primary,
-  html.web-mode header.ec-header nav:has([data-servers]:not([hidden])) .web-account-nav{padding-inline:3px;gap:2px}
+@media(max-width:740px){
+  header.ec-header:has([data-servers]:not([hidden])) nav.ec-nav{justify-content:flex-start}
+  header.ec-header:has([data-servers]:not([hidden])) .web-account-nav{margin-inline-start:auto}
+  header.ec-header:has([data-servers]:not([hidden])) .ec-nav-small{display:block}
+  header.ec-header:has([data-servers]:not([hidden])) :is(.ec-nav-chevron,.download-chevron-icon){display:none}
+  header.ec-header:has([data-servers]:not([hidden])) :is(.ec-nav-link,.ec-nav-trigger){width:44px;min-height:44px;padding:0}
+  /* The words stay for a screen reader. */
+  header.ec-header:has([data-servers]:not([hidden])) :is(.ec-nav-link,.ec-nav-trigger)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  header.ec-header:has([data-servers]:not([hidden])) #nav-download .eserver-download-primary{width:44px;min-height:44px;padding:0;gap:0;font-size:0}
+  header.ec-header:has([data-servers]:not([hidden])) #nav-download .eserver-download-primary::before{content:'';width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'/%3E%3C/svg%3E") center/contain no-repeat}
+  html.web-mode header.ec-header:has([data-servers]:not([hidden])) nav .web-account-nav{font-size:12px}
 }
+@media(max-width:410px){header.ec-header:has([data-servers]:not([hidden])){width:calc(100% - 16px)}}
