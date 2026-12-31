@@ -17,7 +17,6 @@ html[data-easter-theme=light] #server-account{--rail:#c3ccda;--rail-edge:#8a96ad
 #server-account .refresh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* the rack is the page: as wide as the window allows and never shorter than it */
-main:has(#server-account .rack){width:min(1680px,calc(100% - 48px))}
 #server-account:has(.rack){max-width:none;padding:20px 0 28px;min-height:0}
 #server-account .rack{display:flex;flex-direction:column;min-height:calc(100dvh - 122px);box-sizing:border-box}
 #server-account .rack>*{flex:none}

@@ -126,6 +126,13 @@ export function createRack({el,button,request,setupBar}){
     return root;
   }
   const answer=(value,read)=>value===undefined?'Loading…':value===null?'Could not be loaded':read(value);
+  /** An address too long for its column breaks after a dot, never inside a word. */
+  function address(name){
+    if(!name)return null;
+    const root=el('span');
+    for(const part of name.split(/(?<=\.)/))root.append(part,document.createElement('wbr'));
+    return root;
+  }
   function now(one){
     const {server}=one,state=live.get(server.id),row=state?.runtime||{},awake=state?.derived?.status==='serving';
     return facts('Right now',[
@@ -134,7 +141,7 @@ export function createRack({el,button,request,setupBar}){
       ['Agents working',awake?String(row.active_turns??0):null],
       ['Last heard from',!awake&&row.runtime_at?new Date(row.runtime_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):null],
       ['Owner',server.role==='owner'?null:server.ownerName],
-      ['Address',server.domain],
+      ['Address',address(server.domain)],
     ]);
   }
   function upkeep(one){
