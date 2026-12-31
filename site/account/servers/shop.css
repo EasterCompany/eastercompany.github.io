@@ -35,6 +35,7 @@ html[data-easter-theme=light] #server-account{--wood:#d5ad7a;--wood-lit:#e9cba0;
 #server-account .card .who{font-size:14px;font-weight:600}
 #server-account .card .words strong{margin:4px 0 8px;font:400 28px/1.15 var(--ec-font-display);text-wrap:balance;letter-spacing:-.01em}
 #server-account .card small{margin:0 20px;padding:11px 0 14px;border-top:1px solid color-mix(in srgb,var(--print) 35%,transparent);font-size:13px;line-height:1.5}
+#server-account .card small span{display:block}
 #server-account .card .take{margin:0 20px 18px;padding:10px 14px;text-align:center;font-size:14px;font-weight:600;border-radius:7px;background:var(--print);color:var(--paper)}
 #server-account button.card{transition:transform .16s}
 #server-account button.card:is(:hover,:focus-visible){transform:translateY(-8px)}

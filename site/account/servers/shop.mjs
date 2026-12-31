@@ -22,8 +22,14 @@ const ADVERTS={
 
 export function createShop({el,button,price}){
   const said=plan=>ADVERTS[plan.key]||['e-server',plan.name,''];
-  // The server's own disk. Media is kept elsewhere and has no size, so "storage" here would read as its limit.
-  const sizes=plan=>plan.description.replace(/(\d+) GB storage\.?$/,(_,size)=>(size>=1000?size/1000+' TB':size+' GB')+' disk');
+  // The service's own numbers, in an advert's few words. The disk is the server's own: Media is kept elsewhere and
+  // has no size, so "storage" here would read as its limit. Anything not in the known shape is shown as it came.
+  function sizes(plan){
+    const found=plan.description.match(/^(.+?), (\d+) GB storage\.(?: (\$[\d.]+) of hosted AI each month)?/);
+    if(!found)return [plan.description];
+    const [,machine,disk,ai]=found;
+    return [machine+', '+(disk>=1000?disk/1000+' TB':disk+' GB')+' disk',...(ai?[ai+' of AI free every month']:[])];
+  }
   function fill(card,plan){
     const [who,headline,text]=said(plan),art=el('span',null,'art');
     art.setAttribute('aria-hidden','true');
@@ -31,7 +37,9 @@ export function createShop({el,button,price}){
     const words=el('span',null,'words');
     words.append(el('span',who,'who'),el('strong',headline),el('span',text));
     card.dataset.plan=plan.key;
-    card.append(art,words,el('small',sizes(plan)));
+    const facts=el('small');
+    for(const line of sizes(plan))facts.append(el('span',line));
+    card.append(art,words,facts);
     return card;
   }
 
@@ -58,7 +66,7 @@ export function createShop({el,button,price}){
     for(const plan of plans){
       const slot=el('li'),card=fill(button('',()=>take(plan,card),'card'),plan),ledge=el('div',null,'ledge'),ticket=el('p',null,'ticket');
       card.append(el('span','Take to checkout','take'));
-      card.setAttribute('aria-label','Take to checkout: '+plan.name+', '+price(plan)+' per month. '+said(plan).join('. ')+' '+sizes(plan));
+      card.setAttribute('aria-label','Take to checkout: '+plan.name+', '+price(plan)+' per month. '+said(plan).join('. ')+' '+sizes(plan).join('. '));
       ticket.append(el('b',plan.name),el('strong',price(plan)),el('span','a month'));
       ledge.append(ticket);slot.append(card,ledge);root.append(slot);
     }
