@@ -4,7 +4,7 @@
 <script>/* The first paint follows the system; account-corporate.mjs applies a signed-in preference. */
 (function(){var r=document.documentElement,m=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)'),t=m&&m.matches?'light':'dark';r.dataset.easterTheme=t;r.style.colorScheme=t;})();</script>
 <meta name="robots" content="noindex,nofollow">
-<title>Account | Easter Company</title>
+<title>My Servers | Easter Company</title>
 <link rel="stylesheet" href="./portal.css">
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="stylesheet" href="/theme.css">
@@ -40,7 +40,7 @@
 <header class="site-header ec-header" id="top">
   <a class="ec-wordmark" href="/" aria-label="Easter Company home"><img class="wordmark-mark" src="/assets/ec-logo.svg" alt="" width="26" height="26">Easter Company</a>
   <nav class="ec-nav" aria-label="Main navigation">
-    <a class="ec-nav-link" data-servers href="/account/servers/" hidden>Account</a>
+    <a class="ec-nav-link" data-servers href="/account/servers/" hidden>My Servers</a>
     <button class="ec-nav-trigger" type="button" popovertarget="learn-navigation">Learn More <svg class="ec-nav-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div id="nav-download" data-eserver-download data-label="Download" data-compact></div>
   </nav>
@@ -50,11 +50,11 @@
 </header>
 <main id="main" class="shell">
 <section id="server-account" aria-labelledby="account-title">
-  <h1 id="account-title">Account</h1>
+  <h1 id="account-title">My Servers</h1>
   <p id="account-state" role="status">Sign in to see your e-servers and buy a plan.</p>
   <div id="workspace" hidden>
-    <nav aria-label="Account views">
-      <a href="#servers">My e-servers</a><a href="#buy">Buy now</a>
+    <nav aria-label="My Servers views">
+      <a href="#servers">Servers</a><a href="#buy">Buy a server</a>
     </nav>
     <p id="notice" role="status"></p>
     <div id="view"></div>

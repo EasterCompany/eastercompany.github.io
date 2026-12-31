@@ -127,7 +127,7 @@ export function createPortal(root){
     const servers=withBought(all).filter(server=>['owner','member'].includes(server.role));
     if(servers.some(server=>server.setup&&server.setup.stage!=='failed'))setTimeout(()=>{if(!signal.aborted&&!busy)watch();},4000);
     const bar=el('div',null,'section-bar');
-    bar.append(el('h2','My e-servers'),button('Refresh',()=>render()));
+    bar.append(el('h2','Servers'),button('Refresh',()=>render()));
     view.append(bar);
     if(!servers.length)view.append(el('p','You don’t own or belong to any e-servers yet.'));
     for(const role of ['owner','member']){
@@ -340,7 +340,7 @@ export function createPortal(root){
         if(signal.aborted)return;
         busy=false;
         error.textContent=failure.status===422||failure.status===409?failure.message:
-          'Checkout could not be confirmed. Check My e-servers before trying again.';
+          'Checkout could not be confirmed. Check My Servers before trying again.';
         submit.disabled=false;submit.textContent='Continue to checkout';
       }
     };
