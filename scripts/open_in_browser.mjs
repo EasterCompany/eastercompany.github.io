@@ -15,7 +15,7 @@ const button=(label,act,style)=>{const node=el('button',label,style);node.type='
 window.opened=[];window.open=(...args)=>{opened.push(args);return args[0]?null:{location:{replace:to=>opened.push(['tab',to])},close(){opened.push(['closed']);}};};window.asked=[];window.wakes=[];
 window.runtime={anyone:['internet','serving'],nobody:['none','serving'],home:['tailnet','serving'],asleep:['internet','sleeping'],stuck:['internet','sleeping'],old:[undefined,'serving'],over:['internet','sleeping']};
 const names={anyone:'Anyone',nobody:'Nobody',home:'Easter Server',asleep:'Asleep',stuck:'Stuck',old:'Unanswered',over:'Switched off'};
-const servers=Object.entries(names).map(([id,displayName])=>({id,displayName,role:id==='nobody'?'member':'owner',origin:location.origin+'/opened/'+id,domain:id+'.example.com',ownerName:'Owner',plan:{key:'personal',name:'Personal'},development:id==='home',payment:id==='over'?{strike:2}:null}));
+const servers=Object.entries(names).map(([id,displayName])=>({id,displayName,role:id==='nobody'?'member':'owner',origin:location.origin+'/opened/'+id,domain:id+'.example.com',ownerName:'Owner',plan:{key:'personal',name:'Personal'},development:id==='home',tailnet:id==='home'?location.origin+'/tailnet/home':'',payment:id==='over'?{strike:2}:null}));
 const request=async(path,signal,body)=>{
   const id=path.split('/')[3];
   if(path.endsWith('/runtime')){const [browsers,status]=runtime[id];return {runtime:{browsers},derived:{status}};}
@@ -50,7 +50,7 @@ try{
     assert((await read('old'))[0]);
     if(layout==='grid')assert((await read('over'))[0]);
     await click('anyone');await page.waitForFunction(()=>opened.length===2);await click('home');
-    assert.deepEqual(await page.evaluate(()=>opened),[['','_blank'],['tab',at+'opened/anyone/?pass'],[at+'opened/home','_blank','noopener']]);
+    assert.deepEqual(await page.evaluate(()=>opened),[['','_blank'],['tab',at+'opened/anyone/?pass'],[at+'tailnet/home','_blank','noopener']]);
     assert.deepEqual(await page.evaluate(()=>asked),['anyone'],'a pass is for the internet alone');
     await page.evaluate(()=>{refuse=true;opened.length=0;});await click('anyone');await page.waitForFunction(()=>opened.length===2);
     assert.deepEqual(await page.evaluate(()=>{refuse=false;return opened;}),[['','_blank'],['closed']]);

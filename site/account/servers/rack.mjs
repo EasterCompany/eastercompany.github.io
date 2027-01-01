@@ -287,7 +287,7 @@ export function createRack({el,button,request,setupBar,host={}}){
   /** Where this browser may open it. Through the internet it needs a pass, which the accounts service gives to somebody
       on the server; without one the address shows the page every address shows (Owen, 2027-01-01). */
   async function address(server,mine){
-    if(live.get(server.id)?.runtime?.browsers!=='internet')return server.origin;
+    if(live.get(server.id)?.runtime?.browsers!=='internet')return server.tailnet||server.origin;
     const {url}=await request(path(server,'browser','/v2/instances/'),mine,{});
     if(!String(url).startsWith(server.origin+'/'))throw Error();
     return url;
@@ -306,7 +306,7 @@ export function createRack({el,button,request,setupBar,host={}}){
     const {server,hint}=one,mine=signal,state=live.get(server.id),said=state?.runtime?.browsers==='tailnet'?TAILNET:'';
     if(state?.derived?.status==='serving'){
       hint.textContent=said;
-      if(state.runtime.browsers!=='internet'&&!here){window.open(server.origin,'_blank','noopener');return;}
+      if(state.runtime.browsers!=='internet'&&!here){window.open(server.tailnet||server.origin,'_blank','noopener');return;}
       // The tab is opened while the press still counts, and learns its address a moment later.
       const tab=here?null:window.open('','_blank');if(tab)tab.opener=null;
       try{const to=await address(server,mine);if(mine.aborted){tab?.close();return;}if(tab)tab.location.replace(to);else location.assign(to);}
