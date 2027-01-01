@@ -29,7 +29,7 @@ html.web-mode header.ec-header nav .web-account-nav.web-account-with-face{paddin
 .ec-nav-menu a.platform-option:hover{background:var(--ec-accent-wash);border-color:color-mix(in srgb,var(--ec-accent) 20%,transparent)}
 html[data-easter-theme=light] .ec-nav-menu{background:var(--ec-panel);border-color:var(--ec-line)}
 @media(max-width:900px){header.ec-header{width:calc(100% - 70px);gap:12px}header.ec-header nav.ec-nav{gap:2px}header.ec-header :is(.ec-nav-trigger,.ec-nav-link),header.ec-header #nav-download .eserver-download-primary,html.web-mode header.ec-header nav .web-account-nav{padding:11px 10px}}
-@media(max-width:600px){header.ec-header{width:calc(100% - 32px);height:60px;min-height:60px;justify-content:center;flex-wrap:nowrap}header.ec-header nav.ec-nav{flex:1;justify-content:space-between;gap:4px;flex-wrap:nowrap}header.ec-header :is(.ec-nav-trigger,.ec-nav-link),header.ec-header #nav-download .eserver-download-primary,html.web-mode header.ec-header nav .web-account-nav{padding:11px 6px;font-size:10px;min-height:44px}html.web-mode header.ec-header nav .web-account-nav.web-account-with-face{padding-block:5px;height:44px}.ec-nav-menu .platform-option{gap:7px;padding:12px 7px}}
+@media(max-width:600px){header.ec-header{width:calc(100% - 32px);height:60px;min-height:60px;justify-content:center;flex-wrap:nowrap}header.ec-header nav.ec-nav{flex:1;gap:4px;flex-wrap:nowrap}header.ec-header :is(.ec-nav-trigger,.ec-nav-link),header.ec-header #nav-download .eserver-download-primary,html.web-mode header.ec-header nav .web-account-nav{padding:11px 6px;font-size:10px;min-height:44px}html.web-mode header.ec-header nav .web-account-nav.web-account-with-face{padding-block:5px;height:44px}.ec-nav-menu .platform-option{gap:7px;padding:12px 7px}}
 @media(prefers-reduced-motion:no-preference){.ec-nav-menu:popover-open{animation:ec-menu-enter 120ms ease-out}@keyframes ec-menu-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}}
 
 /* The launcher’s frozen light adapter resolves these same surfaces through theme tokens. */
@@ -62,15 +62,14 @@ header.ec-header .ec-nav-icon{width:18px;height:18px;flex:none;fill:none;stroke:
 header.ec-header .ec-nav-small{display:none}
 /* THE ACCOUNT BUTTON IS ALWAYS WHOLE: the name, then the picture (Owen, 2026-12-30). Everything else in the
    header makes room for it: the site's name goes, then the other buttons become icons. Only a name that
-   still cannot fit is cut short. */
+   still cannot fit is cut short.
+   The buttons stand together on the right, beside it, at every width, as in the apps (Owen, 2027-01-01). */
 header.ec-header .ec-wordmark,header.ec-header nav.ec-nav>:not(.web-account-nav){flex:none}
 header.ec-header nav.ec-nav{min-width:0}
 @media(max-width:1000px){
-  header.ec-header:has([data-servers]:not([hidden])) nav.ec-nav{flex:1;justify-content:space-between;gap:4px}
+  header.ec-header:has([data-servers]:not([hidden])) nav.ec-nav{flex:1;gap:4px}
 }
 @media(max-width:740px){
-  header.ec-header:has([data-servers]:not([hidden])) nav.ec-nav{justify-content:flex-start}
-  header.ec-header:has([data-servers]:not([hidden])) .web-account-nav{margin-inline-start:auto}
   header.ec-header:has([data-servers]:not([hidden])) .ec-nav-small{display:block}
   header.ec-header:has([data-servers]:not([hidden])) :is(.ec-nav-chevron,.download-chevron-icon){display:none}
   header.ec-header:has([data-servers]:not([hidden])) :is(.ec-nav-link,.ec-nav-trigger){width:44px;min-height:44px;padding:0}
