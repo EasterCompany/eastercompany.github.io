@@ -437,8 +437,8 @@ export function createPortal(root){
     }),shop.promises(data.usage));
     /** What it costs: with a code, now and afterwards. */
     function sum(one){
-      const [now,until]=coupon.price(one.monthlyPence)||[],after=price(one)+' a month';
-      total.replaceChildren(until?price({...one,monthlyPence:now})+' '+until:after,
+      const [now,until]=coupon.price(one.monthlyPence)||[],after=shop.tag(one)+' a month';
+      total.replaceChildren(until?shop.tag({...one,monthlyPence:now})+' '+until:after,
         el('small',(until&&until!=='a month'?'then '+after+', ':'')+'before tax and extra usage'));
     }
     /** The products, or the checkout with one of them. The form is one form, so a changed mind keeps what was typed. */
