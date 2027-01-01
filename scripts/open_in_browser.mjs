@@ -12,19 +12,20 @@ import {createRack} from '/account/servers/rack.mjs';
 import {cardActions} from '/account/servers/card.mjs';
 const el=(tag,text,style)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(style)node.className=style;return node;};
 const button=(label,act,style)=>{const node=el('button',label,style);node.type='button';node.onclick=act;return node;};
-window.opened=[];window.open=(...args)=>{opened.push(args);return null;};window.wakes=[];
+window.opened=[];window.open=(...args)=>{opened.push(args);return args[0]?null:{location:{replace:to=>opened.push(['tab',to])},close(){opened.push(['closed']);}};};window.asked=[];window.wakes=[];
 window.runtime={anyone:['internet','serving'],nobody:['none','serving'],home:['tailnet','serving'],asleep:['internet','sleeping'],stuck:['internet','sleeping'],old:[undefined,'serving'],over:['internet','sleeping']};
 const names={anyone:'Anyone',nobody:'Nobody',home:'Easter Server',asleep:'Asleep',stuck:'Stuck',old:'Unanswered',over:'Switched off'};
 const servers=Object.entries(names).map(([id,displayName])=>({id,displayName,role:id==='nobody'?'member':'owner',origin:location.origin+'/opened/'+id,domain:id+'.example.com',ownerName:'Owner',plan:{key:'personal',name:'Personal'},development:id==='home',payment:id==='over'?{strike:2}:null}));
 const request=async(path,signal,body)=>{
   const id=path.split('/')[3];
   if(path.endsWith('/runtime')){const [browsers,status]=runtime[id];return {runtime:{browsers},derived:{status}};}
+  if(path.endsWith('/browser')){asked.push(id);if(window.refuse)throw Object.assign(Error(),{status:409});return {url:servers.find(one=>one.id===id).origin+'/?pass'};}
   if(path.endsWith('/wake')){wakes.push(id);if(id==='stuck')throw Object.assign(Error(),{status:500});return {state:wakes.length<2?'starting':'ready'};}
   throw Error(path);
 };
 const rack=createRack({el,button,request,setupBar(){}});
 const draw=()=>document.querySelector('#view').replaceChildren(rack.show(servers,new AbortController().signal,server=>cardActions({button,server,does:{}}),draw));
-draw();
+draw();window.rack=rack;
 </script></body></html>`;
 const kinds={'.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const web=createServer(async(ask,answer)=>{
@@ -48,8 +49,12 @@ try{
     const home=await read('home');assert(!home[0]&&home[1].includes('tailnet'),home);
     assert((await read('old'))[0]);
     if(layout==='grid')assert((await read('over'))[0]);
-    await click('anyone');await click('home');
-    assert.deepEqual(await page.evaluate(()=>opened),[[at+'opened/anyone','_blank','noopener'],[at+'opened/home','_blank','noopener']]);
+    await click('anyone');await page.waitForFunction(()=>opened.length===2);await click('home');
+    assert.deepEqual(await page.evaluate(()=>opened),[['','_blank'],['tab',at+'opened/anyone/?pass'],[at+'opened/home','_blank','noopener']]);
+    assert.deepEqual(await page.evaluate(()=>asked),['anyone'],'a pass is for the internet alone');
+    await page.evaluate(()=>{refuse=true;opened.length=0;});await click('anyone');await page.waitForFunction(()=>opened.length===2);
+    assert.deepEqual(await page.evaluate(()=>{refuse=false;return opened;}),[['','_blank'],['closed']]);
+    assert.match(await unit('anyone').locator('.hint').textContent(),/not allowed/);
     assert.match(await unit('home').locator('.hint').textContent(),/tailnet/);
     if(shots)await page.screenshot({path:`${shots}/${name}-${layout}.png`,fullPage:true});
     await click('stuck');
@@ -57,7 +62,10 @@ try{
     assert.equal((await read('stuck'))[0],false,'it can be tried again');
     await page.evaluate(()=>{wakes.length=0;});
     await click('asleep');assert.equal((await read('asleep'))[0],true,'not pressed twice');
-    await page.waitForURL(at+'opened/asleep',{timeout:9000});
+    await page.waitForURL(at+'opened/asleep/?pass',{timeout:9000});
+    await page.goto(at);
+    const said=name=>page.evaluate(name=>{const words=[];return rack.arrive(name,text=>words.push(text)).then(()=>words);},name);
+    assert.match((await said('elsewhere'))[0],/None of your servers/);
     assert.deepEqual(errors,[]);await page.close();
     console.log('PASS',name,layout);
   }

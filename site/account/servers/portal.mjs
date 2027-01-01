@@ -37,6 +37,20 @@ const order={
   drop(){try{sessionStorage.removeItem(ORDER);}catch{}},
 };
 
+// A SERVER'S OWN ADDRESS SENDS A BROWSER HERE with ?open=<its first part> (e-cloud hosting/door.html). Kept in this
+// tab through signing in, and used once.
+const OPEN='e-server-open';
+const arriving={
+  take(){try{const name=sessionStorage.getItem(OPEN);sessionStorage.removeItem(OPEN);return name;}catch{return null;}},
+};
+{
+  const asked=new URL(location.href),name=asked.searchParams.get('open');
+  if(name!==null){
+    if(/^[a-z0-9][a-z0-9-]{0,62}$/.test(name))try{sessionStorage.setItem(OPEN,name);}catch{/* They choose it themselves. */}
+    asked.searchParams.delete('open');history.replaceState(history.state,'',asked);
+  }
+}
+
 // The launcher owns sign-in, session storage and expiry. Use the client it authenticates
 // for this document only. No additional session store or token in page state.
 class PortalClient extends AccountClient{
@@ -202,6 +216,8 @@ export function createPortal(root){
       clearTimeout(watching);watching=setTimeout(()=>{if(!signal.aborted&&!busy)watch();},4000);
     }
     view.append(rack.show(servers,signal,server=>controls(server,signal),refresh));
+    const wanted=arriving.take();
+    if(wanted)rack.arrive(wanted,words=>{if(!signal.aborted)notice.textContent=words;});
   }
   /** What this person can do to one server from here: the same buttons as in the apps (card.mjs). */
   function controls(server,signal){
@@ -352,11 +368,20 @@ export function createPortal(root){
 
   /** EXTRA USAGE, CHOSEN BEFORE PAYING. The service sends the words, the prices and the defaults
       (e-cloud api/purchase_usage.py) and saves the choice on the new server. */
-  function usageOptions(options=[]){
+  function usageOptions(options=[],outside){
     const root=el('details',null,'usage'),said=el('small'),head=el('summary','Advanced options ');
     head.append(said);root.append(head);
-    root.hidden=!options.length;
+    root.hidden=!options.length&&!outside;
     let plan='';
+    // Who may connect to it besides the apps (Owen, 2027-01-01). Left alone, it is the service's default.
+    const who=el('select'),meaning=el('p');
+    if(outside){
+      const row=el('section'),label=el('label','Outside connections','zone-choice');
+      for(const one of outside.choices){const option=new Option(one.name,one.key);option.disabled=!one.available;who.append(option);}
+      who.value=outside.default;label.append(who);
+      row.append(label,meaning);root.append(row);
+      who.onchange=()=>draw();
+    }
     const rows=options.map(option=>{
       const row=el('section'),toggle=el('label',null,'usage-head'),on=el('input'),limit=el('label','Most to spend each month, in dollars','usage-cap'),cap=el('input'),hint=el('small');
       on.type='checkbox';on.checked=option.enabled===true;
@@ -369,6 +394,8 @@ export function createPortal(root){
     function draw(chosen=plan){
       plan=chosen;
       let cents=0,any=false;const unlimited=[];
+      const picked=outside?.choices.find(one=>one.key===who.value);
+      meaning.textContent=picked?picked.description+' You can change it later.':'';
       for(const {option,on,cap,hint} of rows){
         const included=(option.includedIn||[]).includes(plan);
         on.disabled=included;cap.disabled=included||!on.checked;cap.required=!cap.disabled;
@@ -379,18 +406,20 @@ export function createPortal(root){
       }
       said.textContent=!any?'Extra usage is off':unlimited.length?'No spending limit on '+unlimited.join(' and ')
         :'Extra usage up to $'+(cents/100).toFixed(2)+' a month';
+      if(picked&&picked.key!==outside.default)said.textContent+=' · '+picked.name;
     }
     /** What is in the boxes as typed, and putting it back. A cleared box stays cleared: it must not come back as 0, no limit. */
-    const typed=()=>Object.fromEntries(rows.map(({option,on,cap})=>[option.key,[on.checked,cap.value]]));
+    const typed=()=>({...Object.fromEntries(rows.map(({option,on,cap})=>[option.key,[on.checked,cap.value]])),outside:who.value});
     function restore(held={}){
       for(const {option,on,cap} of rows)if(held?.[option.key]){on.checked=held[option.key][0]===true;cap.value=held[option.key][1];}
+      if(outside?.choices.some(one=>one.available&&one.key===held?.outside))who.value=held.outside;
       draw();
     }
     draw();
     // A box that needs an answer must be on screen for the browser to point at it.
     root.addEventListener('invalid',()=>{root.open=true;},true);
-    return {root,draw,typed,restore,choice:()=>(rows.length?{spending:Object.fromEntries(rows.map(({option,on,cap})=>
-      [option.key,{enabled:on.checked,capCents:cap.checkValidity()?Math.round(Number(cap.value)*100):0}]))}:{})};
+    return {root,draw,typed,restore,choice:()=>({...(outside?{outsideAccess:who.value}:{}),...(rows.length?{spending:Object.fromEntries(rows.map(({option,on,cap})=>
+      [option.key,{enabled:on.checked,capCents:cap.checkValidity()?Math.round(Number(cap.value)*100):0}]))}:{})})};
   }
 
   function checkout(data,signal){
@@ -404,7 +433,7 @@ export function createPortal(root){
     const SUBMIT={out:'Sign in to continue',setup:'Finish setting up your account'}[identity]||'Continue to payment';
     const submit=el('button',SUBMIT,'primary');
     submit.type='submit';
-    const usage=usageOptions(data.usage);
+    const usage=usageOptions(data.usage,data.outside);
     function field(title,name,placeholder,maxLength){
       const label=el('label',title),input=el('input');
       input.name=name;input.required=true;input.placeholder=placeholder;input.maxLength=maxLength;
