@@ -76,7 +76,7 @@ copies for individual products.
 
 ## Agent stories
 
-The public header’s Learn More menu links to `/learn/dexter/`, `/learn/delta/`,
+The public header’s Learn More menu is shown to signed-out visitors only. It links to `/learn/dexter/`, `/learn/delta/`,
 `/learn/darwin/`, `/learn/diana/`, `/learn/dakota/` and `/learn/everyone/`.
 The first five are cinematic biographies grounded in the agents’ current profiles;
 Everyone is a standalone explanation of team roles, handoffs and access boundaries.
