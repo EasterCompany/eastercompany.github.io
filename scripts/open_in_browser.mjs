@@ -17,6 +17,7 @@ window.runtime={anyone:['internet','serving'],nobody:['none','serving'],home:['t
 const names={anyone:'Anyone',nobody:'Nobody',home:'Easter Server',asleep:'Asleep',stuck:'Stuck',old:'Unanswered',over:'Switched off'};
 const servers=Object.entries(names).map(([id,displayName])=>({id,displayName,role:id==='nobody'?'member':'owner',origin:location.origin+'/opened/'+id,domain:id+'.example.com',ownerName:'Owner',plan:{key:'personal',name:'Personal'},development:id==='home',tailnet:id==='home'?location.origin+'/tailnet/home':'',payment:id==='over'?{strike:2}:null}));
 const request=async(path,signal,body)=>{
+  if(body?.opened){(window.noted??=[]).push(path);return {};}
   const id=path.split('/')[3];
   if(path.endsWith('/runtime')){const [browsers,status]=runtime[id];return {runtime:{browsers},derived:{status}};}
   if(path.endsWith('/browser')){asked.push(id);if(window.refuse)throw Object.assign(Error(),{status:409});return {url:servers.find(one=>one.id===id).origin+'/?pass'};}
@@ -42,6 +43,7 @@ try{
     await page.goto(at);
     const unit=id=>page.locator(layout==='grid'?`[data-instance="${id}"]`:`[data-server="${id}"]`),button=id=>unit(id).getByText('Open in Browser');
     if(layout==='list')await page.evaluate(()=>document.querySelectorAll('.pull:not(:disabled)').forEach(one=>{if(one.getAttribute('aria-expanded')!=='true')one.click();}));
+    if(layout==='list')assert.equal(await unit('anyone').locator('.address').textContent(),'anyone.example.com');
     await page.waitForFunction(()=>![...document.querySelectorAll('button')].some(one=>one.title==='Checking…'));
     const read=id=>button(id).evaluate(one=>[one.disabled,one.title]),click=id=>button(id).evaluate(one=>one.click());
     assert.deepEqual(await read('anyone'),[false,'']);
@@ -51,6 +53,7 @@ try{
     if(layout==='grid')assert((await read('over'))[0]);
     await click('anyone');await page.waitForFunction(()=>opened.length===2);await click('home');
     assert.deepEqual(await page.evaluate(()=>opened),[['','_blank'],['tab',at+'opened/anyone/?pass'],[at+'tailnet/home','_blank','noopener']]);
+    assert.deepEqual(await page.evaluate(()=>noted),['/v2/accounts/instances/home'],'opening on the tailnet is noted; the pass notes the other');
     assert.deepEqual(await page.evaluate(()=>asked),['anyone'],'a pass is for the internet alone');
     await page.evaluate(()=>{refuse=true;opened.length=0;});await click('anyone');await page.waitForFunction(()=>opened.length===2);
     assert.deepEqual(await page.evaluate(()=>{refuse=false;return opened;}),[['','_blank'],['closed']]);

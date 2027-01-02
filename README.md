@@ -187,8 +187,8 @@ unchanged and is shown in a contained preview for signed-out visitors.
 launcher’s account control. Its account state switches between the visitor hero
 and member discovery carousel, including sign-out, expiry and cross-tab updates.
 This is presentation only; it makes no authorization decision. `site/home-server.mjs`
-adds the first card: the e-server this person got or joined last (`joinedAt` from
-the accounts service), or the Nano plan when they have none.
+adds the first card: the e-server this person opened last (`openedAt` from
+the accounts service, or the newest when none was opened), or the Nano plan when they have none.
 `site/home-carousel.js` supplies explicit Previous/Next, arrow-key navigation and
 touch swipes, with no autoplay. Download links use the visible header control
 when the visitor hero is hidden.

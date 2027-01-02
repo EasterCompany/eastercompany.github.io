@@ -1,4 +1,4 @@
-/** THE FIRST CARD ON THE HOMEPAGE, SIGNED IN (Owen, 2027-01-02): the e-server this person got or joined last, or the
+/** THE FIRST CARD ON THE HOMEPAGE, SIGNED IN (Owen, 2027-01-02): the e-server this person opened last, or the
     Nano plan for somebody who has none. home-carousel.js puts it first; this file only makes it. */
 import {createRack,marks,notice} from './account/servers/rack.mjs';
 import {face,owned} from './account/servers/card.mjs';
@@ -72,12 +72,14 @@ export function createHomeServer({section,client,seam}){
     copy.append(el('p','Finding your servers.','discovery-summary'));
     return root;
   }
-  const since=server=>Date.parse(server.joinedAt||server.createdAt||'')||0;
+  // The one opened last; those never opened come after, the newest first.
+  const when=value=>Date.parse(value||'')||0;
+  const later=(a,b)=>when(b.openedAt)-when(a.openedAt)||when(b.joinedAt||b.createdAt)-when(a.joinedAt||a.createdAt);
   async function load(mine){
     try{
       const {instances}=await client.portalRequest('/v2/accounts/instances',mine);
       if(mine.aborted)return;
-      const servers=instances.filter(one=>one.role==='owner'||one.role==='member').sort((a,b)=>since(b)-since(a));
+      const servers=instances.filter(one=>one.role==='owner'||one.role==='member').sort(later);
       if(servers.length){
         put(serverCard(servers[0],mine));
         // A first start moves along every few seconds.
