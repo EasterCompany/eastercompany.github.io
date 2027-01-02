@@ -300,6 +300,13 @@ export function createPortal(root){
     if(signal.aborted)return;
     const held=data.plans?.find(plan=>plan.key===server.plan?.key);
     if(!data.configured||!data.plans?.length){render('Plans are currently unavailable.');return;}
+    if(data.planChangesPaused){
+      const title=el('h1','Plan for '+server.displayName),later=server.pendingPlan,name=later&&data.plans.find(plan=>plan.key===later.key)?.name;
+      title.tabIndex=-1;
+      view.replaceChildren(title,shop.current(held,data.planChangesPaused,name&&'The change to '+name+' you already booked still happens on '+date(later.effectiveAt)+'.'),
+        button('Back',()=>render()));
+      title.focus();return;
+    }
     const form=el('form'),timing=el('p'),submit=el('button','Change plan','primary');
     submit.type='submit';submit.disabled=true;
     const choices=planChoices(data.plans,'Change plan for '+server.displayName,server.plan?.key,plan=>{

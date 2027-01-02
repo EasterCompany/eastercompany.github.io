@@ -37,12 +37,12 @@
 #server-account .side{grid-area:1/1;min-width:0;display:flex;flex-direction:column;overflow:hidden;backface-visibility:hidden;border:1px solid var(--ec-line);border-radius:12px;background:var(--ec-panel)}
 #server-account .stand:hover .side{border-color:var(--ec-line-strong);box-shadow:0 10px 24px var(--ec-shadow-color)}
 #server-account .back{transform:rotateY(180deg)}
-#server-account .card[data-plan=nano]{--paper:#f4bb42;--print:#33250a}
-#server-account .card[data-plan=basic]{--paper:#a32a3d}
-#server-account .card[data-plan=personal]{--paper:#23695a}
-#server-account .card[data-plan=plus]{--paper:#5840b8}
-#server-account .card[data-plan=pro]{--paper:#1f5c96}
-#server-account .card[data-plan=ultimate]{--paper:#1d2342}
+#server-account :is(.card,.plan-sheet)[data-plan=nano]{--paper:#f4bb42;--print:#33250a}
+#server-account :is(.card,.plan-sheet)[data-plan=basic]{--paper:#a32a3d}
+#server-account :is(.card,.plan-sheet)[data-plan=personal]{--paper:#23695a}
+#server-account :is(.card,.plan-sheet)[data-plan=plus]{--paper:#5840b8}
+#server-account :is(.card,.plan-sheet)[data-plan=pro]{--paper:#1f5c96}
+#server-account :is(.card,.plan-sheet)[data-plan=ultimate]{--paper:#1d2342}
 #server-account .side p{margin:0}
 #server-account .poster{display:flex;flex-direction:column;background:var(--paper);color:var(--print)}
 #server-account .poster p{color:inherit}
@@ -72,6 +72,15 @@
 #server-account .label dl>div+div{border-top:1px solid var(--ec-line)}
 #server-account .label :is(dt,dd){font-size:13px;line-height:inherit;color:var(--ec-muted)}
 #server-account .label dd{text-align:right;color:var(--ec-ink);font-variant-numeric:tabular-nums}
+
+/* One server's plan, while plans cannot be changed. */
+#server-account .current-plan{margin:24px 0}
+#server-account h1[tabindex='-1']:focus{outline:none}
+#server-account .caution{display:flex;gap:12px;align-items:flex-start;margin:0 0 20px;padding:14px 18px;color:var(--ec-ink);background:color-mix(in srgb,#e0a020 16%,var(--ec-panel));border:1px solid #c98a12;border-radius:12px}
+html[data-easter-theme] #server-account .caution{color:var(--ec-ink)}
+#server-account .caution::before{content:'!';flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;background:#e0a020;color:#33250a;font:700 14px/22px var(--ec-font-body);text-align:center}
+#server-account .plan-sheet{--paper:#28618a;--print:#fff;margin-top:20px;overflow:hidden;background:var(--ec-panel);border:1px solid var(--ec-line);border-radius:12px}
+#server-account .plan-sheet .label{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px 40px;padding:18px 20px 20px}
 
 #server-account .counter{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px 48px;align-items:start}
 #server-account .counter .stand{view-transition-name:taken-card}
