@@ -40,7 +40,10 @@ document.documentElement.classList.add('web-mode');
 // about it - the session storage, the API origin, the sign-in window - is the launcher module's.
 const portalRoot=document.getElementById('server-account');
 const portal=portalRoot ? (await import('/account/servers/portal.mjs')).createPortal(portalRoot) : null;
-const seam=createWebAccount({client:portal?.client,microsoftBrowser:createMicrosoftSignIn({redirectUri:REDIRECT_URI})});
+// The homepage's own first card asks about servers with the session this control holds, as My Servers does.
+const homeSection=document.getElementById('member-hero');
+const homeClient=homeSection?new (await import('/account/servers/client.mjs')).PortalClient({client:'website/1'}):undefined;
+const seam=createWebAccount({client:portal?.client||homeClient,microsoftBrowser:createMicrosoftSignIn({redirectUri:REDIRECT_URI})});
 
 // Homepage presentation follows the same account state as the shared control.
 // No separate token, storage guess, account request or authorization decision.
@@ -56,6 +59,8 @@ if(publicHero&&memberHero){
   seam.subscribe(showAudience);
   showAudience(seam.getState());
 }
+
+if(homeClient)import('/home-server.mjs').then(({createHomeServer})=>createHomeServer({section:homeSection,client:homeClient,seam})).catch(()=>{/* The rest of the row stands without it. */});
 
 const nav=document.querySelector('.site-header nav');
 const control=nav?await mountAccountControl({nav,seam}):null;

@@ -1,4 +1,4 @@
-import {AccountClient} from 'https://launcher.easter.company/account-client.mjs';
+import {PortalClient,order} from './client.mjs';
 import {createZonePicker} from './zones.mjs';
 import {createCoupon} from './coupon.mjs';
 import {rememberReturnTarget,forgetTarget} from 'https://launcher.easter.company/auth-return.mjs';
@@ -26,17 +26,6 @@ function price(plan){
   return new Intl.NumberFormat('en-GB',{style:'currency',currency:plan.currency,currencyDisplay:'narrowSymbol'}).format(plan.monthlyPence/100);
 }
 
-// AN ORDER BEING MADE, kept in this tab until it is paid, so signing in or up (Microsoft leaves the page), a reload
-// or a closed payment page brings the person back to the checkout they left (Owen, 2026-12-31). It holds the plan,
-// the server's name and the choices about extra usage: nothing about the account or the card.
-// `back` is why the checkout opens by itself: 'signin', or 'stripe' while the payment page is open.
-const ORDER='e-server-order';
-const order={
-  read(){try{const held=JSON.parse(sessionStorage.getItem(ORDER));return held&&Date.now()-held.at<864e5?held:null;}catch{return null;}},
-  keep(change){try{sessionStorage.setItem(ORDER,JSON.stringify({...this.read(),...change,at:Date.now()}));}catch{/* Only the head start is lost. */}},
-  drop(){try{sessionStorage.removeItem(ORDER);}catch{}},
-};
-
 // A SERVER'S OWN ADDRESS SENDS A BROWSER HERE with ?open=<its first part> (e-cloud hosting/door.html). Kept in this
 // tab through signing in, and used once.
 const OPEN='e-server-open';
@@ -48,32 +37,6 @@ const arriving={
   if(name!==null){
     if(/^[a-z0-9][a-z0-9-]{0,62}$/.test(name))try{sessionStorage.setItem(OPEN,name);}catch{/* They choose it themselves. */}
     asked.searchParams.delete('open');history.replaceState(history.state,'',asked);
-  }
-}
-
-// The launcher owns sign-in, session storage and expiry. Use the client it authenticates
-// for this document only. No additional session store or token in page state.
-class PortalClient extends AccountClient{
-  #session;
-  async me(token,signal){
-    const account=await super.me(token,signal);
-    this.#session={id:account.companyId,token};
-    return account;
-  }
-  signed(created){
-    const result=super.signed(created);
-    this.#session={id:result.account.companyId,token:result.session.token};
-    return result;
-  }
-  forget(){this.#session=null;}
-  /** The plans are the same for everybody, signed in or not. */
-  plans(signal){return this.call('/v2/accounts/instance-plans',{token:this.#session?.token,signal,method:'GET',timeout:30000});}
-  /** What a discount code takes off. Anybody may ask; someone signed in also hears that they have used it. */
-  coupon(code,signal){return this.call('/v2/accounts/instance-coupons/check',{token:this.#session?.token,signal,method:'POST',body:{code},timeout:30000});}
-  matches(id){return this.#session?.id===id;}
-  portalRequest(path,signal,body,method=body?'POST':'GET'){
-    if(!this.#session)throw Error('Sign in again.');
-    return this.call(path,{token:this.#session.token,signal,method,body,timeout:30000});
   }
 }
 

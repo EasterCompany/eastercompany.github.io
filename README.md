@@ -186,7 +186,9 @@ unchanged and is shown in a contained preview for signed-out visitors.
 `site/account-corporate.mjs` subscribes to the same account seam used by the
 launcher’s account control. Its account state switches between the visitor hero
 and member discovery carousel, including sign-out, expiry and cross-tab updates.
-This is presentation only; it adds no account request or authorization decision.
+This is presentation only; it makes no authorization decision. `site/home-server.mjs`
+adds the first card: the e-server this person got or joined last (`joinedAt` from
+the accounts service), or the Nano plan when they have none.
 `site/home-carousel.js` supplies explicit Previous/Next, arrow-key navigation and
 touch swipes, with no autoplay. Download links use the visible header control
 when the visitor hero is hidden.
@@ -206,7 +208,7 @@ These scenes fill the entire member hero behind the heading, carousel and contro
 Only the foreground uses the constrained content width. Each slide selects its scene
 through data-background and posts share the same fallback scene.
 The existing account-theme subscription updates both home-loop frames, including
-a fallback loaded only after navigating to a post. Dexter remains index zero.
+a fallback loaded only after navigating to a post. Dexter is the first of the generated cards.
 
 ## Account · /account/servers/
 
